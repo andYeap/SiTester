@@ -96,10 +96,10 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
 
       {tab === "pending" && (
       <div className="card overflow-hidden">
-        <div className="border-b border-neutral-200 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="font-semibold text-neutral-700">Menunggu Persetujuan ({pending.length})</h2>
         </div>
-        <div className="divide-y divide-neutral-200">
+        <div className="divide-y divide-border">
           {pending.length === 0 && (
             <div className="empty-state">
               <span className="empty-icon" aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
@@ -149,10 +149,10 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
 
       {tab === "history" && (
       <div className="card overflow-hidden">
-        <div className="border-b border-neutral-200 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="font-semibold text-neutral-700">Riwayat Permohonan</h2>
         </div>
-        <div className="divide-y divide-neutral-200">
+        <div className="divide-y divide-border">
           {reviewed.length === 0 && (
             <div className="empty-state">
               <span className="empty-icon" aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /></svg></span>

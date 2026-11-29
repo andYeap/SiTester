@@ -381,7 +381,7 @@ export default function RiwayatTable({
 
       <div className="card overflow-hidden">
         {editRow && (
-          <div className="space-y-3 border-b border-neutral-200 bg-neutral-50 p-5">
+          <div className="space-y-3 border-b border-border bg-[#f7f2e8] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-neutral-800">
                 Koreksi riwayat #{editRow.id} — {editRow.feature_name}
@@ -481,7 +481,7 @@ export default function RiwayatTable({
                 <th scope="col" className="table-th text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} aria-hidden>
@@ -493,7 +493,7 @@ export default function RiwayatTable({
               ) : (
               sessions.map((s) => (
                 <Fragment key={s.id}>
-                  <tr className="transition hover:bg-neutral-100">
+                  <tr className="transition hover:bg-sage-soft/60">
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Date(s.tested_at).toLocaleDateString("id-ID")}</td>
                     {isKetua && <td className="px-4 py-3">{s.user_name}</td>}
                     <td className="px-4 py-3 font-medium text-neutral-900">{s.feature_name}</td>
@@ -540,7 +540,7 @@ export default function RiwayatTable({
                     </td>
                   </tr>
                   {detailId === s.id && (
-                    <tr className="bg-neutral-50">
+                    <tr className="bg-[#f7f2e8]">
                       <td colSpan={isKetua ? 6 : 5} className="px-4 py-4">
                         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                           <div>
@@ -592,7 +592,7 @@ export default function RiwayatTable({
             </tbody>
           </table>
 
-          <div className="divide-y divide-neutral-200 md:hidden">
+          <div className="divide-y divide-border md:hidden">
             {isLoading ? (
               <div className="p-4"><div className="skeleton h-24" /></div>
             ) : (
@@ -652,7 +652,7 @@ export default function RiwayatTable({
               ))
             )}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 p-4 text-sm print:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm print:hidden">
             <p className="text-neutral-500" role="status">
               Menampilkan {from}–{to} dari {total} hasil
             </p>
@@ -679,7 +679,7 @@ export default function RiwayatTable({
             </div>
           </div>
           {!isLoading && sessions.length === 0 && (
-            <div className="empty-state border-t border-neutral-200">
+            <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M9 12h6M9 16h6" /></svg></span>
               <p className="empty-title">Belum ada data pengujian</p>
               <p className="empty-hint">Coba ubah filter, atau catat hasil pengujian pertama Anda.</p>

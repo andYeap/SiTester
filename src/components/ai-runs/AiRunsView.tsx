@@ -345,9 +345,9 @@ export default function AiRunsView({
             </div>
           </section>
 
-          <section className="space-y-4 border-t border-neutral-200 pt-5">
+          <section className="space-y-4 border-t border-border pt-5">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Login ke target</h2>
-            <div className="rounded-lg border border-neutral-200 p-4">
+            <div className="rounded-lg border border-border p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
@@ -464,7 +464,7 @@ export default function AiRunsView({
             </div>
           </section>
 
-          <section className="space-y-4 border-t border-neutral-200 pt-5">
+          <section className="space-y-4 border-t border-border pt-5">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Pencatatan</h2>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <div>
@@ -490,7 +490,7 @@ export default function AiRunsView({
             </div>
           </section>
 
-          <div className="flex justify-end border-t border-neutral-200 pt-5">
+          <div className="flex justify-end border-t border-border pt-5">
             <button disabled={busy} className="btn-dark">
               {busy ? "Mengantrekan…" : "Antrekan AI Test"}
             </button>
@@ -537,7 +537,7 @@ export default function AiRunsView({
                     <img
                       src={evidenceHref(shot.path)}
                       alt={`${shot.label} — AI Test run #${logRun.id}`}
-                      className="w-full max-w-3xl rounded-lg border border-neutral-200"
+                      className="w-full max-w-3xl rounded-lg border border-border"
                     />
                   </a>
                 </figure>
@@ -559,7 +559,7 @@ export default function AiRunsView({
                   <img
                     src={evidenceHref(logRun.evidence_path)}
                     alt={`Screenshot hasil AI Test run #${logRun.id}`}
-                    className="w-full max-w-3xl rounded-lg border border-neutral-200"
+                    className="w-full max-w-3xl rounded-lg border border-border"
                   />
                 </a>
               ) : (
@@ -570,7 +570,7 @@ export default function AiRunsView({
               )}
             </figure>
           )}
-          <pre className="max-h-96 overflow-auto rounded-lg bg-neutral-950 p-4 text-xs leading-relaxed text-neutral-100">
+          <pre className="max-h-96 overflow-auto rounded-lg bg-sidebar p-4 text-xs leading-relaxed text-[#e8ede1]">
             {logRun.runner_log || "Log tidak tersedia untuk run ini."}
           </pre>
         </div>
@@ -578,7 +578,7 @@ export default function AiRunsView({
 
       {mode !== "form" && (
       <div className="card overflow-hidden">
-        <div className="border-b border-neutral-200 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="font-semibold text-neutral-700">
             {mode === "queue" ? "Antrean" : "Hasil & Riwayat"}
           </h2>
@@ -598,9 +598,9 @@ export default function AiRunsView({
                 <th scope="col" className="table-th">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {visibleRuns.map((r) => (
-                  <tr key={r.id} className="align-top transition hover:bg-neutral-100">
+                  <tr key={r.id} className="align-top transition hover:bg-sage-soft/60">
                     <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
                       {new Date(r.created_at).toLocaleString("id-ID")}
                     </td>
@@ -698,7 +698,7 @@ export default function AiRunsView({
             </tbody>
           </table>
           {visibleRuns.length === 0 && (
-            <div className="empty-state border-t border-neutral-200">
+            <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>{mode === "queue" ? "🗂️" : "🤖"}</span>
               <p className="empty-title">{mode === "queue" ? "Antrean kosong" : "Belum ada hasil AI"}</p>
               <p className="empty-hint">

@@ -152,9 +152,9 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
                 <th scope="col" className="table-th text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {features.map((f) => (
-                <tr key={f.id} className="transition hover:bg-neutral-100">
+                <tr key={f.id} className="transition hover:bg-sage-soft/60">
                   <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
                   <td data-label="Proyek" className="px-4 py-3 text-neutral-600">{f.project_name ?? "—"}</td>
                   <td data-label="Status" className="px-4 py-3">
@@ -195,7 +195,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             </tbody>
           </table>
           {features.length === 0 && (
-            <div className="empty-state border-t border-neutral-200">
+            <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>✨</span>
               <p className="empty-title">Belum ada fitur</p>
               <p className="empty-hint">Tambahkan fitur pertama lewat form di atas.</p>

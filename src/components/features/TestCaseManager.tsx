@@ -119,7 +119,7 @@ export default function TestCaseManager({
         </div>
       </form>
 
-      <ul className="divide-y divide-neutral-200">
+      <ul className="divide-y divide-border">
         {cases.length === 0 ? (
           <li className="py-4 text-sm text-neutral-500">Belum ada test case.</li>
         ) : (

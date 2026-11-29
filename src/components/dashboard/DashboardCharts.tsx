@@ -34,7 +34,7 @@ export default function DashboardCharts({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="card p-5 lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-neutral-800">
+          <h2 className="font-semibold text-ink">
             Masa Pengujian ({range} hari terakhir){cycle ? ` — ${cycle}` : ""}
           </h2>
           <div className="flex gap-2 text-xs" role="group" aria-label="Rentang masa pengujian">
@@ -42,7 +42,7 @@ export default function DashboardCharts({
               onClick={() => onChangeRange(7)}
               disabled={loading}
               aria-pressed={range === 7}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:opacity-50 ${range === 7 ? "border-neutral-950 bg-neutral-950 text-white shadow" : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-950"}`}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 7 ? "border-primary bg-primary text-surface shadow" : "border-[#d8d0c1] bg-surface text-muted hover:border-primary"}`}
             >
               7 hari
             </button>
@@ -50,7 +50,7 @@ export default function DashboardCharts({
               onClick={() => onChangeRange(30)}
               disabled={loading}
               aria-pressed={range === 30}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:opacity-50 ${range === 30 ? "border-neutral-950 bg-neutral-950 text-white shadow" : "border-neutral-300 bg-white text-neutral-600 hover:border-neutral-950"}`}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 30 ? "border-primary bg-primary text-surface shadow" : "border-[#d8d0c1] bg-surface text-muted hover:border-primary"}`}
             >
               30 hari
             </button>
@@ -59,17 +59,17 @@ export default function DashboardCharts({
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dailyData}>
-              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#52525b" />
-              <YAxis allowDecimals={false} stroke="#52525b" />
-              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#09090b" }} />
-              <Bar dataKey="total" fill="#09090b" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#6b7468" />
+              <YAxis allowDecimals={false} stroke="#6b7468" />
+              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#546b41", background: "#fffdf8", color: "#25302a" }} />
+              <Bar dataKey="total" fill="#546b41" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       <div className="card p-5">
-        <h2 className="font-semibold text-neutral-800">Hasil Pengujian Bulan Ini</h2>
+        <h2 className="font-semibold text-ink">Hasil Pengujian Bulan Ini</h2>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -88,11 +88,11 @@ export default function DashboardCharts({
             </PieChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-neutral-700">
+        <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink">
           {pieData.map((d) => (
             <span key={d.name}>
               <span
-                className="mr-1 inline-block h-2 w-2 rounded-full border border-neutral-950"
+                className="mr-1 inline-block h-2 w-2 rounded-full border border-primary/30"
                 style={{ background: d.color }}
                 aria-hidden
               />

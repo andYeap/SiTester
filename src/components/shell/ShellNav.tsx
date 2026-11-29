@@ -16,8 +16,8 @@ function isActive(pathname: string | null, href: string) {
 
 const linkBase =
   "group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70";
-const linkActive = "bg-white font-semibold text-neutral-950 shadow-sm";
-const linkIdle = "text-neutral-300 hover:bg-white/10 hover:text-white";
+const linkActive = "bg-cream font-semibold text-sidebar shadow-sm";
+const linkIdle = "text-[#c9c2b2] hover:bg-white/10 hover:text-white";
 
 function SidebarLink({
   item,
@@ -36,13 +36,13 @@ function SidebarLink({
     >
       <span
         className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-          active ? "bg-neutral-950" : "bg-neutral-600 group-hover:bg-white"
+          active ? "bg-terracotta" : "bg-[#5c6b5f] group-hover:bg-white"
         }`}
         aria-hidden
       />
       <span className="flex-1">{item.label}</span>
       {badge && badge > 0 ? (
-        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[11px] font-bold text-neutral-950">
+        <span className="inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#a85a3f] px-1.5 text-[11px] font-bold text-white">
           {badge}
         </span>
       ) : null}
@@ -77,7 +77,7 @@ export function ShellSidebarNav({
     <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigasi utama">
       {groups.map((group) => (
         <div key={group.key} className="pb-2">
-          <p className="px-3 pb-2 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-400">
+          <p className="px-3 pb-2 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#a8a294]">
             {group.label}
           </p>
           <div className="space-y-1">
@@ -113,8 +113,8 @@ export function ShellNotifIcon({ unread }: { unread: number }) {
       aria-label={unread > 0 ? `Notifikasi, ${unread} belum dibaca` : "Notifikasi"}
       className={`icon-btn ${
         active
-          ? "bg-neutral-950 text-white"
-          : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950"
+          ? "bg-primary text-white"
+          : "text-[#5f675b] hover:bg-sage-soft hover:text-ink"
       }`}
     >
       <svg
@@ -132,7 +132,7 @@ export function ShellNotifIcon({ unread }: { unread: number }) {
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {unread > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-neutral-950 px-1 text-[11px] font-bold text-white shadow">
+        <span className="absolute -right-0.5 -top-0.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[#a85a3f] px-1 text-[11px] font-bold text-white shadow">
           {unread}
         </span>
       )}

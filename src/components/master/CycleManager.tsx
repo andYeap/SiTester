@@ -167,7 +167,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             </div>
             <div>
               <span id="siklus-scope-label" className="label">Lingkup fitur <span className="font-normal text-neutral-500">(opsional — kosong = semua fitur)</span></span>
-              <div className="mt-2 rounded-xl border border-neutral-200 p-3">
+              <div className="mt-2 rounded-xl border border-border p-3">
                 <input
                   type="search"
                   value={scopeSearch}
@@ -181,7 +181,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                     <p className="py-2 text-center text-sm text-neutral-500">Tidak ada fitur yang cocok.</p>
                   )}
                   {filteredFeatures.map((f) => (
-                    <label key={f.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100">
+                    <label key={f.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-sage-soft/60">
                       <input
                         type="checkbox"
                         checked={scopeIds.includes(f.id)}
@@ -200,7 +200,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-4">
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
           <button className="btn-dark">{editing ? "Simpan perubahan" : "+ Tambah siklus"}</button>
           {editing && <button type="button" onClick={resetForm} className="action-link">Batal</button>}
         </div>
@@ -219,9 +219,9 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                 <th scope="col" className="table-th text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {cycles.map((c) => (
-                <tr key={c.id} className="transition hover:bg-neutral-100">
+                <tr key={c.id} className="transition hover:bg-sage-soft/60">
                   <td data-label="Nama" className="px-4 py-3">
                     <div className="font-medium text-neutral-800">{c.name}</div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-neutral-500">
@@ -250,7 +250,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             </tbody>
           </table>
           {cycles.length === 0 && (
-            <div className="empty-state border-t border-neutral-200">
+            <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>🔄</span>
               <p className="empty-title">Belum ada siklus</p>
               <p className="empty-hint">Tambahkan siklus pertama lewat form di atas.</p>
