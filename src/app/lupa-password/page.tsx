@@ -37,13 +37,13 @@ export default function LupaPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-neutral-100 px-4">
-      <div className="w-full max-w-sm space-y-5 rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_24px_64px_-32px_rgba(0,0,0,0.35)]">
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <div className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(37,48,42,0.06),0_24px_64px_-32px_rgba(37,48,42,0.35)]">
         <div className="text-center">
-          <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
             Lupa Kata Sandi
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-muted">
             Masukkan email akun Anda. Tautan reset berlaku 24 jam.
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function LupaPasswordPage() {
           </button>
         </form>
 
-        <p className="text-center text-sm text-neutral-500">
+        <p className="text-center text-sm text-muted">
           <Link href="/login" className="underline underline-offset-2">
             Kembali ke halaman masuk
           </Link>

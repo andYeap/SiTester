@@ -140,7 +140,7 @@ export default async function FeatureDetailPage({
         ].map(([label, value]) => (
           <div key={label} className="card p-4">
             <div className="text-xs font-medium text-neutral-500">{label}</div>
-            <div className="mt-1 text-2xl font-extrabold tabular-nums text-neutral-950">{value}</div>
+            <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink">{value}</div>
           </div>
         ))}
       </div>
@@ -153,7 +153,7 @@ export default async function FeatureDetailPage({
       />
 
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <h2 className="font-semibold text-neutral-900">Defect</h2>
           <Link href="/defect" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
             Kelola semua defect
@@ -162,7 +162,7 @@ export default async function FeatureDetailPage({
         {defects.length === 0 ? (
           <p className="px-5 py-4 text-sm text-neutral-500">Belum ada defect untuk fitur ini.</p>
         ) : (
-          <ul className="divide-y divide-neutral-200">
+          <ul className="divide-y divide-border">
             {defects.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                 <div>

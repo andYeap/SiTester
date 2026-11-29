@@ -115,16 +115,16 @@ export default function FeatureCombobox({ id, label, features, value, project, o
           id={listId}
           role="listbox"
           aria-label="Hasil pencarian fitur"
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-neutral-200 bg-white py-1 shadow-xl"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-border bg-surface py-1 shadow-xl"
         >
           {groups.length === 0 && (
-            <li className="px-4 py-3 text-sm text-neutral-500">
+            <li className="px-4 py-3 text-sm text-muted">
               Tidak ada fitur yang cocok{project ? ` di proyek “${project}”` : ""}.
             </li>
           )}
           {groups.map((g) => (
             <li key={g.project}>
-              <p className="sticky top-0 bg-neutral-50 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+              <p className="sticky top-0 bg-[#f7f2e8] px-4 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                 {g.project}
               </p>
               <ul>
@@ -143,11 +143,11 @@ export default function FeatureCombobox({ id, label, features, value, project, o
                         pick(String(f.id));
                       }}
                       onMouseEnter={() => setActive(idx)}
-                      className={`cursor-pointer px-4 py-2 text-sm ${isActive ? "bg-neutral-950 text-white" : "text-neutral-900"}`}
+                      className={`cursor-pointer px-4 py-2 text-sm ${isActive ? "bg-primary text-white" : "text-ink"}`}
                     >
                       <span className="font-medium">{f.name}</span>
                       {f.description && (
-                        <span className={`block truncate text-xs ${isActive ? "text-neutral-300" : "text-neutral-500"}`}>
+                        <span className={`block truncate text-xs ${isActive ? "text-[#e8ede1]" : "text-muted"}`}>
                           {f.description}
                         </span>
                       )}

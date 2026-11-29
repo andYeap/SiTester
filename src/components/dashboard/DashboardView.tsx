@@ -72,16 +72,16 @@ export default function DashboardView({
   }));
   const pieData = stats
     ? [
-        { name: "Berhasil", value: stats.distribution.pass, color: "#09090b" },
-        { name: "Gagal", value: stats.distribution.fail, color: "#71717a" },
+        { name: "Berhasil", value: stats.distribution.pass, color: "#546b41" },
+        { name: "Gagal", value: stats.distribution.fail, color: "#bd4444" },
       ]
     : [];
 
   const cards = [
-    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-neutral-950", text: "text-neutral-950" },
-    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-neutral-950", text: "text-neutral-950" },
-    { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-neutral-400", text: "text-neutral-950" },
-    { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-neutral-300", text: "text-neutral-950" },
+    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-primary", text: "text-ink" },
+    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-sage", text: "text-ink" },
+    { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-danger", text: "text-ink" },
+    { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-sand", text: "text-ink" },
   ];
 
   return (
@@ -95,20 +95,20 @@ export default function DashboardView({
           <p className="page-subtitle">Ringkasan hasil pengujian {isKetua ? "tim" : "Anda"}.</p>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="dash-siklus" className="text-sm font-medium text-neutral-600">Siklus</label>
+          <label htmlFor="dash-siklus" className="text-sm font-medium text-muted">Siklus</label>
           <select
             id="dash-siklus"
             value={cycle}
             onChange={(e) => changeCycle(e.target.value)}
             disabled={loading}
-            className="input mt-0 w-auto rounded-xl border-neutral-300 text-sm shadow-sm focus:border-neutral-950 focus:ring-neutral-950"
+            className="input mt-0 w-auto rounded-xl border-[#d8d0c1] text-sm shadow-sm focus:border-primary focus:ring-primary"
           >
             <option value="">Semua siklus</option>
             {initialCycles.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          <span aria-live="polite" className="text-sm text-neutral-500">{loading ? "Memuat…" : ""}</span>
+          <span aria-live="polite" className="text-sm text-muted">{loading ? "Memuat…" : ""}</span>
         </div>
       </div>
       {error && <div className="alert-err" role="alert">{error}</div>}
@@ -117,7 +117,7 @@ export default function DashboardView({
         {cards.map((c) => (
           <div key={c.label} className="card relative overflow-hidden p-5">
             <div className={`absolute inset-x-0 top-0 h-1 ${c.top}`} aria-hidden />
-            <div className="text-sm font-medium text-neutral-500">{c.label}</div>
+            <div className="text-sm font-medium text-muted">{c.label}</div>
             <div className={`mt-1 text-3xl font-extrabold tracking-tight tabular-nums ${c.text}`}>{c.value}</div>
           </div>
         ))}
@@ -133,9 +133,9 @@ export default function DashboardView({
       {stats?.myTasks && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-neutral-800">Belum saya uji</h2>
+            <h2 className="mb-3 font-semibold text-ink">Belum saya uji</h2>
             {stats.myTasks.untestedFeatures.length === 0 ? (
-              <p className="text-sm text-neutral-500">Semua fitur dalam lingkup ini sudah Anda uji.</p>
+              <p className="text-sm text-muted">Semua fitur dalam lingkup ini sudah Anda uji.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.untestedFeatures.map((f) => (
@@ -152,23 +152,23 @@ export default function DashboardView({
           </div>
 
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-neutral-800">Permohonan saya</h2>
+            <h2 className="mb-3 font-semibold text-ink">Permohonan saya</h2>
             {stats.myTasks.readyApprovals > 0 && (
-              <p className="mb-2 inline-flex rounded-full border border-neutral-950 bg-neutral-950 px-3 py-1 text-xs font-semibold text-white">
+              <p className="mb-2 inline-flex rounded-full border border-primary bg-primary px-3 py-1 text-xs font-semibold text-surface">
                 {stats.myTasks.readyApprovals} siap diuji ulang
               </p>
             )}
             {stats.myTasks.myPendingRequests.length === 0 ? (
-              <p className="text-sm text-neutral-500">Tidak ada permohonan.</p>
+              <p className="text-sm text-muted">Tidak ada permohonan.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.myPendingRequests.map((r) => (
                   <li key={r.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-neutral-700">{r.feature_name}</span>
+                    <span className="truncate text-ink">{r.feature_name}</span>
                     {r.expired ? (
-                      <span className="badge badge-outline shrink-0 text-[10px] text-neutral-500">Kedaluwarsa</span>
+                      <span className="badge badge-outline shrink-0 text-[10px]">Kedaluwarsa</span>
                     ) : (
-                      <span className="shrink-0 text-xs text-neutral-500">
+                      <span className="shrink-0 text-xs text-muted">
                         s.d. {new Date(r.expires_at).toLocaleDateString("id-ID")}
                       </span>
                     )}
@@ -179,14 +179,14 @@ export default function DashboardView({
           </div>
 
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-neutral-800">Defect terbuka</h2>
+            <h2 className="mb-3 font-semibold text-ink">Defect terbuka</h2>
             {stats.myTasks.openDefects.length === 0 ? (
-              <p className="text-sm text-neutral-500">Tidak ada defect yang perlu ditindak.</p>
+              <p className="text-sm text-muted">Tidak ada defect yang perlu ditindak.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.openDefects.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-2">
-                    <Link href="/defect" className="truncate text-neutral-700 underline-offset-2 hover:underline">
+                    <Link href="/defect" className="truncate text-ink underline-offset-2 hover:underline">
                       {d.feature_name}
                     </Link>
                     <span className="badge badge-outline shrink-0 text-[10px]">{d.status.toUpperCase()}</span>
@@ -209,17 +209,17 @@ export default function DashboardView({
           {stats.scope && stats.scope.total > 0 ? (
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-semibold text-neutral-800">Cakupan siklus: {stats.scope.tested} dari {stats.scope.total} fitur teruji</h2>
-                <span className="text-sm tabular-nums text-neutral-500">
+                <h2 className="font-semibold text-ink">Cakupan siklus: {stats.scope.tested} dari {stats.scope.total} fitur teruji</h2>
+                <span className="text-sm tabular-nums text-muted">
                   {stats.scope.total === 0 ? 0 : Math.round((stats.scope.tested / stats.scope.total) * 100)}%
                 </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-200" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
-                <div className="h-full bg-neutral-950 transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-sage-soft" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
+                <div className="h-full bg-primary transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
               </div>
               {stats.scope.untested.length > 0 ? (
                 <div className="mt-3">
-                  <p className="text-sm font-medium text-neutral-700">Belum diuji di siklus ini:</p>
+                  <p className="text-sm font-medium text-ink">Belum diuji di siklus ini:</p>
                   <ul className="mt-1 flex flex-wrap gap-2">
                     {stats.scope.untested.map((n) => (
                       <li key={n} className="badge badge-neutral">{n}</li>
@@ -227,11 +227,11 @@ export default function DashboardView({
                   </ul>
                 </div>
               ) : (
-                <p className="mt-3 text-sm text-neutral-600">Semua fitur dalam lingkup sudah diuji.</p>
+                <p className="mt-3 text-sm text-muted">Semua fitur dalam lingkup sudah diuji.</p>
               )}
             </div>
           ) : (
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-muted">
               Siklus ini mencakup semua fitur aktif — tidak ada daftar khusus.
             </p>
           )}
@@ -262,7 +262,7 @@ export default function DashboardView({
       )}
 
       <div className="card p-5">
-        <h2 className="mb-4 font-semibold text-neutral-800">Fitur Paling Sering Diuji</h2>
+        <h2 className="mb-4 font-semibold text-ink">Fitur Paling Sering Diuji</h2>
         {loading ? (
           <div className="space-y-3" aria-hidden>
             <div className="skeleton h-8" />
@@ -279,9 +279,9 @@ export default function DashboardView({
         ) : (
         <div className="space-y-3">
           {(stats?.perFeature ?? []).map((f) => (
-            <div key={f.name} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition hover:bg-neutral-100">
+            <div key={f.name} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition hover:bg-sage-soft/60">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="font-medium text-neutral-900">{f.name}</span>
+                <span className="font-medium text-ink">{f.name}</span>
                 {f.last_result ? (
                   <span className={`badge ${f.last_result === "pass" ? "badge-pass" : "badge-fail"}`}>
                     {f.last_result === "pass" ? "BERHASIL" : "GAGAL"}
@@ -290,7 +290,7 @@ export default function DashboardView({
                   <span className="badge badge-neutral">Belum diuji</span>
                 )}
               </div>
-              <span className="shrink-0 tabular-nums text-neutral-500">{f.count}x</span>
+              <span className="shrink-0 tabular-nums text-muted">{f.count}x</span>
             </div>
           ))}
         </div>

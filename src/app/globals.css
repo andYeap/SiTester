@@ -2,21 +2,38 @@
 
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #09090b;
-  --color-paper: #fafafa;
+  /* Palet Color Hunt "Nature": krem, pasir, sage, zaitun. */
+  --color-ink: #25302a;
+  --color-paper: #f7f2e8;
+  --color-surface: #fffdf8;
+  --color-primary: #546b41;
+  --color-primary-strong: #435536;
+  --color-sage: #99ad7a;
+  --color-sage-soft: #e8ede1;
+  --color-cream: #f1dec4;
+  --color-sand: #dcccac;
+  --color-terracotta: #c47a5a;
+  --color-danger: #bd4444;
+  --color-danger-strong: #a13b3b;
+  --color-warning: #b8892d;
+  --color-warning-soft: #fbf3e2;
+  --color-border: #e4ddd0;
+  --color-muted: #5f675b;
+  --color-sidebar: #1f2a24;
+  --color-sidebar-border: #2f3d35;
 }
 
 body {
-  background: #fafafa;
-  color: #09090b;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #09090b;
-  color: #fafafa;
+  background: var(--color-primary);
+  color: var(--color-surface);
 }
 
 .skip-link {
@@ -25,84 +42,84 @@ body {
   top: 0;
   z-index: 60;
   border-radius: 0.75rem;
-  background: #09090b;
+  background: var(--color-primary);
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--color-surface);
 }
 
 .skip-link:focus {
   left: 1rem;
   top: 1rem;
-  outline: 2px solid #fff;
+  outline: 2px solid var(--color-surface);
   outline-offset: 2px;
 }
 
-/* ===== Komponen UI bersama — monokrom hitam/putih ===== */
+/* ===== Komponen UI bersama — palet nature yang tenang ===== */
 @layer components {
   .card {
-    @apply rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-24px_rgba(0,0,0,0.25)];
+    @apply rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(37,48,42,0.06),0_18px_40px_-26px_rgba(37,48,42,0.35)];
   }
   .card-pad {
-    @apply rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-24px_rgba(0,0,0,0.25)] sm:p-6;
+    @apply rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(37,48,42,0.06),0_18px_40px_-26px_rgba(37,48,42,0.35)] sm:p-6;
   }
   .page-title {
-    @apply text-xl font-bold tracking-tight text-neutral-950 sm:text-2xl;
+    @apply text-xl font-bold tracking-tight text-ink sm:text-2xl;
   }
   .page-subtitle {
-    @apply mt-1 text-sm text-neutral-600;
+    @apply mt-1 text-sm text-muted;
   }
   .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-dark {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-soft {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-900 transition hover:border-neutral-950 hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-primary hover:bg-sage-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger-soft {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-neutral-950 bg-white px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-950 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-danger bg-surface px-4 py-2 text-sm font-semibold text-danger-strong transition hover:bg-danger hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-success-solid {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   /* Tombol ikon (mis. bel notifikasi): target sentuh ≥44px */
   .icon-btn {
-    @apply relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70;
+    @apply relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary;
   }
   /* Tautan aksi di tabel (Edit/Hapus/Verifikasi): target sentuh + fokus jelas */
   .action-link {
-    @apply inline-flex min-h-11 items-center rounded-lg px-2 py-1 text-sm font-medium text-neutral-950 underline-offset-4 transition hover:bg-neutral-100 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-1;
+    @apply inline-flex min-h-11 items-center rounded-lg px-2 py-1 text-sm font-medium text-ink underline-offset-4 transition hover:bg-sage-soft hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1;
   }
   .label {
-    @apply block text-sm font-semibold text-neutral-800;
+    @apply block text-sm font-semibold text-ink;
   }
   .hint {
-    @apply mt-1 text-xs text-neutral-500;
+    @apply mt-1 text-xs text-muted;
   }
   .input {
-    @apply mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 shadow-sm transition placeholder:text-neutral-400 hover:border-neutral-500 focus:border-neutral-950 focus:ring-neutral-950;
+    @apply mt-1 block min-h-11 w-full rounded-xl border border-[#d8d0c1] bg-surface px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-[#8b9387] hover:border-[#a8b39a] focus:border-primary focus:ring-primary;
   }
   .input-file {
-    @apply mt-1 block w-full text-sm text-neutral-600 file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-950 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-black focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2;
+    @apply mt-1 block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-semibold file:text-surface hover:file:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
   }
   /* Status kosong: ikon + pesan + arahan langkah berikutnya */
   .empty-state {
     @apply flex flex-col items-center gap-2 px-4 py-10 text-center;
   }
   .empty-icon {
-    @apply flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-300 bg-neutral-100 text-neutral-900;
+    @apply flex h-12 w-12 items-center justify-center rounded-2xl border border-sage bg-sage-soft text-primary;
   }
   .empty-title {
-    @apply text-sm font-semibold text-neutral-800;
+    @apply text-sm font-semibold text-ink;
   }
   .empty-hint {
-    @apply max-w-sm text-sm text-neutral-500;
+    @apply max-w-sm text-sm text-muted;
   }
   .table-head {
-    @apply bg-neutral-100 text-neutral-600;
+    @apply bg-[#f1ece0] text-[#5f675b];
   }
   .table-th {
     @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide;
@@ -110,41 +127,41 @@ body {
   .table-scroll {
     @apply overflow-x-auto;
     scrollbar-width: thin;
-    scrollbar-color: #a3a3a3 transparent;
+    scrollbar-color: #a8b39a transparent;
     -webkit-overflow-scrolling: touch;
   }
   .table-scroll-hint {
-    @apply border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-xs text-neutral-500;
+    @apply border-b border-border bg-[#f7f2e8] px-4 py-2 text-xs text-muted;
   }
   .badge {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide;
   }
   .badge-pass {
-    @apply bg-neutral-950 text-white;
+    @apply bg-primary text-surface;
   }
   .badge-fail {
-    @apply border-2 border-neutral-950 bg-white text-neutral-950;
+    @apply bg-danger text-white;
   }
   .badge-bug {
-    @apply border border-dashed border-neutral-950 bg-white text-neutral-950;
+    @apply border border-dashed border-warning bg-warning-soft text-[#6b4a12];
   }
   .badge-neutral {
-    @apply border border-neutral-200 bg-neutral-100 text-neutral-700;
+    @apply border border-[#d7dccf] bg-sage-soft text-[#4f5b4a];
   }
   .badge-outline {
-    @apply border border-neutral-950 bg-white text-neutral-950;
+    @apply border border-primary bg-surface text-primary;
   }
   .alert-ok {
-    @apply rounded-xl border border-neutral-950 bg-neutral-950 p-4 text-sm font-medium text-white;
+    @apply rounded-xl border border-primary bg-primary p-4 text-sm font-medium text-surface;
   }
   .alert-err {
-    @apply rounded-xl border-2 border-neutral-950 bg-white p-4 text-sm font-medium text-neutral-950;
+    @apply rounded-xl border-2 border-danger bg-[#fff7f5] p-4 text-sm font-medium text-[#7a2e2e];
   }
   .alert-warn {
-    @apply rounded-xl border border-neutral-300 bg-neutral-100 p-4 text-sm text-neutral-900;
+    @apply rounded-xl border border-[#e0c28a] bg-warning-soft p-4 text-sm text-[#6b4a12];
   }
   .alert-info {
-    @apply rounded-xl border border-neutral-300 bg-white p-4 text-sm text-neutral-900;
+    @apply rounded-xl border border-sage bg-sage-soft p-4 text-sm text-[#3f4a3b];
   }
 }
 
@@ -155,13 +172,13 @@ body {
     position: sticky;
     right: 0;
     z-index: 1;
-    background: #fff;
+    background: var(--color-surface);
   }
   .table-sticky-actions thead th:last-child {
-    background: #f5f5f5;
+    background: #f1ece0;
   }
   .table-sticky-actions tbody tr:hover .action-cell {
-    background: #f5f5f5;
+    background: #f7f2e8;
   }
 }
 
@@ -182,7 +199,7 @@ body {
   }
   .table-cards tr {
     padding: 0.5rem 0;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--color-border);
   }
   .table-cards tr:last-child {
     border-bottom: 0;
@@ -199,7 +216,7 @@ body {
     left: 1rem;
     top: 0.35rem;
     width: 7.25rem;
-    color: #737373;
+    color: var(--color-muted);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -218,23 +235,23 @@ body {
 
 input[type="radio"],
 input[type="checkbox"] {
-  accent-color: #09090b;
+  accent-color: var(--color-primary);
 }
 
 :focus-visible {
-  outline: 2px solid #09090b;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
 /* Kerangka muat (skeleton): kilau CSS murni, nonaktif bila reduced-motion */
 .skeleton {
-  @apply relative overflow-hidden rounded-xl bg-neutral-200/70;
+  @apply relative overflow-hidden rounded-xl bg-[#e8e2d6]/70;
 }
 .timeline {
-  @apply relative space-y-4 border-l border-neutral-200 pl-5;
+  @apply relative space-y-4 border-l border-border pl-5;
 }
 .timeline-dot {
-  @apply absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border border-neutral-950 bg-white;
+  @apply absolute -left-[26px] top-1.5 h-2.5 w-2.5 rounded-full border border-primary bg-surface;
 }
 .skeleton::after {
   content: "";

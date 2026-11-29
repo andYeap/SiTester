@@ -49,7 +49,7 @@ export default function Shell({
   }
 
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-paper">
       <a href="#main" className="skip-link">
         Lewati ke konten
       </a>
@@ -64,17 +64,17 @@ export default function Shell({
       <label
         htmlFor="sidebar-toggle"
         aria-label="Tutup menu"
-        className="fixed inset-0 z-40 hidden bg-neutral-950/50 peer-checked:block lg:hidden"
+        className="fixed inset-0 z-40 hidden bg-sidebar/60 peer-checked:block lg:hidden"
       />
 
       <aside
         id="sidebar"
         aria-label="Sidebar aplikasi"
-        className="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-neutral-800 bg-neutral-950 text-white shadow-[8px_0_32px_-24px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out peer-checked:translate-x-0 lg:translate-x-0"
+        className="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar text-white shadow-[8px_0_32px_-24px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out peer-checked:translate-x-0 lg:translate-x-0"
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-lg font-black text-neutral-950"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-lg font-black text-sidebar"
             aria-hidden
           >
             S
@@ -83,7 +83,7 @@ export default function Shell({
             <Link href="/dashboard" className="text-lg font-extrabold tracking-tight text-white">
               SITester
             </Link>
-            <p className="text-[11px] text-neutral-400">Pencatatan Pengujian Tim</p>
+            <p className="text-[11px] text-[#c9c2b2]">Pencatatan Pengujian Tim</p>
           </div>
         </div>
 
@@ -94,7 +94,7 @@ export default function Shell({
             href="https://github.com/andYeap/SiTester/blob/main/PANDUAN-PENGGUNAAN.md"
             target="_blank"
             rel="noreferrer"
-            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-neutral-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-[#c9c2b2] transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <svg
               width="18"
@@ -111,11 +111,11 @@ export default function Shell({
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
             Panduan
-            <span className="ml-auto text-xs text-neutral-500" aria-hidden>↗</span>
+            <span className="ml-auto text-xs text-[#a8a294]" aria-hidden>↗</span>
           </a>
           <div className="mb-3 leading-tight">
             <p className="truncate text-sm font-semibold text-white">{user.name}</p>
-            <p className="text-xs text-neutral-400">{isKetua ? "Ketua Tim" : "Tester"}</p>
+            <p className="text-xs text-[#c9c2b2]">{isKetua ? "Ketua Tim" : "Tester"}</p>
           </div>
           <form action={logout}>
             <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
@@ -126,11 +126,11 @@ export default function Shell({
       </aside>
 
       <div className="flex min-h-screen flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-neutral-200 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <label
               htmlFor="sidebar-toggle"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-neutral-700 transition hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 lg:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[#5f675b] transition hover:bg-sage-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
               aria-label="Buka menu"
               aria-controls="sidebar"
               aria-expanded="false"
@@ -151,7 +151,7 @@ export default function Shell({
                 <path d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </label>
-            <span className="text-sm font-bold tracking-tight text-neutral-950 lg:hidden">
+            <span className="text-sm font-bold tracking-tight text-ink lg:hidden">
               SITester
             </span>
           </div>

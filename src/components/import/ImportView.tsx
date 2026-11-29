@@ -370,7 +370,7 @@ export default function ImportView() {
         </div>
 
         {preview && (
-          <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
+          <div className="space-y-3 rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-neutral-900">Mapping kolom</h2>
               <div className="flex gap-3 text-sm">
@@ -464,9 +464,9 @@ export default function ImportView() {
                     <th scope="col" className="table-th">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-200">
+                <tbody className="divide-y divide-border">
                   {preview.rows.map((r) => (
-                    <tr key={r.row} className={r.errors.length ? "bg-neutral-100" : ""}>
+                    <tr key={r.row} className={r.errors.length ? "bg-warning-soft" : ""}>
                       <td data-label="Baris" className="px-4 py-2 tabular-nums">{r.row}</td>
                       <td data-label="Tanggal" className="px-4 py-2">{r.testedAt || "—"}</td>
                       <td data-label="Tester" className="px-4 py-2">{r.email || "—"}</td>
@@ -489,7 +489,7 @@ export default function ImportView() {
               </table>
             </div>
             {preview.truncated && (
-              <p className="border-t border-neutral-200 p-3 text-xs text-neutral-500">
+              <p className="border-t border-border p-3 text-xs text-neutral-500">
                 Pratinjau dibatasi 500 baris; commit tetap memproses semua baris.
               </p>
             )}
@@ -498,7 +498,7 @@ export default function ImportView() {
       )}
 
       <div className="card overflow-hidden">
-        <div className="border-b border-neutral-200 p-5">
+        <div className="border-b border-border p-5">
           <h2 className="font-semibold text-neutral-700">Riwayat Impor</h2>
         </div>
         <div className="table-scroll">
@@ -516,9 +516,9 @@ export default function ImportView() {
                 <th scope="col" className="table-th">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {batches.map((b) => (
-                  <tr key={b.id} className="transition hover:bg-neutral-100">
+                  <tr key={b.id} className="transition hover:bg-sage-soft/60">
                     <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
                       {new Date(b.created_at).toLocaleString("id-ID")}
                     </td>
@@ -541,7 +541,7 @@ export default function ImportView() {
             </tbody>
           </table>
           {batches.length === 0 && (
-            <div className="empty-state border-t border-neutral-200">
+            <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>📄</span>
               <p className="empty-title">Belum ada riwayat impor</p>
               <p className="empty-hint">Riwayat akan muncul setelah impor pertama selesai.</p>

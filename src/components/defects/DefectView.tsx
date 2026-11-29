@@ -190,14 +190,14 @@ export default function DefectView({ isKetua }: { isKetua: boolean }) {
                 <th scope="col" className="table-th text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr><td colSpan={6} className="px-4 py-3"><div className="skeleton h-6" /></td></tr>
               ) : defects.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-6 text-center text-neutral-500">Tidak ada defect pada filter ini.</td></tr>
               ) : (
                 defects.map((d) => (
-                  <tr key={d.id} className="align-top transition hover:bg-neutral-100">
+                  <tr key={d.id} className="align-top transition hover:bg-sage-soft/60">
                     <td data-label="Fitur" className="px-4 py-3">
                       <Link href={`/fitur/${d.feature_id}`} className="font-medium text-neutral-900 underline-offset-2 hover:underline">
                         {d.feature_name}

@@ -98,9 +98,9 @@ export default function RoleManager({ initialRoles }: { initialRoles: Role[] }) 
           <thead className="table-head">
             <tr><th scope="col" className="table-th">Nama</th><th scope="col" className="table-th">Label</th><th scope="col" className="table-th">Status</th><th scope="col" className="table-th text-right">Aksi</th></tr>
           </thead>
-          <tbody className="divide-y divide-neutral-200">
+          <tbody className="divide-y divide-border">
             {roles.map((r) => (
-              <tr key={r.name} className="transition hover:bg-neutral-100">
+              <tr key={r.name} className="transition hover:bg-sage-soft/60">
                 <td data-label="Nama" className="px-4 py-3 font-mono text-xs text-neutral-700">{r.name}</td>
                 <td data-label="Label" className="px-4 py-3 text-neutral-800">{r.label}</td>
                 <td data-label="Status" className="px-4 py-3">
@@ -116,7 +116,7 @@ export default function RoleManager({ initialRoles }: { initialRoles: Role[] }) 
           </tbody>
         </table>
         {roles.length === 0 && (
-          <div className="empty-state border-t border-neutral-200">
+          <div className="empty-state border-t border-border">
             <span className="empty-icon" aria-hidden>👥</span>
             <p className="empty-title">Belum ada peran</p>
             <p className="empty-hint">Tambahkan peran pertama lewat form di atas.</p>
