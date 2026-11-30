@@ -154,7 +154,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             </thead>
             <tbody className="divide-y divide-border">
               {features.map((f) => (
-                <tr key={f.id} className="transition hover:bg-sage-soft/60">
+                <tr key={f.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
                   <td data-label="Proyek" className="px-4 py-3 text-neutral-600">{f.project_name ?? "—"}</td>
                   <td data-label="Status" className="px-4 py-3">

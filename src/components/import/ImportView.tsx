@@ -518,7 +518,7 @@ export default function ImportView() {
             </thead>
             <tbody className="divide-y divide-border">
               {batches.map((b) => (
-                  <tr key={b.id} className="transition hover:bg-sage-soft/60">
+                  <tr key={b.id} className="transition hover:bg-soft/60">
                     <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
                       {new Date(b.created_at).toLocaleString("id-ID")}
                     </td>

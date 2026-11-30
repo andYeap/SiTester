@@ -131,7 +131,7 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
           </thead>
           <tbody className="divide-y divide-border">
             {projects.map((p) => (
-              <tr key={p.id} className="transition hover:bg-sage-soft/60">
+              <tr key={p.id} className="transition hover:bg-soft/60">
                 <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{p.name}</td>
                 <td data-label="Status" className="px-4 py-3">
                   <button onClick={() => toggle(p)} aria-pressed={p.is_active} className={`badge relative transition after:absolute after:-inset-3 after:content-[''] hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 ${p.is_active ? "badge-pass" : "badge-neutral"}`}>

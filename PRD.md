@@ -238,16 +238,16 @@ Seed demo (`npm run db:seed`, idempoten): 1 ketua `ketua@testlab.test` + `tester
 
 ---
 
-## 7. Desain (monokrom)
+## 7. Desain (netral)
 
-Latar terang, tinta hitam (bukan dark mode). Status dibedakan oleh **label teks + bentuk border**, bukan warna.
+Latar terang abu sejuk, aksi biru baja, status semantik. Status tetap terbaca dari **label teks + bentuk**, warna hanya memperkuat.
 
-- **Token:** tinta `#09090b` (aksi primer, judul, sidebar), kertas `#fafafa` + kartu `#ffffff`, satu skala `neutral-*`. Tidak ada aksen warna, gradien, atau emoji sebagai ikon.
-- **Status:** `badge-pass` (hitam solid) · `badge-fail` (border-2) · `badge-bug` (border putus-putus) · `badge-neutral`/`badge-outline`. Grafik: bar `#09090b`; donut `#09090b/#71717a/#d4d4d8` + legenda.
+- **Token:** tinta `#1f2a33`, kertas `#f3f5f7` + kartu `#ffffff`, aksi `#335e73`, sukses `#2f6b55`, gagal `#b04a4a`, peringatan `#a26a22`, info `#2f4b5b`, sidebar `#1b252e`.
+- **Status:** `badge-pass` (hijau solid) · `badge-fail` (merah solid) · `badge-bug` (border putus-putus amber) · `badge-neutral`/`badge-outline`. Grafik: bar `#335e73`; donut `#2f6b55/#b04a4a` + legenda.
 - **Kelas bersama** (`src/app/globals.css`): `.card/.card-pad`, `.page-title/.page-subtitle`, `.btn-primary/.btn-dark/.btn-success-solid` (aksi utama), `.btn-soft` (sekunder), `.btn-danger-soft` (hanya Tolak), `.icon-btn`, `.action-link`, `.label/.hint`, `.input/.input-file`, `.table-head/.table-th` + `caption.sr-only`, `.badge` varian, `.alert-ok/err/warn/info`, `.empty-state` (+CTA), `.skeleton` (hormati `prefers-reduced-motion`), `.timeline`.
-- **Aksesibilitas:** tombol `min-h-11` (44px), `focus-visible` ring hitam, label terasosiasi (`htmlFor`/`id`), radio dalam `fieldset/legend`, `aria-live` untuk area muat, `lang="id"`, notifikasi belum dibaca = `bg-neutral-100` + titik + badge "Baru".
-- **Pola halaman:** judul → subjudul; filter dalam `.card` + "Atur ulang"; tabel `overflow-x-auto`; form `card-pad` dengan pesan ber-`role`; baris pratinjau import invalid `bg-neutral-100` + daftar error.
-- **Navigasi:** sidebar kiri gelap (aktif = pil putih; `aria-current="page"`); topbar putih hanya tombol menu (mobile) + bel. Grup "Utama": Dashboard, Pengujian Baru, Riwayat, Fitur, Defect, AI Test, Notifikasi. Grup "Manajemen" (ketua): Proyek, Permohonan, Pengguna, Peran Uji, Siklus, Import, Aktivitas.
+- **Aksesibilitas:** tombol `min-h-11` (44px), `focus-visible` ring biru, label terasosiasi (`htmlFor`/`id`), radio dalam `fieldset/legend`, `aria-live` untuk area muat, `lang="id"`, notifikasi belum dibaca = `bg-soft` + titik + badge "Baru".
+- **Pola halaman:** judul → subjudul; filter dalam `.card` + "Atur ulang"; tabel `overflow-x-auto`; form `card-pad` dengan pesan ber-`role`; baris pratinjau import invalid `bg-soft` + daftar error.
+- **Navigasi:** sidebar kiri gelap (aktif = pil biru muda; `aria-current="page"`); topbar putih hanya tombol menu (mobile) + bel. Grup "Utama": Dashboard, Pengujian Baru, Riwayat, Fitur, Defect, AI Test, Notifikasi. Grup "Manajemen" (ketua): Proyek, Permohonan, Pengguna, Peran Uji, Siklus, Import, Aktivitas.
 - **Bahasa:** Indonesia untuk non-teknis ("Kata sandi", "Unduh CSV/PDF", "Atur ulang"); istilah domain Pass/Fail/Bug dipertahankan.
 
 ---

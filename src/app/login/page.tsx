@@ -39,7 +39,7 @@ function LoginForm() {
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <form
         onSubmit={submit}
-        className="relative w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(37,48,42,0.06),0_24px_64px_-32px_rgba(37,48,42,0.35)]"
+        className="relative w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(27,37,46,0.06),0_24px_64px_-32px_rgba(27,37,46,0.35)]"
       >
         <div className="text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-2xl font-black text-surface" aria-hidden>
@@ -83,7 +83,7 @@ function LoginForm() {
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded border-[#d8d0c1] accent-primary"
+            className="h-4 w-4 rounded border-input-border accent-primary"
           />
           <span>
             Ingat saya di perangkat ini

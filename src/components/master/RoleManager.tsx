@@ -100,7 +100,7 @@ export default function RoleManager({ initialRoles }: { initialRoles: Role[] }) 
           </thead>
           <tbody className="divide-y divide-border">
             {roles.map((r) => (
-              <tr key={r.name} className="transition hover:bg-sage-soft/60">
+              <tr key={r.name} className="transition hover:bg-soft/60">
                 <td data-label="Nama" className="px-4 py-3 font-mono text-xs text-neutral-700">{r.name}</td>
                 <td data-label="Label" className="px-4 py-3 text-neutral-800">{r.label}</td>
                 <td data-label="Status" className="px-4 py-3">

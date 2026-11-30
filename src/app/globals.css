@@ -2,25 +2,37 @@
 
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Palet Color Hunt "Nature": krem, pasir, sage, zaitun. */
-  --color-ink: #25302a;
-  --color-paper: #f7f2e8;
-  --color-surface: #fffdf8;
-  --color-primary: #546b41;
-  --color-primary-strong: #435536;
-  --color-sage: #99ad7a;
-  --color-sage-soft: #e8ede1;
-  --color-cream: #f1dec4;
-  --color-sand: #dcccac;
-  --color-terracotta: #c47a5a;
-  --color-danger: #bd4444;
-  --color-danger-strong: #a13b3b;
-  --color-warning: #b8892d;
-  --color-warning-soft: #fbf3e2;
-  --color-border: #e4ddd0;
-  --color-muted: #5f675b;
-  --color-sidebar: #1f2a24;
-  --color-sidebar-border: #2f3d35;
+  /* Palet netral: kanvas abu sejuk, aksi biru baja, status tetap semantik. */
+  --color-ink: #1f2a33;
+  --color-paper: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-primary: #335e73;
+  --color-primary-strong: #284b5d;
+  --color-success: #2f6b55;
+  --color-success-strong: #255846;
+  --color-selected: #dde8ee;
+  --color-soft: #eef2f5;
+  --color-pending: #9aa8b4;
+  --color-danger: #b04a4a;
+  --color-danger-strong: #933c3c;
+  --color-danger-soft: #fbefef;
+  --color-warning: #a26a22;
+  --color-warning-strong: #5f4212;
+  --color-warning-soft: #fbf3e4;
+  --color-warning-border: #e2c38d;
+  --color-info-strong: #2f4b5b;
+  --color-info-soft: #eef3f6;
+  --color-info-border: #b9cbd6;
+  --color-border: #dbe2e8;
+  --color-input-border: #8495a2;
+  --color-input-hover: #6f8290;
+  --color-input-placeholder: #66727f;
+  --color-muted: #5a6773;
+  --color-sidebar: #1b252e;
+  --color-sidebar-border: #2a3742;
+  --color-sidebar-text: #b9c3cb;
+  --color-sidebar-muted: #8e9ba6;
+  --color-sidebar-dot: #50606d;
 }
 
 body {
@@ -56,13 +68,13 @@ body {
   outline-offset: 2px;
 }
 
-/* ===== Komponen UI bersama — palet nature yang tenang ===== */
+/* ===== Komponen UI bersama — palet netral yang tenang ===== */
 @layer components {
   .card {
-    @apply rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(37,48,42,0.06),0_18px_40px_-26px_rgba(37,48,42,0.35)];
+    @apply rounded-2xl border border-border bg-surface shadow-[0_1px_2px_rgba(27,37,46,0.06),0_18px_40px_-26px_rgba(27,37,46,0.28)];
   }
   .card-pad {
-    @apply rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(37,48,42,0.06),0_18px_40px_-26px_rgba(37,48,42,0.35)] sm:p-6;
+    @apply rounded-2xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(27,37,46,0.06),0_18px_40px_-26px_rgba(27,37,46,0.28)] sm:p-6;
   }
   .page-title {
     @apply text-xl font-bold tracking-tight text-ink sm:text-2xl;
@@ -77,13 +89,13 @@ body {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-soft {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-primary hover:bg-sage-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-primary hover:bg-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger-soft {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-danger bg-surface px-4 py-2 text-sm font-semibold text-danger-strong transition hover:bg-danger hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-success-solid {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-success px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-success-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
   /* Tombol ikon (mis. bel notifikasi): target sentuh ≥44px */
   .icon-btn {
@@ -91,7 +103,7 @@ body {
   }
   /* Tautan aksi di tabel (Edit/Hapus/Verifikasi): target sentuh + fokus jelas */
   .action-link {
-    @apply inline-flex min-h-11 items-center rounded-lg px-2 py-1 text-sm font-medium text-ink underline-offset-4 transition hover:bg-sage-soft hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1;
+    @apply inline-flex min-h-11 items-center rounded-lg px-2 py-1 text-sm font-medium text-ink underline-offset-4 transition hover:bg-soft hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1;
   }
   .label {
     @apply block text-sm font-semibold text-ink;
@@ -100,7 +112,7 @@ body {
     @apply mt-1 text-xs text-muted;
   }
   .input {
-    @apply mt-1 block min-h-11 w-full rounded-xl border border-[#d8d0c1] bg-surface px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-[#8b9387] hover:border-[#a8b39a] focus:border-primary focus:ring-primary;
+    @apply mt-1 block min-h-11 w-full rounded-xl border border-input-border bg-surface px-3 py-2 text-sm text-ink shadow-sm transition placeholder:text-input-placeholder hover:border-input-hover focus:border-primary focus:ring-primary;
   }
   .input-file {
     @apply mt-1 block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-sm file:font-semibold file:text-surface hover:file:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
@@ -110,7 +122,7 @@ body {
     @apply flex flex-col items-center gap-2 px-4 py-10 text-center;
   }
   .empty-icon {
-    @apply flex h-12 w-12 items-center justify-center rounded-2xl border border-sage bg-sage-soft text-primary;
+    @apply flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-soft text-primary;
   }
   .empty-title {
     @apply text-sm font-semibold text-ink;
@@ -119,7 +131,7 @@ body {
     @apply max-w-sm text-sm text-muted;
   }
   .table-head {
-    @apply bg-[#f1ece0] text-[#5f675b];
+    @apply bg-soft text-muted;
   }
   .table-th {
     @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide;
@@ -127,41 +139,41 @@ body {
   .table-scroll {
     @apply overflow-x-auto;
     scrollbar-width: thin;
-    scrollbar-color: #a8b39a transparent;
+    scrollbar-color: var(--color-pending) transparent;
     -webkit-overflow-scrolling: touch;
   }
   .table-scroll-hint {
-    @apply border-b border-border bg-[#f7f2e8] px-4 py-2 text-xs text-muted;
+    @apply border-b border-border bg-paper px-4 py-2 text-xs text-muted;
   }
   .badge {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide;
   }
   .badge-pass {
-    @apply bg-primary text-surface;
+    @apply bg-success text-white;
   }
   .badge-fail {
     @apply bg-danger text-white;
   }
   .badge-bug {
-    @apply border border-dashed border-warning bg-warning-soft text-[#6b4a12];
+    @apply border border-dashed border-warning bg-warning-soft text-warning-strong;
   }
   .badge-neutral {
-    @apply border border-[#d7dccf] bg-sage-soft text-[#4f5b4a];
+    @apply border border-border bg-soft text-muted;
   }
   .badge-outline {
     @apply border border-primary bg-surface text-primary;
   }
   .alert-ok {
-    @apply rounded-xl border border-primary bg-primary p-4 text-sm font-medium text-surface;
+    @apply rounded-xl border border-success bg-success p-4 text-sm font-medium text-white;
   }
   .alert-err {
-    @apply rounded-xl border-2 border-danger bg-[#fff7f5] p-4 text-sm font-medium text-[#7a2e2e];
+    @apply rounded-xl border-2 border-danger bg-danger-soft p-4 text-sm font-medium text-danger-strong;
   }
   .alert-warn {
-    @apply rounded-xl border border-[#e0c28a] bg-warning-soft p-4 text-sm text-[#6b4a12];
+    @apply rounded-xl border border-warning-border bg-warning-soft p-4 text-sm text-warning-strong;
   }
   .alert-info {
-    @apply rounded-xl border border-sage bg-sage-soft p-4 text-sm text-[#3f4a3b];
+    @apply rounded-xl border border-info-border bg-info-soft p-4 text-sm text-info-strong;
   }
 }
 
@@ -175,10 +187,10 @@ body {
     background: var(--color-surface);
   }
   .table-sticky-actions thead th:last-child {
-    background: #f1ece0;
+    background: var(--color-soft);
   }
   .table-sticky-actions tbody tr:hover .action-cell {
-    background: #f7f2e8;
+    background: var(--color-paper);
   }
 }
 
@@ -245,7 +257,7 @@ input[type="checkbox"] {
 
 /* Kerangka muat (skeleton): kilau CSS murni, nonaktif bila reduced-motion */
 .skeleton {
-  @apply relative overflow-hidden rounded-xl bg-[#e8e2d6]/70;
+  @apply relative overflow-hidden rounded-xl bg-[#e3e8ec]/70;
 }
 .timeline {
   @apply relative space-y-4 border-l border-border pl-5;

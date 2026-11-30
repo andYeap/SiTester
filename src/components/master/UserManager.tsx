@@ -147,11 +147,11 @@ export default function UserManager({ selfId, initialUsers }: { selfId: string; 
           </thead>
           <tbody className="divide-y divide-border">
             {users.map((u) => (
-              <tr key={u.id} className="transition hover:bg-sage-soft/60">
+              <tr key={u.id} className="transition hover:bg-soft/60">
                 <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{u.name}{u.id === selfId ? " (Anda)" : ""}</td>
                 <td data-label="Email" className="px-4 py-3 text-neutral-600">{u.email}</td>
                 <td data-label="Peran" className="px-4 py-3">
-                  <button onClick={() => toggleRole(u)} title="Ubah peran" aria-pressed={u.role === "ketua_tim"} className={`badge transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${u.role === "ketua_tim" ? "bg-cream text-sidebar" : "bg-sage-soft text-[#4f5b4a]"}`}>
+                  <button onClick={() => toggleRole(u)} title="Ubah peran" aria-pressed={u.role === "ketua_tim"} className={`badge transition hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${u.role === "ketua_tim" ? "bg-selected text-sidebar" : "bg-soft text-muted"}`}>
                     {u.role === "ketua_tim" ? "Ketua Tim" : "Tester"}
                   </button>
                 </td>

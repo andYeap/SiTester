@@ -74,7 +74,7 @@ export default function Shell({
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-lg font-black text-sidebar"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-selected text-lg font-black text-sidebar"
             aria-hidden
           >
             S
@@ -83,7 +83,7 @@ export default function Shell({
             <Link href="/dashboard" className="text-lg font-extrabold tracking-tight text-white">
               SITester
             </Link>
-            <p className="text-[11px] text-[#c9c2b2]">Pencatatan Pengujian Tim</p>
+            <p className="text-[11px] text-sidebar-text">Pencatatan Pengujian Tim</p>
           </div>
         </div>
 
@@ -94,7 +94,7 @@ export default function Shell({
             href="https://github.com/andYeap/SiTester/blob/main/PANDUAN-PENGGUNAAN.md"
             target="_blank"
             rel="noreferrer"
-            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-[#c9c2b2] transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-sidebar-text transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <svg
               width="18"
@@ -111,11 +111,11 @@ export default function Shell({
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
             Panduan
-            <span className="ml-auto text-xs text-[#a8a294]" aria-hidden>↗</span>
+            <span className="ml-auto text-xs text-sidebar-muted" aria-hidden>↗</span>
           </a>
           <div className="mb-3 leading-tight">
             <p className="truncate text-sm font-semibold text-white">{user.name}</p>
-            <p className="text-xs text-[#c9c2b2]">{isKetua ? "Ketua Tim" : "Tester"}</p>
+            <p className="text-xs text-sidebar-text">{isKetua ? "Ketua Tim" : "Tester"}</p>
           </div>
           <form action={logout}>
             <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
@@ -130,7 +130,7 @@ export default function Shell({
           <div className="flex items-center gap-3">
             <label
               htmlFor="sidebar-toggle"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-[#5f675b] transition hover:bg-sage-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-muted transition hover:bg-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
               aria-label="Buka menu"
               aria-controls="sidebar"
               aria-expanded="false"

@@ -38,7 +38,7 @@ export default function LupaPasswordPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
-      <div className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(37,48,42,0.06),0_24px_64px_-32px_rgba(37,48,42,0.35)]">
+      <div className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(27,37,46,0.06),0_24px_64px_-32px_rgba(27,37,46,0.35)]">
         <div className="text-center">
           <h1 className="text-2xl font-extrabold tracking-tight text-ink">
             Lupa Kata Sandi

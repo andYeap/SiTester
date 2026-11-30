@@ -556,7 +556,7 @@ export default function PengujianForm({
           <p className="page-subtitle">Catat hasil uji manual — validasi retest berjalan otomatis.</p>
         </div>
         {!initialAiRun && (
-          <label className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${quickMode ? "border-primary bg-primary text-surface" : "border-[#d8d0c1] bg-surface text-ink"}`}>
+          <label className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${quickMode ? "border-primary bg-primary text-surface" : "border-input-border bg-surface text-ink"}`}>
             <input
               type="checkbox"
               checked={quickMode}

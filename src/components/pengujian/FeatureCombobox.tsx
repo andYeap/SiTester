@@ -124,7 +124,7 @@ export default function FeatureCombobox({ id, label, features, value, project, o
           )}
           {groups.map((g) => (
             <li key={g.project}>
-              <p className="sticky top-0 bg-[#f7f2e8] px-4 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
+              <p className="sticky top-0 bg-paper px-4 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                 {g.project}
               </p>
               <ul>
@@ -147,7 +147,7 @@ export default function FeatureCombobox({ id, label, features, value, project, o
                     >
                       <span className="font-medium">{f.name}</span>
                       {f.description && (
-                        <span className={`block truncate text-xs ${isActive ? "text-[#e8ede1]" : "text-muted"}`}>
+                        <span className={`block truncate text-xs ${isActive ? "text-[#dbe4ea]" : "text-muted"}`}>
                           {f.description}
                         </span>
                       )}
