@@ -6,17 +6,13 @@ import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 
 import type { SessionRow } from "@/lib/history";
+import { resultLabel, severityLabel } from "@/lib/labels";
 
 import DownloadPdfButton from "./DownloadPdfButton";
 
 type Feature = { id: number; name: string };
 
 const badge = (r: string) => (r === "pass" ? "badge-pass" : "badge-fail");
-
-const resultLabel = (r: string) => (r === "pass" ? "Berhasil" : "Gagal");
-
-const severityLabel = (s: string) =>
-  (({ low: "Rendah", medium: "Sedang", high: "Tinggi" }) as Record<string, string>)[s] ?? s;
 
 function evidenceHref(path: string | null): string | null {
   if (!path) return null;

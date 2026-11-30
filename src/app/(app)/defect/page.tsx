@@ -7,5 +7,10 @@ export default async function DefectPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  return <DefectView isKetua={user.role === "ketua_tim"} />;
+  return (
+    <DefectView
+      isKetua={user.role === "ketua_tim"}
+      userId={user.id}
+    />
+  );
 }

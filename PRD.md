@@ -1,6 +1,6 @@
 # PRD: SITester (Sistem Pencatatan & Kendali Pengujian Tim Tester)
 
-**Versi:** 3.2 · **Diperbarui:** 4 November 2026 · **Stack:** Next.js 16 + React 19 + Postgres + Vercel
+**Versi:** 3.3 · **Diperbarui:** 30 November 2026 · **Stack:** Next.js 16 + React 19 + Postgres + Vercel
 **Status:** Terimplementasi. Dokumen ini diverifikasi terhadap kode pada HEAD `c9fabbb` (lihat bagian 10).
 
 PRD ini adalah **satu-satunya sumber** spesifikasi produk, aturan bisnis, desain, dan status implementasi. Dokumen pendamping:
@@ -22,13 +22,14 @@ PRD ini adalah **satu-satunya sumber** spesifikasi produk, aturan bisnis, desain
 
 **Anti-tujuan:** bukan multi-tenant/SSO, bukan diskusi realtime, bukan multi-lampiran (1 gambar + 1 URL), bukan integrasi Jira/Linear, bukan aplikasi native.
 
-**Prinsip:** riwayat append-only; approval hangus setelah dipakai; satu akun satu sesi aktif; pesan Indonesia; status tidak bergantung pada warna.
+**Prinsip:** riwayat hanya dapat dikoreksi/dihapus oleh ketua; approval hangus setelah dipakai; satu akun satu sesi aktif; pesan Indonesia; status tidak bergantung pada warna.
 
 **Riwayat versi**
 - v2.0: form pengujian, retest per (fitur, peran, siklus), approval, dashboard, riwayat, ekspor CSV/PDF, master data, audit, rate limit login.
 - v3.0: akun mandiri, import Excel/CSV, notifikasi email/Telegram, Tugas Saya, test case, defect lifecycle, detail fitur, mode cepat, draft form, AI Test, CI/E2E/health, migrasi berversi.
 - v3.1: hardening audit 4 Nov 2026 (scope retest per siklus, update defect per pemilik, idempotensi submit, bukti privat, PDF server-side, heartbeat & isolasi runner AI); dokumen perencanaan dilebur ke PRD.
 - v3.2: PRD/README/panduan diselaraskan ulang dengan kode (koreksi Tugas Saya, riwayat, notifikasi, audit, sesi "Ingat saya", operasi); perbaikan inkonsistensi kecil di kode (`/proyek` di proxy, filter aksi audit lengkap, default model Google seragam `gemini-3.6-flash`, emoji dashboard dihapus).
+- v3.3: UI edit detail defect (PIC, referensi perbaikan, catatan) dengan pembatasan pelapor/ketua; edit nama/email pengguna; toggle test case aktif tanpa mereset status; PRD diselaraskan dengan koreksi riwayat oleh ketua.
 
 ---
 
@@ -99,7 +100,7 @@ Auth: email + password (scrypt `scrypt:<salt>:<hash>`), sesi opak di cookie http
 - **Sort server-side lewat dropdown** (whitelist 8 opsi): tanggal terbaru/terlama, fitur A–Z/Z–A, hasil A–Z/Z–A, severity tertinggi/terendah.
 - Preset tanggal **7 hari** dan **30 hari**; **Simpan filter / Hapus tersimpan** (localStorage `sitester:riwayat-filters`, dipulihkan saat halaman dibuka).
 - Tabel di ≥`md`, kartu per hasil di bawahnya; paginasi 50 baris; kolom Tester hanya untuk ketua; kolom bukti (file/URL) dan nama penyetuju retest.
-- Riwayat append-only: tidak ada edit/hapus sesi (BR-7).
+- Ketua dapat mengoreksi atau menghapus satu riwayat; tester tidak melihat aksi ini (BR-7). Penghapusan defect terverifikasi meminta konfirmasi tambahan.
 
 ### F6 — Ekspor
 - **CSV** `/api/v1/export/csv` dan **PDF** `/api/v1/export/pdf` mengikuti filter yang sama, maks 5.000 baris (BR-17). Kolom: Tanggal, Tester, Peran, Siklus, Fitur, Hasil, Severity, Lingkungan, Ulang, Catatan.
@@ -111,7 +112,7 @@ Auth: email + password (scrypt `scrypt:<salt>:<hash>`), sesi opak di cookie http
 - **Fitur** (`/fitur`): nama unik case-insensitive; proyek wajib terdaftar & aktif; hapus ditolak bila punya riwayat (nonaktifkan sebagai gantinya); ketua dapat mengaktifkan/menonaktifkan, mengedit, memverifikasi. **Usulan tester disimpan `is_active=false, verified=false`** dan baru bisa dipakai setelah ketua memverifikasi (`PATCH /features/[id]/verify` → aktif + terverifikasi) (BR-24).
 - **Peran uji** (`/peran`): `name` huruf kecil/angka/garis bawah (maks 50), `label`; seed `super_admin`, `admin_instansi`, `tester`.
 - **Siklus** (`/siklus`): nama (maks 100), deskripsi, `brief` (maks 2000), aktif, **lingkup fitur** via `cycle_features` (kosong = semua fitur aktif). Non-ketua hanya melihat siklus aktif.
-- **Pengguna** (`/pengguna`): buat (password ≥8), ubah role (tidak bisa menurunkan diri sendiri), hapus (ditolak untuk diri sendiri dan pengguna yang punya riwayat), tombol **Reset** untuk membuat tautan reset. API `PATCH` juga menerima nama/email/password (password baru mencabut semua sesi pengguna itu) walau UI tidak menyediakan tombolnya.
+- **Pengguna** (`/pengguna`): buat (password ≥8), edit nama/email, ubah role (tidak bisa menurunkan diri sendiri), hapus (ditolak untuk diri sendiri dan pengguna yang punya riwayat), tombol **Reset** untuk membuat tautan reset. API `PATCH` juga menerima password (password baru mencabut semua sesi pengguna itu); UI mengarahkan penggantian password lewat tautan reset.
 - Perubahan master tercatat di audit (F10).
 
 ### F8 — Akun & Pemulihan
@@ -131,7 +132,7 @@ Auth: email + password (scrypt `scrypt:<salt>:<hash>`), sesi opak di cookie http
 
 ### F10 — Test Case, Defect, Detail Fitur, Audit
 - **Test case** (`test_cases`): judul (maks 255), langkah, expected, aktif. **Semua pengguna login bisa menambah** test case ke fitur mana pun; **ubah/hapus hanya pembuat atau ketua**. Non-ketua hanya melihat test case aktif lewat API. Dipilih opsional di form; harus milik fitur dan aktif (BR-14).
-- **Defect** (`/defect`, semua peran melihat semua defect): Fail/Bug otomatis membuat tepat satu defect `open` (judul `Temuan: <fitur>`) per sesi (BR-15). Filter status dan fitur. Transisi: `open→fixed`, `reopened→fixed`, `fixed→verified|reopened`, `verified→closed|reopened`, `closed→reopened`; `verified` hanya ketua (BR-16). **Ubah status hanya oleh pembuat defect atau ketua** (BR-25); setiap perubahan diaudit (`defects.update`). Kolom `assignee`, `fix_reference`, `note`, `verified_by/at` didukung API; UI saat ini hanya mengubah status.
+- **Defect** (`/defect`, semua peran melihat semua defect): Fail/Bug otomatis membuat tepat satu defect `open` (judul `Temuan: <fitur>`) per sesi (BR-15). Filter status dan fitur. Transisi: `open→fixed`, `reopened→fixed`, `fixed→verified|reopened`, `verified→closed|reopened`, `closed→reopened`; `verified` hanya ketua (BR-16). **Ubah status dan detail hanya oleh pembuat defect atau ketua** (BR-25); setiap perubahan diaudit (`defects.update`). Panel detail mengedit `assignee`, `fix_reference`, dan `note`; mengosongkan field akan menghapus nilainya tanpa menimpa `verified_by/at`.
 - **Detail fitur** (`/fitur/[id]`): ringkasan (total uji, Pass, Fail/Bug, defect terbuka), manajer test case, 50 defect terakhir, timeline 100 sesi (tanggal, hasil, severity, retest, tester, peran, siklus, test case, catatan, bukti). Timeline membuka sesi semua tester.
 - **Aktivitas** (`/aktivitas`, ketua): audit `audit_logs` dengan pencarian dan filter aksi. Aksi yang dicatat: `features.{create,update,verify,delete}`, `projects.{create,update,delete}`, `testing_roles.{create,update,delete}`, `test_cycles.{create,update,delete}`, `users.{create,update,delete,reset_link}`, `test_cases.{create,update,delete}`, `defects.update`, `import.test_sessions`. **Login, keputusan approval, dan pembuatan sesi tidak masuk audit.** Password tidak pernah dicatat.
 
@@ -174,7 +175,7 @@ Auth: email + password (scrypt `scrypt:<salt>:<hash>`), sesi opak di cookie http
 | BR-4 | Approval single-use, scope (fitur, peminta, peran, siklus), kedaluwarsa 7 hari sejak disetujui; approval siklus A tidak berlaku di siklus B |
 | BR-5 | Hasil terakhir Fail/Bug: uji ulang boleh tanpa approval (dengan peringatan) |
 | BR-6 | Satu permohonan pending per (fitur, peran, siklus); hanya untuk fitur yang hasil terakhirnya Pass dan belum punya approval berlaku; pending kedaluwarsa 7 hari; penolakan wajib beralasan |
-| BR-7 | Riwayat `test_sessions` append-only (tanpa edit/hapus) |
+| BR-7 | Riwayat `test_sessions` hanya dapat dikoreksi/dihapus oleh ketua; tester tidak memiliki akses |
 | BR-8 | Fail/Bug wajib catatan ≥10 karakter + severity; fitur/peran/siklus harus aktif; siklus ber-lingkup menolak fitur di luar lingkup |
 | BR-9 | Tester hanya melihat riwayat miliknya; `user_id` dari tester diabaikan. Agregat tim yang terlihat tester: "Fitur Belum Diuji", 10 fitur teratas, defect terbuka, daftar defect, detail fitur |
 | BR-10 | Satu akun satu sesi aktif (login baru mencabut sesi lama) |
@@ -274,7 +275,7 @@ Latar terang abu sejuk, aksi biru baja, status semantik. Status tetap terbaca da
 - `clearDraftFor` belum dipanggil saat logout (draft per-pengguna mencegah kebocoran antar akun).
 - `successUrlContains` runner dipakai sebagai regex mentah.
 - Audit belum mencakup login, keputusan approval, dan pembuatan sesi.
-- UI defect belum bisa mengisi `assignee`/`fix_reference`/`note` (API sudah mendukung); UI pengguna belum punya form ganti password langsung.
+- UI pengguna belum punya form ganti password langsung; penggantian lewat tautan reset.
 - `failed`/`cancelled` pada status AI run belum dipakai.
 
 
@@ -282,7 +283,7 @@ Latar terang abu sejuk, aksi biru baja, status semantik. Status tetap terbaca da
 
 ## 9. Di Luar Cakupan / Backlog
 
-SSO/OAuth, multi-tenant, komentar realtime, multi-lampiran, integrasi Jira/Linear, aplikasi native, import `.xls` lama, import >5.000 baris lewat unggah langsung ke Blob, notifikasi perubahan status defect, tombol edit assignee/referensi fix di UI.
+SSO/OAuth, multi-tenant, komentar realtime, multi-lampiran, integrasi Jira/Linear, aplikasi native, import `.xls` lama, import >5.000 baris lewat unggah langsung ke Blob, notifikasi perubahan status defect.
 
 ---
 

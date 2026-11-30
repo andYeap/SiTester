@@ -14,7 +14,7 @@ const LINKS = [
   { href: "/ai-antrean", label: "Antrean AI", ketua: false },
   { href: "/ai-hasil", label: "Hasil AI", ketua: false },
   { href: "/proyek", label: "Proyek", ketua: true },
-  { href: "/permohonan", label: "Permohonan", ketua: true },
+  { href: "/permohonan", label: "Uji Ulang", ketua: true },
   { href: "/pengguna", label: "Pengguna", ketua: true },
   { href: "/peran", label: "Peran Uji", ketua: true },
   { href: "/siklus", label: "Siklus", ketua: true },

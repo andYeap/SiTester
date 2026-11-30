@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import TestCaseManager from "@/components/features/TestCaseManager";
 import { getSessionUser } from "@/lib/auth";
 import { query, queryOne } from "@/lib/db";
+import { resultLabel, severityLabel, statusLabel } from "@/lib/labels";
 import { parsePositiveInt } from "@/lib/validation";
 
 type FeatureRow = {
@@ -173,8 +174,8 @@ export default async function FeatureDetailPage({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {d.severity && <span className="badge badge-outline">{d.severity.toUpperCase()}</span>}
-                  <span className={`badge ${defectBadge(d.status)}`}>{d.status.toUpperCase()}</span>
+                  {d.severity && <span className="badge badge-outline">{severityLabel(d.severity)}</span>}
+                  <span className={`badge ${defectBadge(d.status)}`}>{statusLabel(d.status)}</span>
                 </div>
               </li>
             ))}
@@ -195,15 +196,15 @@ export default async function FeatureDetailPage({
                   <span className="font-medium tabular-nums text-neutral-900">
                     {new Date(s.tested_at).toLocaleDateString("id-ID")}
                   </span>
-                  <span className={`badge ${resultBadge(s.result)}`}>{s.result.toUpperCase()}</span>
-                  {s.severity && <span className="badge badge-outline">{s.severity.toUpperCase()}</span>}
+                  <span className={`badge ${resultBadge(s.result)}`}>{resultLabel(s.result)}</span>
+                  {s.severity && <span className="badge badge-outline">{severityLabel(s.severity)}</span>}
                   {s.is_retest && <span className="badge badge-neutral">Ulang</span>}
                   <span className="text-neutral-600">{s.user_name}</span>
                   <span className="text-neutral-400">·</span>
                   <span className="text-neutral-600">{s.tested_as_role}</span>
                   {s.test_cycle && <span className="text-neutral-500">· {s.test_cycle}</span>}
                 </div>
-                {s.case_title && <p className="mt-1 text-xs text-neutral-500">Test case: {s.case_title}</p>}
+                {s.case_title && <p className="mt-1 text-xs text-neutral-500">Skenario uji: {s.case_title}</p>}
                 {s.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-600">{s.notes}</p>}
                 <div className="mt-1 flex gap-3 text-xs">
                   {s.evidence_path && (
