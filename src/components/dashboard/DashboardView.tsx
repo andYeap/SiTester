@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
 
+import { statusLabel } from "@/lib/labels";
 import type { Stats } from "@/lib/stats";
 
 const DashboardCharts = dynamic(() => import("./DashboardCharts"), {
@@ -152,14 +153,14 @@ export default function DashboardView({
           </div>
 
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-ink">Permohonan saya</h2>
+            <h2 className="mb-3 font-semibold text-ink">Permintaan uji ulang</h2>
             {stats.myTasks.readyApprovals > 0 && (
               <p className="mb-2 inline-flex rounded-full border border-primary bg-primary px-3 py-1 text-xs font-semibold text-surface">
                 {stats.myTasks.readyApprovals} siap diuji ulang
               </p>
             )}
             {stats.myTasks.myPendingRequests.length === 0 ? (
-              <p className="text-sm text-muted">Tidak ada permohonan.</p>
+              <p className="text-sm text-muted">Tidak ada permintaan uji ulang.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.myPendingRequests.map((r) => (
@@ -189,7 +190,7 @@ export default function DashboardView({
                     <Link href="/defect" className="truncate text-ink underline-offset-2 hover:underline">
                       {d.feature_name}
                     </Link>
-                    <span className="badge badge-outline shrink-0 text-[10px]">{d.status.toUpperCase()}</span>
+                    <span className="badge badge-outline shrink-0 text-[10px]">{statusLabel(d.status)}</span>
                   </li>
                 ))}
               </ul>

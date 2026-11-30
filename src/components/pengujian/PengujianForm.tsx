@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { resultLabel, severityLabel } from "@/lib/labels";
 import { todayString } from "@/lib/time";
 import { draftKeyFor } from "@/lib/draft";
 import FeatureCombobox from "./FeatureCombobox";
@@ -553,18 +554,21 @@ export default function PengujianForm({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">Form Pengujian</h1>
-          <p className="page-subtitle">Catat hasil uji manual — validasi retest berjalan otomatis.</p>
+          <p className="page-subtitle">Catat hasil uji manual — validasi uji ulang berjalan otomatis.</p>
         </div>
         {!initialAiRun && (
-          <label className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${quickMode ? "border-primary bg-primary text-surface" : "border-input-border bg-surface text-ink"}`}>
-            <input
-              type="checkbox"
-              checked={quickMode}
-              onChange={(e) => { setQuickMode(e.target.checked); setQueueError(null); }}
-              className="h-4 w-4 accent-primary"
-            />
-            Mode cepat
-          </label>
+          <div className="max-w-xs">
+            <label className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold ${quickMode ? "border-primary bg-primary text-surface" : "border-input-border bg-surface text-ink"}`}>
+              <input
+                type="checkbox"
+                checked={quickMode}
+                onChange={(e) => { setQuickMode(e.target.checked); setQueueError(null); }}
+                className="h-4 w-4 accent-primary"
+              />
+              Mode cepat
+            </label>
+            <p className="hint mt-1">Simpan beberapa hasil sekaligus; kolom detail disembunyikan.</p>
+          </div>
         )}
       </div>
 
@@ -636,9 +640,10 @@ export default function PengujianForm({
                 <option key={r.name} value={r.name}>{r.label}</option>
               ))}
             </select>
+            <p className="hint mt-1">Pilih jenis pengguna yang sedang diuji, misalnya admin atau pengguna biasa.</p>
           </div>
           <div>
-            <label className="label" htmlFor="uji-siklus">Siklus</label>
+            <label className="label" htmlFor="uji-siklus">Siklus <span className="font-normal text-muted">(opsional)</span></label>
             <select id="uji-siklus" value={cycle} onChange={(e) => {
               const v = e.target.value;
               setCycle(v);
@@ -651,6 +656,7 @@ export default function PengujianForm({
                 <option key={c.name} value={c.name}>{c.name}</option>
               ))}
             </select>
+            <p className="hint mt-1">Putaran pengujian untuk satu rilis atau periode. Siklus menentukan fitur yang perlu diuji dan instruksinya.</p>
           </div>
         </div>
 
@@ -697,13 +703,14 @@ export default function PengujianForm({
 
         {!quickMode && testCases.length > 0 && (
           <div>
-            <label className="label" htmlFor="uji-testcase">Test case <span className="font-normal text-muted">(opsional)</span></label>
+            <label className="label" htmlFor="uji-testcase">Skenario uji <span className="font-normal text-muted">(opsional)</span></label>
             <select id="uji-testcase" value={testCaseId} onChange={(e) => setTestCaseId(e.target.value)} className="input">
-              <option value="">— Tanpa test case —</option>
+              <option value="">— Tanpa skenario uji —</option>
               {testCases.map((tc) => (
                 <option key={tc.id} value={tc.id}>{tc.title}</option>
               ))}
             </select>
+            <p className="hint mt-1">Langkah pengujian yang sudah disiapkan; boleh dikosongkan.</p>
           </div>
         )}
 
@@ -811,8 +818,8 @@ export default function PengujianForm({
                 <li key={row.key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <span>
                     <span className="font-medium text-neutral-900">{row.featureName}</span>
-                    <span className="badge badge-outline ml-2">{row.result.toUpperCase()}</span>
-                    {row.severity && <span className="badge badge-neutral ml-1">{row.severity.toUpperCase()}</span>}
+                    <span className="badge badge-outline ml-2">{resultLabel(row.result)}</span>
+                    {row.severity && <span className="badge badge-neutral ml-1">{severityLabel(row.severity)}</span>}
                   </span>
                   <button
                     type="button"

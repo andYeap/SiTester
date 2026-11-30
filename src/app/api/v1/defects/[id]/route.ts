@@ -57,34 +57,49 @@ export async function PATCH(
       422,
     );
   }
-  if (status === "verified" && user.role !== "ketua_tim") {
+  const becameVerified = status === "verified" && existing.status !== "verified";
+  if (becameVerified && user.role !== "ketua_tim") {
     return err("Hanya ketua tim yang dapat memverifikasi defect.", 403);
   }
 
-  const assignee =
-    typeof body?.assignee === "string" && body.assignee.trim() !== ""
-      ? body.assignee.trim().slice(0, 255)
-      : null;
-  const fixReference =
-    typeof body?.fix_reference === "string" && body.fix_reference.trim() !== ""
-      ? body.fix_reference.trim().slice(0, 1000)
-      : null;
-  const note =
-    typeof body?.note === "string" && body.note.trim() !== ""
-      ? body.note.trim().slice(0, 2000)
+  const has = (key: "assignee" | "fix_reference" | "note") =>
+    body !== null && Object.prototype.hasOwnProperty.call(body, key);
+  const readText = (value: unknown, max: number) =>
+    typeof value === "string" && value.trim() !== ""
+      ? value.trim().slice(0, max)
       : null;
 
+  const assignee = has("assignee") ? readText(body?.assignee, 255) : undefined;
+  const fixReference = has("fix_reference")
+    ? readText(body?.fix_reference, 1000)
+    : undefined;
+  const note = has("note") ? readText(body?.note, 2000) : undefined;
+
+  const fields = ["status=$1", "updated_at=now()"];
+  const values: unknown[] = [status];
+  let i = 2;
+  if (assignee !== undefined) {
+    fields.push(`assignee=$${i++}`);
+    values.push(assignee);
+  }
+  if (fixReference !== undefined) {
+    fields.push(`fix_reference=$${i++}`);
+    values.push(fixReference);
+  }
+  if (note !== undefined) {
+    fields.push(`note=$${i++}`);
+    values.push(note);
+  }
+  // Jangan menimpa verifikator saat detail defect lama diedit.
+  if (becameVerified) {
+    fields.push(`verified_by=$${i++}`, "verified_at=now()");
+    values.push(user.id);
+  }
+  values.push(id);
+
   await queryOne(
-    `UPDATE defects
-        SET status=$1,
-            assignee=coalesce($2, assignee),
-            fix_reference=coalesce($3, fix_reference),
-            note=coalesce($4, note),
-            verified_by=CASE WHEN $1='verified' THEN $5::uuid ELSE verified_by END,
-            verified_at=CASE WHEN $1='verified' THEN now() ELSE verified_at END,
-            updated_at=now()
-      WHERE id=$6 RETURNING id`,
-    [status, assignee, fixReference, note, user.id, id],
+    `UPDATE defects SET ${fields.join(", ")} WHERE id=$${i} RETURNING id`,
+    values,
   );
 
   await audit({
@@ -93,7 +108,13 @@ export async function PATCH(
     actorRole: user.role,
     action: "defects.update",
     target: existing.title,
-    changes: { from: existing.status, to: status, assignee, fix_reference: fixReference },
+    changes: {
+      from: existing.status,
+      to: status,
+      ...(assignee !== undefined ? { assignee } : {}),
+      ...(fixReference !== undefined ? { fix_reference: fixReference } : {}),
+      ...(note !== undefined ? { note } : {}),
+    },
     ip: clientIp(request),
   });
 

@@ -23,6 +23,10 @@ export default function UserManager({ selfId, initialUsers }: { selfId: string; 
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [resetLink, setResetLink] = useState<{ url: string; name: string } | null>(null);
+  const [editing, setEditing] = useState<User | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editEmail, setEditEmail] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
 
   const load = useCallback(async () => {
     const data = (await api("/api/v1/users")) as { users: User[] };
@@ -47,6 +51,35 @@ export default function UserManager({ selfId, initialUsers }: { selfId: string; 
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
+    }
+  }
+
+  function startEdit(u: User) {
+    setError(null);
+    setInfo(null);
+    setEditing(u);
+    setEditName(u.name);
+    setEditEmail(u.email);
+  }
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    setError(null);
+    setInfo(null);
+    setEditBusy(true);
+    try {
+      await api(`/api/v1/users/${editing.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ name: editName, email: editEmail }),
+      });
+      setInfo("Data pengguna diperbarui.");
+      setEditing(null);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal.");
+    } finally {
+      setEditBusy(false);
     }
   }
 
@@ -116,28 +149,47 @@ export default function UserManager({ selfId, initialUsers }: { selfId: string; 
           </div>
         </div>
       )}
-      <form onSubmit={create} className="card flex flex-wrap items-end gap-3 p-4">
-        <div>
-          <label htmlFor="user-nama" className="label text-xs">Nama</label>
-          <input id="user-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} autoComplete="name" className="input" />
-        </div>
-        <div>
-          <label htmlFor="user-email" className="label text-xs">Email</label>
-          <input id="user-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="input" />
-        </div>
-        <div>
-          <label htmlFor="user-pass" className="label text-xs">Kata sandi (min. 8 karakter)</label>
-          <input id="user-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="input" />
-        </div>
-        <div>
-          <label htmlFor="user-role" className="label text-xs">Peran pengguna</label>
-          <select id="user-role" value={role} onChange={(e) => setRole(e.target.value)} className="input">
-            <option value="tester">Tester</option>
-            <option value="ketua_tim">Ketua Tim</option>
-          </select>
-        </div>
-        <button className="btn-dark">+ Tambah</button>
-      </form>
+      {editing ? (
+        <form onSubmit={saveEdit} className="card flex flex-wrap items-end gap-3 p-4">
+          <div className="w-full">
+            <h2 className="text-sm font-semibold text-neutral-900">Edit pengguna: {editing.name}</h2>
+            <p className="hint">Untuk mengganti kata sandi, gunakan tautan reset di tabel.</p>
+          </div>
+          <div>
+            <label htmlFor="edit-user-nama" className="label text-xs">Nama</label>
+            <input id="edit-user-nama" value={editName} onChange={(e) => setEditName(e.target.value)} required maxLength={255} autoComplete="name" className="input" />
+          </div>
+          <div>
+            <label htmlFor="edit-user-email" className="label text-xs">Email</label>
+            <input id="edit-user-email" type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} required autoComplete="email" className="input" />
+          </div>
+          <button className="btn-dark" disabled={editBusy}>{editBusy ? "Menyimpan…" : "Simpan"}</button>
+          <button type="button" onClick={() => setEditing(null)} className="action-link">Batal</button>
+        </form>
+      ) : (
+        <form onSubmit={create} className="card flex flex-wrap items-end gap-3 p-4">
+          <div>
+            <label htmlFor="user-nama" className="label text-xs">Nama</label>
+            <input id="user-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} autoComplete="name" className="input" />
+          </div>
+          <div>
+            <label htmlFor="user-email" className="label text-xs">Email</label>
+            <input id="user-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="input" />
+          </div>
+          <div>
+            <label htmlFor="user-pass" className="label text-xs">Kata sandi (min. 8 karakter)</label>
+            <input id="user-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="input" />
+          </div>
+          <div>
+            <label htmlFor="user-role" className="label text-xs">Peran pengguna</label>
+            <select id="user-role" value={role} onChange={(e) => setRole(e.target.value)} className="input">
+              <option value="tester">Tester</option>
+              <option value="ketua_tim">Ketua Tim</option>
+            </select>
+          </div>
+          <button className="btn-dark">+ Tambah</button>
+        </form>
+      )}
       <div className="card overflow-hidden">
         <div className="table-scroll">
         <table className="w-full text-sm table-cards table-sticky-actions">
@@ -157,6 +209,7 @@ export default function UserManager({ selfId, initialUsers }: { selfId: string; 
                 </td>
                 <td data-label="Uji" className="px-4 py-3 text-neutral-600">{u.test_count}</td>
                 <td data-label="Aksi" className="action-cell px-4 py-3 text-right">
+                  <button type="button" onClick={() => startEdit(u)} title={`Edit data ${u.name}`} className="action-link">Edit</button>
                   <button onClick={() => makeResetLink(u)} title={`Buat tautan reset untuk ${u.name}`} className="action-link">Tautan reset</button>
                   <button onClick={() => remove(u)} disabled={u.id === selfId} title={u.id === selfId ? "Anda tidak dapat menghapus akun sendiri" : `Hapus pengguna ${u.name}`} className="action-link disabled:text-neutral-300 disabled:no-underline">Hapus</button>
                 </td>

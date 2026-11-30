@@ -41,7 +41,12 @@ export default function TestCaseManager({
     setError(null);
     setInfo(null);
     try {
-      const body = { title, steps, expected, is_active: true };
+      const body = {
+        title,
+        steps,
+        expected,
+        is_active: editing ? editing.is_active : true,
+      };
       const res = await fetch(
         editing
           ? `/api/v1/test-cases/${editing.id}`
@@ -53,28 +58,54 @@ export default function TestCaseManager({
         },
       );
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal menyimpan test case.");
+      if (!res.ok) throw new Error(data.error ?? "Gagal menyimpan skenario uji.");
       setTitle("");
       setSteps("");
       setExpected("");
       setEditing(null);
-      setInfo(editing ? "Test case diperbarui." : "Test case ditambahkan.");
+      setInfo(editing ? "Skenario uji diperbarui." : "Skenario uji ditambahkan.");
       await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menyimpan test case.");
+      setError(e instanceof Error ? e.message : "Gagal menyimpan skenario uji.");
     }
   }
 
   async function remove(c: TestCase) {
-    if (!confirm(`Hapus test case "${c.title}"?`)) return;
+    if (!confirm(`Hapus skenario uji "${c.title}"?`)) return;
     setError(null);
     try {
       const res = await fetch(`/api/v1/test-cases/${c.id}`, { method: "DELETE" });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal menghapus.");
+      if (!res.ok) throw new Error(data.error ?? "Gagal menghapus skenario uji.");
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal menghapus.");
+    }
+  }
+
+  async function toggleActive(c: TestCase) {
+    setError(null);
+    setInfo(null);
+    try {
+      const res = await fetch(`/api/v1/test-cases/${c.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: c.title,
+          steps: c.steps ?? "",
+          expected: c.expected ?? "",
+          is_active: !c.is_active,
+        }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(data.error ?? "Gagal mengubah status skenario uji.");
+      setInfo(c.is_active ? "Skenario uji dinonaktifkan." : "Skenario uji diaktifkan.");
+      setEditing((prev) =>
+        prev?.id === c.id ? { ...prev, is_active: !c.is_active } : prev,
+      );
+      await reload();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengubah status skenario uji.");
     }
   }
 
@@ -85,7 +116,7 @@ export default function TestCaseManager({
   return (
     <div className="card-pad space-y-4">
       <div>
-        <h2 className="font-semibold text-neutral-900">Test Case</h2>
+        <h2 className="font-semibold text-neutral-900">Skenario Uji</h2>
         <p className="hint">Skenario uji untuk fitur ini. Opsional saat mencatat hasil.</p>
       </div>
 
@@ -106,7 +137,7 @@ export default function TestCaseManager({
           <textarea id="tc-expected" value={expected} onChange={(e) => setExpected(e.target.value)} rows={3} className="input" />
         </div>
         <div className="flex items-center gap-3 sm:col-span-2">
-          <button className="btn-dark">{editing ? "Simpan" : "+ Tambah test case"}</button>
+          <button className="btn-dark">{editing ? "Simpan" : "+ Tambah skenario uji"}</button>
           {editing && (
             <button
               type="button"
@@ -121,7 +152,7 @@ export default function TestCaseManager({
 
       <ul className="divide-y divide-border">
         {cases.length === 0 ? (
-          <li className="py-4 text-sm text-neutral-500">Belum ada test case.</li>
+          <li className="py-4 text-sm text-neutral-500">Belum ada skenario uji.</li>
         ) : (
           cases.map((c) => (
             <li key={c.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -140,6 +171,11 @@ export default function TestCaseManager({
                   >
                     Edit
                   </button>
+                  {isKetua && (
+                    <button className="action-link text-xs" onClick={() => void toggleActive(c)}>
+                      {c.is_active ? "Nonaktifkan" : "Aktifkan"}
+                    </button>
+                  )}
                   <button className="action-link text-xs" onClick={() => void remove(c)}>Hapus</button>
                 </div>
               )}

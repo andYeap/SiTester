@@ -35,9 +35,9 @@ export default function DashboardCharts({
       <div className="card p-5 lg:col-span-2">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold text-ink">
-            Masa Pengujian ({range} hari terakhir){cycle ? ` — ${cycle}` : ""}
+            Periode Pengujian ({range} hari terakhir){cycle ? ` — ${cycle}` : ""}
           </h2>
-          <div className="flex gap-2 text-xs" role="group" aria-label="Rentang masa pengujian">
+          <div className="flex gap-2 text-xs" role="group" aria-label="Rentang periode pengujian">
             <button
               onClick={() => onChangeRange(7)}
               disabled={loading}

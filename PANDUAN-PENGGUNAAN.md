@@ -6,7 +6,7 @@
 **Untuk:** Tester dan Ketua Tim
 
 Dokumen ini menjelaskan cara memakai SITester sehari-hari: mencatat hasil uji,
-mengelola retest, menangani defect, import data lama, memakai AI Test, sampai
+mengelola uji ulang, menangani defect, import data lama, memakai AI Test, sampai
 membaca log ketika pengujian gagal. Detail teknis ada di `README.md` dan `PRD.md`.
 
 ---
@@ -15,7 +15,7 @@ membaca log ketika pengujian gagal. Detail teknis ada di `README.md` dan `PRD.md
 
 SITester menggantikan pencatatan pengujian manual di Excel dengan satu alur:
 
-**catat hasil → kendalikan retest → pantau kualitas → ekspor laporan**
+**catat hasil → kendalikan uji ulang → pantau kualitas → ekspor laporan**
 
 Manfaat utama:
 
@@ -34,10 +34,10 @@ Manfaat utama:
 
 | Peran | Hak utama |
 |---|---|
-| **Tester** | Mencatat hasil uji, mengajukan retest, mengusulkan fitur, mengelola test case/defect yang ia buat, melihat data sendiri dan agregat tim |
-| **Ketua Tim** | Semua hak tester + menyetujui/menolak retest, melihat semua data, mengelola master, memverifikasi fitur/defect, import, mengelola pengguna dan tautan reset |
+| **Tester** | Mencatat hasil uji, mengajukan uji ulang, mengusulkan fitur, mengelola skenario uji/defect yang ia buat, melihat data sendiri dan agregat tim |
+| **Ketua Tim** | Semua hak tester + menyetujui/menolak uji ulang, melihat semua data, mengelola master, memverifikasi fitur/defect, import, mengelola pengguna dan tautan reset |
 
-Hanya **Ketua Tim** yang melihat menu **Manajemen**: Proyek, Permohonan,
+Hanya **Ketua Tim** yang melihat menu **Manajemen**: Proyek, Uji Ulang,
 Pengguna, Peran Uji, Siklus, Impor, dan Aktivitas.
 
 Akun memiliki **satu sesi aktif**. Jika login di perangkat lain, sesi lama
@@ -92,19 +92,19 @@ cookie di browser.
 | **Dashboard** | Ringkasan hasil uji, grafik, dan Tugas Saya |
 | **Pengujian Baru** | Form pencatatan hasil uji |
 | **Riwayat** | Cari, filter (proyek/AI), sort, ekspor CSV/PDF |
-| **Fitur** | Daftar fitur, usulan fitur, detail fitur/test case/defect |
+| **Fitur** | Daftar fitur, usulan fitur, detail fitur/skenario uji/defect |
 | **Defect** | Daftar temuan Gagal dan siklus hidupnya |
 | **AI Test** | Form pengajuan pengujian otomatis |
 | **Antrean AI** | Run yang menunggu/sedang dijalankan |
 | **Hasil AI** | Konfirmasi, tolak, hapus, log, dan galeri hasil AI |
-| **Notifikasi** | Kotak masuk pribadi; keputusan retest ada di menu Permohonan |
+| **Notifikasi** | Kotak masuk pribadi; keputusan uji ulang ada di menu Uji Ulang |
 
 ### Menu Manajemen (ketua)
 
 | Menu | Fungsi |
 |---|---|
 | **Proyek** | Master proyek tempat fitur bernaung |
-| **Permohonan** | Setujui/tolak permohonan retest (tab Menunggu/Riwayat) |
+| **Uji Ulang** | Setujui/tolak permohonan uji ulang (tab Menunggu/Riwayat) |
 | **Pengguna** | Kelola akun, peran, dan tautan reset |
 | **Peran Uji** | Master peran yang dipakai saat pengujian |
 | **Siklus** | Master siklus, proyek, dan fitur yang termasuk lingkupnya |
@@ -130,10 +130,10 @@ Dashboard menampilkan:
 - **Tugas Saya** (tiga kartu):
   - **Belum saya uji** — fitur yang belum pernah Anda uji (dalam lingkup siklus
     bila dipilih),
-  - **Permohonan saya** — permohonan retest yang menunggu (ada penanda
+  - **Permintaan uji ulang** — permohonan uji ulang yang menunggu (ada penanda
     "Kedaluwarsa") dan jumlah persetujuan yang siap dipakai,
   - **Defect terbuka** — defect berstatus open/reopened/fixed milik tim,
-- khusus ketua: banner bila ada permohonan retest yang menunggu persetujuan.
+- khusus ketua: banner bila ada permohonan uji ulang yang menunggu persetujuan.
 
 Klik nama fitur pada **Belum saya uji** untuk membuka form dengan fitur dan
 siklus yang sudah terisi.
@@ -152,7 +152,7 @@ Buka **Pengujian Baru**, lalu isi:
    mengikuti proyek tersebut.
 5. **Filter proyek** dan **Fitur yang Diuji** — ketik untuk mencari; daftar
    dikelompokkan per proyek.
-6. **Test case** — opsional, muncul jika fitur punya test case.
+6. **Skenario uji** — opsional, muncul jika fitur punya skenario uji.
 7. **Status Hasil** — Berhasil atau Gagal. Sistem langsung memeriksa apakah
    fitur boleh diuji dan menampilkan peringatannya.
 8. Jika hasil **Gagal**, pilih **Tingkat Urgensi** (Rendah/Sedang/Tinggi, wajib)
@@ -178,20 +178,20 @@ kembali, muncul pilihan **Pulihkan** atau **Hapus**.
 beberapa hasil ke daftar (**Tambah ke daftar**), lalu klik **Simpan semua**.
 Setiap baris membawa tanggal, peran, dan siklus saat ditambahkan. Baris yang
 gagal tetap berada di daftar beserta pesan kesalahannya. Mode cepat tidak
-menyediakan test case dan detail opsional.
+menyediakan skenario uji dan detail opsional.
 
 Bila Anda salah klik dua kali atau jaringan terputus saat menyimpan, hasil tidak
 akan tercatat ganda.
 
-### 5.3 Aturan Retest
+### 5.3 Aturan Uji Ulang
 
-Ruang lingkup retest adalah kombinasi **fitur + peran + siklus**.
+Ruang lingkup uji ulang adalah kombinasi **fitur + peran + siklus**.
 
 - Jika fitur belum pernah diuji, pengujian langsung boleh.
 - Jika sudah ada hasil (Berhasil **maupun** Gagal), pengujian ulang memerlukan
   persetujuan ketua tim. Pengujian biasa pasca-Gagal tetap boleh dengan peringatan,
-  tetapi **retest** selalu butuh persetujuan.
-- Persetujuan retest berlaku **sekali pakai** dan memiliki masa berlaku hingga
+  tetapi **uji ulang** selalu butuh persetujuan.
+- Persetujuan uji ulang berlaku **sekali pakai** dan memiliki masa berlaku hingga
   7 hari. Permohonan yang tidak diproses juga kedaluwarsa setelah 7 hari.
 - Satu permohonan/persetujuan hanya berlaku untuk kombinasi fitur + peran +
   siklus yang diajukan; persetujuan untuk siklus A tidak berlaku di siklus B,
@@ -199,7 +199,7 @@ Ruang lingkup retest adalah kombinasi **fitur + peran + siklus**.
 - Permohonan bisa diajukan untuk fitur yang sudah punya hasil, termasuk hasil Gagal.
 - Ketua tim boleh menyetujui permohonannya sendiri.
 
-Jika retest belum disetujui, form menampilkan peringatan dan tombol untuk
+Jika uji ulang belum disetujui, form menampilkan peringatan dan tombol untuk
 mengajukan permohonan. Setelah ketua menyetujui, buka kembali form dan pilih
 **Pengujian Ulang = Ya**.
 
@@ -224,7 +224,7 @@ tambahan dan hanya menghapus baris itu.
 PDF memuat seluruh hasil terfilter, bukan hanya halaman yang sedang terlihat.
 Batas ekspor adalah 5.000 baris per file.
 
-### 5.5 Fitur, Test Case, dan Detail Fitur
+### 5.5 Fitur, Skenario Uji, dan Detail Fitur
 
 Halaman **Fitur** menampilkan daftar fitur dan statusnya.
 
@@ -233,13 +233,15 @@ Halaman **Fitur** menampilkan daftar fitur dan statusnya.
 - Ketua memverifikasi, mengedit, dan mengaktifkan/menonaktifkan fitur. Fitur
   yang sudah punya riwayat tidak bisa dihapus; nonaktifkan saja.
 - Buka detail fitur untuk melihat:
-  - test case,
+  - skenario uji,
   - defect terkait,
   - timeline semua sesi pengujian.
 
-Test case berisi judul, langkah, expected result, dan status aktif. Siapa pun
-yang login dapat menambah test case pada sebuah fitur; mengubah atau
-menghapusnya hanya bisa dilakukan pembuatnya atau ketua.
+Skenario uji berisi judul, langkah, hasil yang diharapkan, dan status aktif. Siapa pun
+yang login dapat menambah skenario uji pada sebuah fitur; mengubah atau
+menghapusnya hanya bisa dilakukan pembuatnya atau ketua. Tombol
+**Nonaktifkan**/**Aktifkan** hanya tersedia untuk ketua dan tidak mengubah isi
+skenario uji.
 
 ### 5.6 Defect
 
@@ -258,10 +260,11 @@ open → fixed → verified → closed
 - **closed**: defect selesai.
 - **reopened**: masalah muncul lagi.
 
-Semua pengguna dapat melihat semua defect, tetapi **status hanya dapat diubah
-oleh pembuat defect atau ketua**. Perpindahan status dibatasi sesuai alur di
-atas (misalnya tidak bisa langsung dari open ke closed). Halaman ini mencatat
-siapa yang memverifikasi.
+Semua pengguna dapat melihat semua defect, tetapi **status dan detail hanya
+dapat diubah oleh pembuat defect atau ketua**. Tombol **Detail** membuka isian
+PIC, referensi perbaikan, dan catatan; mengosongkan isian akan menghapus
+nilainya. Perpindahan status dibatasi sesuai alur di atas (misalnya tidak bisa
+langsung dari open ke closed). Halaman ini mencatat siapa yang memverifikasi.
 
 Filter defect berdasarkan status dan fitur.
 
@@ -271,8 +274,8 @@ Notifikasi muncul lewat ikon lonceng dan menu **Notifikasi**.
 
 Notifikasi yang dikirim:
 
-- permohonan retest baru → semua ketua,
-- retest disetujui atau ditolak (beserta alasan) → tester pemohon.
+- permohonan uji ulang baru → semua ketua,
+- uji ulang disetujui atau ditolak (beserta alasan) → tester pemohon.
 
 Perubahan status defect dan import **tidak** mengirim notifikasi.
 
@@ -371,7 +374,7 @@ Setelah selesai:
 5. **Tolak** membuang hasil tanpa menyimpan riwayat; **Hapus** menghapus satu run
    (run yang sudah dikonfirmasi butuh konfirmasi kedua dan riwayatnya tetap ada).
 
-Hasil AI **tidak otomatis** menjadi catatan resmi. Aturan retest dan persetujuan
+Hasil AI **tidak otomatis** menjadi catatan resmi. Aturan uji ulang dan persetujuan
 ketua tetap berlaku saat konfirmasi.
 
 ### 6.5 Membaca log
@@ -435,6 +438,7 @@ Ketua dapat:
 
 - menambah pengguna (kata sandi awal minimal 8 karakter),
 - melihat daftar pengguna dan jumlah pengujiannya,
+- mengubah nama atau email pengguna,
 - mengubah peran tester/ketua (tidak bisa menurunkan diri sendiri),
 - membuat tautan reset password sekali pakai (tombol **Tautan reset**),
 - menghapus pengguna yang belum punya riwayat (akun sendiri tidak bisa dihapus).
@@ -452,11 +456,11 @@ tersaring ke proyek itu.
 
 - Jika siklus memiliki daftar fitur, form hanya menampilkan fitur dalam lingkup.
 - Memilih siklus di form pengujian juga menyaring daftar fitur ke proyek siklus.
-- Retest dan Tugas Saya mengikuti kombinasi fitur + peran + siklus.
+- Uji ulang dan Tugas Saya mengikuti kombinasi fitur + peran + siklus.
 
-### 7.5 Permohonan Retest
+### 7.5 Uji Ulang
 
-Buka **Permohonan** untuk melihat permintaan. Halaman ini punya dua tab:
+Buka **Uji Ulang** untuk melihat permintaan. Halaman ini punya dua tab:
 **Menunggu** dan **Riwayat permohonan**.
 
 - **Setujui** dengan catatan opsional, atau
@@ -466,7 +470,7 @@ Permohonan yang kedaluwarsa (7 hari) tidak bisa lagi disetujui atau ditolak;
 tester perlu mengajukan ulang. Tab Riwayat menampilkan keputusan terakhir.
 Ketua tim boleh menyetujui permohonannya sendiri.
 
-Setelah disetujui, tester dapat melakukan retest sekali. Gunakan kebijakan yang
+Setelah disetujui, tester dapat melakukan uji ulang sekali. Gunakan kebijakan yang
 konsisten agar riwayat tetap bermakna.
 
 ### 7.6 Impor Excel/CSV
@@ -501,9 +505,9 @@ Catatan:
 ### 7.7 Aktivitas
 
 Halaman **Aktivitas** menampilkan audit perubahan penting: master (fitur,
-proyek, peran uji, siklus, pengguna, test case), pembuatan tautan reset,
+proyek, peran uji, siklus, pengguna, skenario uji), pembuatan tautan reset,
 perubahan status defect, dan import. Login dan keputusan approval tidak
-dicatat di sini (keputusan approval terlihat di halaman **Permohonan**).
+dicatat di sini (keputusan approval terlihat di halaman **Uji Ulang**).
 Gunakan pencarian dan filter aksi untuk menyaring.
 
 ---
@@ -515,7 +519,7 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 2. **Isi catatan yang bisa ditindaklanjuti.** Untuk hasil Gagal, tulis langkah
    reproduksi, expected, dan actual.
 3. **Lampirkan bukti** untuk temuan yang perlu diperiksa orang lain.
-4. **Jangan retest tanpa alasan.** Semua retest harus melalui approval.
+4. **Jangan uji ulang tanpa alasan.** Semua uji ulang harus melalui approval.
 5. **Gunakan siklus** agar cakupan pengujian jelas.
 6. **Untuk AI Test, mulai dari tujuan sederhana.** Jika sudah stabil, baru
    tambah langkah.
@@ -532,8 +536,8 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 | Gejala | Kemungkinan penyebab | Solusi |
 |---|---|---|
 | Tidak bisa login | Password salah / sesi lain aktif / rate limit | Tunggu, reset password, login ulang |
-| “Pengujian ulang perlu persetujuan” | Semua retest wajib approval | Ajukan retest, minta ketua menyetujui |
-| Form retest tidak bisa disimpan | Approval belum ada/kedaluwarsa | Cek Permohonan; ajukan ulang |
+| “Pengujian ulang perlu persetujuan” | Semua uji ulang wajib approval | Ajukan uji ulang, minta ketua menyetujui |
+| Form uji ulang tidak bisa disimpan | Approval belum ada/kedaluwarsa | Cek Uji Ulang; ajukan ulang |
 | Upload bukti gagal | Token Blob belum diset / file bukan gambar / >2MB | Hubungi admin; gunakan PNG/JPEG/WebP/GIF ≤2MB |
 | Impor gagal | File >2MB, >5.000 baris, atau baris invalid | Pecah file, perbaiki error CSV |
 | AI Test lama `queued` | Runner tidak aktif / dispatch token belum diset | Cek Log/Actions; operator jalankan workflow |

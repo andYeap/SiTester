@@ -28,7 +28,8 @@ export async function GET(request: Request) {
 
   const rows = await query(
     `SELECT d.id, d.feature_id, d.session_id, d.title, d.severity, d.status,
-            d.assignee, d.fix_reference, d.note, d.created_at, d.verified_at,
+            d.assignee, d.fix_reference, d.note, d.created_by,
+            d.created_at, d.verified_at,
             f.name AS feature_name, c.name AS creator_name,
             v.name AS verifier_name
        FROM defects d
