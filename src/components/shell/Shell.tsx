@@ -74,7 +74,7 @@ export default function Shell({
       >
         <div className="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-selected text-lg font-black text-sidebar"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage text-lg font-black text-white"
             aria-hidden
           >
             S
@@ -90,10 +90,8 @@ export default function Shell({
         <ShellSidebarNav items={items} unread={unread} />
 
         <div className="shrink-0 border-t border-white/10 p-4">
-          <a
-            href="https://github.com/andYeap/SiTester/blob/main/PANDUAN-PENGGUNAAN.md"
-            target="_blank"
-            rel="noreferrer"
+          <Link
+            href="/panduan"
             className="mb-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-sidebar-text transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
             <svg
@@ -111,8 +109,7 @@ export default function Shell({
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
             Panduan
-            <span className="ml-auto text-xs text-sidebar-muted" aria-hidden>↗</span>
-          </a>
+          </Link>
           <div className="mb-3 leading-tight">
             <p className="truncate text-sm font-semibold text-white">{user.name}</p>
             <p className="text-xs text-sidebar-text">{isKetua ? "Ketua Tim" : "Tester"}</p>

@@ -73,13 +73,13 @@ export default function DashboardView({
   }));
   const pieData = stats
     ? [
-        { name: "Berhasil", value: stats.distribution.pass, color: "#2f6b55" },
+        { name: "Berhasil", value: stats.distribution.pass, color: "#3f6f4f" },
         { name: "Gagal", value: stats.distribution.fail, color: "#b04a4a" },
       ]
     : [];
 
   const cards = [
-    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-primary", text: "text-ink" },
+    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-sage", text: "text-ink" },
     { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-success", text: "text-ink" },
     { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-danger", text: "text-ink" },
     { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-pending", text: "text-ink" },
@@ -216,7 +216,7 @@ export default function DashboardView({
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
-                <div className="h-full bg-primary transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
+                <div className="h-full bg-sage transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
               </div>
               {stats.scope.untested.length > 0 ? (
                 <div className="mt-3">

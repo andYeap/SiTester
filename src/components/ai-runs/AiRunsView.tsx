@@ -570,7 +570,7 @@ export default function AiRunsView({
               )}
             </figure>
           )}
-          <pre className="max-h-96 overflow-auto rounded-lg bg-sidebar p-4 text-xs leading-relaxed text-[#dbe4ea]">
+          <pre className="max-h-96 overflow-auto rounded-lg bg-sidebar p-4 text-xs leading-relaxed text-[#e3ebe3]">
             {logRun.runner_log || "Log tidak tersedia untuk run ini."}
           </pre>
         </div>
