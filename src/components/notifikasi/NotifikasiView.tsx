@@ -107,8 +107,8 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
           </div>
         )}
         {items.map((n) => (
-          <div key={n.id} className={`flex gap-3 p-4 text-sm transition hover:bg-sage-soft/60 ${n.read_at ? "text-muted" : "bg-sage-soft text-ink"}`}>
-            {!n.read_at && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-terracotta" aria-hidden />}
+          <div key={n.id} className={`flex gap-3 p-4 text-sm transition hover:bg-soft/60 ${n.read_at ? "text-muted" : "bg-soft text-ink"}`}>
+            {!n.read_at && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-hidden />}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 font-semibold">
                 {n.title}

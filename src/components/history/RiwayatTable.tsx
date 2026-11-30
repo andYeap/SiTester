@@ -381,7 +381,7 @@ export default function RiwayatTable({
 
       <div className="card overflow-hidden">
         {editRow && (
-          <div className="space-y-3 border-b border-border bg-[#f7f2e8] p-5">
+          <div className="space-y-3 border-b border-border bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold text-neutral-800">
                 Koreksi riwayat #{editRow.id} — {editRow.feature_name}
@@ -493,7 +493,7 @@ export default function RiwayatTable({
               ) : (
               sessions.map((s) => (
                 <Fragment key={s.id}>
-                  <tr className="transition hover:bg-sage-soft/60">
+                  <tr className="transition hover:bg-soft/60">
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Date(s.tested_at).toLocaleDateString("id-ID")}</td>
                     {isKetua && <td className="px-4 py-3">{s.user_name}</td>}
                     <td className="px-4 py-3 font-medium text-neutral-900">{s.feature_name}</td>
@@ -540,7 +540,7 @@ export default function RiwayatTable({
                     </td>
                   </tr>
                   {detailId === s.id && (
-                    <tr className="bg-[#f7f2e8]">
+                    <tr className="bg-paper">
                       <td colSpan={isKetua ? 6 : 5} className="px-4 py-4">
                         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                           <div>

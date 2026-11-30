@@ -72,16 +72,16 @@ export default function DashboardView({
   }));
   const pieData = stats
     ? [
-        { name: "Berhasil", value: stats.distribution.pass, color: "#546b41" },
-        { name: "Gagal", value: stats.distribution.fail, color: "#bd4444" },
+        { name: "Berhasil", value: stats.distribution.pass, color: "#2f6b55" },
+        { name: "Gagal", value: stats.distribution.fail, color: "#b04a4a" },
       ]
     : [];
 
   const cards = [
     { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-primary", text: "text-ink" },
-    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-sage", text: "text-ink" },
+    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-success", text: "text-ink" },
     { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-danger", text: "text-ink" },
-    { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-sand", text: "text-ink" },
+    { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-pending", text: "text-ink" },
   ];
 
   return (
@@ -101,7 +101,7 @@ export default function DashboardView({
             value={cycle}
             onChange={(e) => changeCycle(e.target.value)}
             disabled={loading}
-            className="input mt-0 w-auto rounded-xl border-[#d8d0c1] text-sm shadow-sm focus:border-primary focus:ring-primary"
+            className="input mt-0 w-auto rounded-xl border-input-border text-sm shadow-sm focus:border-primary focus:ring-primary"
           >
             <option value="">Semua siklus</option>
             {initialCycles.map((c) => (
@@ -214,7 +214,7 @@ export default function DashboardView({
                   {stats.scope.total === 0 ? 0 : Math.round((stats.scope.tested / stats.scope.total) * 100)}%
                 </span>
               </div>
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-sage-soft" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
                 <div className="h-full bg-primary transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
               </div>
               {stats.scope.untested.length > 0 ? (
@@ -279,7 +279,7 @@ export default function DashboardView({
         ) : (
         <div className="space-y-3">
           {(stats?.perFeature ?? []).map((f) => (
-            <div key={f.name} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition hover:bg-sage-soft/60">
+            <div key={f.name} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition hover:bg-soft/60">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <span className="font-medium text-ink">{f.name}</span>
                 {f.last_result ? (

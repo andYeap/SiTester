@@ -570,7 +570,7 @@ export default function AiRunsView({
               )}
             </figure>
           )}
-          <pre className="max-h-96 overflow-auto rounded-lg bg-sidebar p-4 text-xs leading-relaxed text-[#e8ede1]">
+          <pre className="max-h-96 overflow-auto rounded-lg bg-sidebar p-4 text-xs leading-relaxed text-[#dbe4ea]">
             {logRun.runner_log || "Log tidak tersedia untuk run ini."}
           </pre>
         </div>
@@ -600,7 +600,7 @@ export default function AiRunsView({
             </thead>
             <tbody className="divide-y divide-border">
               {visibleRuns.map((r) => (
-                  <tr key={r.id} className="align-top transition hover:bg-sage-soft/60">
+                  <tr key={r.id} className="align-top transition hover:bg-soft/60">
                     <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
                       {new Date(r.created_at).toLocaleString("id-ID")}
                     </td>

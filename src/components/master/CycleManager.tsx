@@ -181,7 +181,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                     <p className="py-2 text-center text-sm text-neutral-500">Tidak ada fitur yang cocok.</p>
                   )}
                   {filteredFeatures.map((f) => (
-                    <label key={f.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-sage-soft/60">
+                    <label key={f.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-soft/60">
                       <input
                         type="checkbox"
                         checked={scopeIds.includes(f.id)}
@@ -221,7 +221,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             </thead>
             <tbody className="divide-y divide-border">
               {cycles.map((c) => (
-                <tr key={c.id} className="transition hover:bg-sage-soft/60">
+                <tr key={c.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3">
                     <div className="font-medium text-neutral-800">{c.name}</div>
                     <div className="mt-0.5 line-clamp-2 text-xs text-neutral-500">

@@ -42,7 +42,7 @@ export default function DashboardCharts({
               onClick={() => onChangeRange(7)}
               disabled={loading}
               aria-pressed={range === 7}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 7 ? "border-primary bg-primary text-surface shadow" : "border-[#d8d0c1] bg-surface text-muted hover:border-primary"}`}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 7 ? "border-primary bg-primary text-surface shadow" : "border-input-border bg-surface text-muted hover:border-primary"}`}
             >
               7 hari
             </button>
@@ -50,7 +50,7 @@ export default function DashboardCharts({
               onClick={() => onChangeRange(30)}
               disabled={loading}
               aria-pressed={range === 30}
-              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 30 ? "border-primary bg-primary text-surface shadow" : "border-[#d8d0c1] bg-surface text-muted hover:border-primary"}`}
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50 ${range === 30 ? "border-primary bg-primary text-surface shadow" : "border-input-border bg-surface text-muted hover:border-primary"}`}
             >
               30 hari
             </button>
@@ -59,10 +59,10 @@ export default function DashboardCharts({
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dailyData}>
-              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#6b7468" />
-              <YAxis allowDecimals={false} stroke="#6b7468" />
-              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#546b41", background: "#fffdf8", color: "#25302a" }} />
-              <Bar dataKey="total" fill="#546b41" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#5f6d79" />
+              <YAxis allowDecimals={false} stroke="#5f6d79" />
+              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#335e73", background: "#ffffff", color: "#1f2a33" }} />
+              <Bar dataKey="total" fill="#335e73" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
