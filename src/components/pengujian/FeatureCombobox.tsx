@@ -147,7 +147,7 @@ export default function FeatureCombobox({ id, label, features, value, project, o
                     >
                       <span className="font-medium">{f.name}</span>
                       {f.description && (
-                        <span className={`block truncate text-xs ${isActive ? "text-[#dbe4ea]" : "text-muted"}`}>
+                        <span className={`block truncate text-xs ${isActive ? "text-white/80" : "text-muted"}`}>
                           {f.description}
                         </span>
                       )}

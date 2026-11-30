@@ -7,7 +7,8 @@
 
 Dokumen ini menjelaskan cara memakai SITester sehari-hari: mencatat hasil uji,
 mengelola uji ulang, menangani defect, import data lama, memakai AI Test, sampai
-membaca log ketika pengujian gagal. Detail teknis ada di `README.md` dan `PRD.md`.
+membaca log ketika pengujian gagal. Gambar di panduan ini memakai data contoh,
+bukan data produksi. Untuk urusan teknis, hubungi administrator aplikasi.
 
 ---
 
@@ -53,6 +54,8 @@ otomatis tidak berlaku.
 2. Masukkan **Email** dan **Kata sandi**.
 3. (Opsional) centang **Ingat saya di perangkat ini**.
 4. Klik **Masuk**.
+
+![Halaman login SITester](public/panduan/login.webp "Halaman login: masukkan email dan kata sandi.")
 
 Tanpa "Ingat saya", sesi berlaku **8 jam**. Dengan "Ingat saya", Anda tetap
 masuk **30 hari** — jangan aktifkan di komputer bersama.
@@ -138,6 +141,8 @@ Dashboard menampilkan:
 Klik nama fitur pada **Belum saya uji** untuk membuka form dengan fitur dan
 siklus yang sudah terisi.
 
+![Dashboard SITester](public/panduan/dashboard.webp "Dashboard: ringkasan hasil uji, grafik, dan Tugas Saya.")
+
 ### 5.2 Mencatat Pengujian Baru
 
 Buka **Pengujian Baru**, lalu isi:
@@ -161,6 +166,8 @@ Buka **Pengujian Baru**, lalu isi:
    terjadi. Ketiganya ditandai **(opsional)** dan boleh dikosongkan, begitu juga
    **bukti gambar** (maks 2MB) dan **tautan bukti**.
 10. Klik **Simpan Hasil Pengujian**.
+
+![Form Pengujian](public/panduan/pengujian-baru.webp "Form Pengujian dengan pilihan fitur, peran, dan siklus.")
 
 Setelah simpan, tanggal, pilihan pengujian ulang, peran, dan siklus tetap
 terisi, sedangkan fitur/hasil/catatan dan detail lain direset agar mudah
@@ -224,6 +231,8 @@ tambahan dan hanya menghapus baris itu.
 PDF memuat seluruh hasil terfilter, bukan hanya halaman yang sedang terlihat.
 Batas ekspor adalah 5.000 baris per file.
 
+![Riwayat pengujian](public/panduan/riwayat.webp "Riwayat pengujian dengan filter, sort, dan ekspor.")
+
 ### 5.5 Fitur, Skenario Uji, dan Detail Fitur
 
 Halaman **Fitur** menampilkan daftar fitur dan statusnya.
@@ -242,6 +251,8 @@ yang login dapat menambah skenario uji pada sebuah fitur; mengubah atau
 menghapusnya hanya bisa dilakukan pembuatnya atau ketua. Tombol
 **Nonaktifkan**/**Aktifkan** hanya tersedia untuk ketua dan tidak mengubah isi
 skenario uji.
+
+![Detail fitur](public/panduan/detail-fitur.webp "Detail fitur: ringkasan, skenario uji, defect, dan timeline.")
 
 ### 5.6 Defect
 
@@ -267,6 +278,8 @@ nilainya. Perpindahan status dibatasi sesuai alur di atas (misalnya tidak bisa
 langsung dari open ke closed). Halaman ini mencatat siapa yang memverifikasi.
 
 Filter defect berdasarkan status dan fitur.
+
+![Daftar defect](public/panduan/defect.webp "Daftar defect dengan status, tingkat urgensi, dan aksi.")
 
 ### 5.7 Notifikasi
 
@@ -308,6 +321,8 @@ Tips: buat tujuan dan kriteria sesingkat mungkin. Semakin banyak langkah,
 semakin lama dan semakin besar kemungkinan agent timeout. Untuk ketahanan/stress,
 operator dapat mengatur `AI_ENDURANCE_SECONDS`, `AI_STRESS_REQUESTS`, dan
 `AI_STRESS_CONCURRENCY` di runner.
+
+![Form AI Test](public/panduan/ai-test.webp "Form AI Test: target, kategori, tujuan, dan fitur terkait.")
 
 ### 6.2 Login ke website target
 
@@ -363,6 +378,8 @@ Jika tidak, run menunggu jadwal atau dijalankan manual oleh operator.
 
 Halaman Antrean AI otomatis refresh selama ada run aktif.
 
+![Antrean AI](public/panduan/ai-antrean.webp "Antrean AI: run yang menunggu atau sedang dijalankan.")
+
 ### 6.4 Hasil dan konfirmasi
 
 Setelah selesai:
@@ -376,6 +393,8 @@ Setelah selesai:
 
 Hasil AI **tidak otomatis** menjadi catatan resmi. Aturan uji ulang dan persetujuan
 ketua tetap berlaku saat konfirmasi.
+
+![Hasil AI](public/panduan/ai-hasil.webp "Hasil AI: draft yang perlu dikonfirmasi, ditolak, atau dihapus.")
 
 ### 6.5 Membaca log
 
@@ -566,10 +585,7 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 
 ---
 
-## 11. Referensi Internal
+## 11. Bantuan Lanjutan
 
-- `README.md` — setup, deployment, konfigurasi environment, AI runner.
-- `PRD.md` — spesifikasi fitur, aturan bisnis, desain antarmuka, dan status implementasi.
-
-Untuk masalah teknis (runner, database, token, deployment), hubungi administrator
-aplikasi.
+Panduan ini mencakup alur pemakaian sehari-hari. Untuk masalah teknis (runner,
+database, token, deployment), hubungi administrator aplikasi.

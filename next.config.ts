@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   // nothing useful to prerender. Keep rendering dynamic instead of opting every
   // page into Suspense boundaries.
   cacheComponents: false,
+  // Halaman /panduan membaca berkas ini saat request.
+  outputFileTracingIncludes: {
+    "/panduan": ["./PANDUAN-PENGGUNAAN.md"],
+  },
   allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {

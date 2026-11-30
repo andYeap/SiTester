@@ -59,10 +59,10 @@ export default function DashboardCharts({
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={dailyData}>
-              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#5f6d79" />
-              <YAxis allowDecimals={false} stroke="#5f6d79" />
-              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#335e73", background: "#ffffff", color: "#1f2a33" }} />
-              <Bar dataKey="total" fill="#335e73" radius={[4, 4, 0, 0]} />
+              <XAxis dataKey="label" fontSize={10} interval={2} stroke="#5e6d62" />
+              <YAxis allowDecimals={false} stroke="#5e6d62" />
+              <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#4f6b4f", background: "#ffffff", color: "#22302a" }} />
+              <Bar dataKey="total" fill="#658864" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

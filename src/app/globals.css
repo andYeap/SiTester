@@ -2,37 +2,39 @@
 
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Palet netral: kanvas abu sejuk, aksi biru baja, status tetap semantik. */
-  --color-ink: #1f2a33;
-  --color-paper: #f3f5f7;
+  /* Palet hijau: hijau daun, olive, abu muda, dan kanvas netral. */
+  --color-ink: #22302a;
+  --color-paper: #eeeeee;
   --color-surface: #ffffff;
-  --color-primary: #335e73;
-  --color-primary-strong: #284b5d;
-  --color-success: #2f6b55;
-  --color-success-strong: #255846;
-  --color-selected: #dde8ee;
-  --color-soft: #eef2f5;
-  --color-pending: #9aa8b4;
+  --color-primary: #4f6b4f;
+  --color-primary-strong: #3f573f;
+  --color-sage: #658864;
+  --color-olive: #b7b78a;
+  --color-success: #3f6f4f;
+  --color-success-strong: #315a3e;
+  --color-selected: #b7b78a;
+  --color-soft: #eef1ee;
+  --color-pending: #9aa89e;
   --color-danger: #b04a4a;
   --color-danger-strong: #933c3c;
   --color-danger-soft: #fbefef;
-  --color-warning: #a26a22;
+  --color-warning: #8a6a2f;
   --color-warning-strong: #5f4212;
   --color-warning-soft: #fbf3e4;
   --color-warning-border: #e2c38d;
-  --color-info-strong: #2f4b5b;
-  --color-info-soft: #eef3f6;
-  --color-info-border: #b9cbd6;
-  --color-border: #dbe2e8;
-  --color-input-border: #8495a2;
-  --color-input-hover: #6f8290;
-  --color-input-placeholder: #66727f;
-  --color-muted: #5a6773;
-  --color-sidebar: #1b252e;
-  --color-sidebar-border: #2a3742;
-  --color-sidebar-text: #b9c3cb;
-  --color-sidebar-muted: #8e9ba6;
-  --color-sidebar-dot: #50606d;
+  --color-info-strong: #2f4b3b;
+  --color-info-soft: #eef3ef;
+  --color-info-border: #bfd0c2;
+  --color-border: #dddddd;
+  --color-input-border: #8a9a8d;
+  --color-input-hover: #6f816f;
+  --color-input-placeholder: #68766b;
+  --color-muted: #5e6d62;
+  --color-sidebar: #263a2b;
+  --color-sidebar-border: #354b38;
+  --color-sidebar-text: #c9d5cb;
+  --color-sidebar-muted: #93a597;
+  --color-sidebar-dot: #5f7a65;
 }
 
 body {
@@ -257,7 +259,7 @@ input[type="checkbox"] {
 
 /* Kerangka muat (skeleton): kilau CSS murni, nonaktif bila reduced-motion */
 .skeleton {
-  @apply relative overflow-hidden rounded-xl bg-[#e3e8ec]/70;
+  @apply relative overflow-hidden rounded-xl bg-[#e1e6e1]/70;
 }
 .timeline {
   @apply relative space-y-4 border-l border-border pl-5;
@@ -284,5 +286,166 @@ input[type="checkbox"] {
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after {
     animation: none;
+  }
+}
+
+/* ===== Halaman panduan ===== */
+.panduan {
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.panduan > :first-child {
+  margin-top: 0;
+}
+.panduan h2 {
+  margin: 2.5rem 0 0.75rem;
+  scroll-margin-top: 6rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.panduan h3 {
+  margin: 1.75rem 0 0.5rem;
+  scroll-margin-top: 6rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.panduan h4 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.panduan p {
+  margin: 0.75rem 0;
+}
+.panduan ul,
+.panduan ol {
+  margin: 0.75rem 0;
+  padding-left: 1.35rem;
+}
+.panduan ul {
+  list-style: disc;
+}
+.panduan ol {
+  list-style: decimal;
+}
+.panduan li {
+  margin: 0.3rem 0;
+}
+.panduan li > p {
+  margin: 0.25rem 0;
+}
+.panduan strong {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.panduan a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.panduan a:hover {
+  color: var(--color-primary-strong);
+}
+.panduan hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+.panduan blockquote {
+  margin: 1.25rem 0;
+  border-left: 3px solid var(--color-sage);
+  background: var(--color-soft);
+  padding: 0.75rem 1rem;
+  color: var(--color-muted);
+}
+.panduan code {
+  border-radius: 0.35rem;
+  background: var(--color-soft);
+  padding: 0.12rem 0.35rem;
+  font-size: 0.86em;
+  color: var(--color-primary-strong);
+}
+.panduan pre {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-radius: 0.9rem;
+  background: var(--color-sidebar);
+  padding: 1rem;
+  color: #e3ebe3;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.panduan pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.panduan-table {
+  margin: 1rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+}
+.panduan-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.panduan-table th {
+  background: var(--color-soft);
+  color: var(--color-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.panduan-table th,
+.panduan-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.65rem 0.8rem;
+  vertical-align: top;
+}
+.panduan-table tr:last-child td {
+  border-bottom: 0;
+}
+.panduan-table td {
+  color: var(--color-ink);
+}
+.panduan-figure {
+  display: block;
+  margin: 1.25rem 0;
+}
+.panduan-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgba(34, 48, 42, 0.06),
+    0 18px 40px -26px rgba(34, 48, 42, 0.28);
+}
+.panduan-caption {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+@media (min-width: 1024px) {
+  .panduan {
+    font-size: 1rem;
+  }
+  .panduan h2 {
+    font-size: 1.5rem;
   }
 }
