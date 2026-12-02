@@ -58,7 +58,7 @@ async function updateUser(request: Request, id: string) {
   }
   if (body && "password" in body && body.password !== "") {
     const password = typeof body.password === "string" ? body.password : "";
-    if (password.length < 8) return err("Password minimal 8 karakter.", 422);
+    if (password.length < 8) return err("Kata sandi minimal 8 karakter.", 422);
     fields.push(`password_hash=$${i++}`);
     values.push(await hashPassword(password));
     passwordChanged = true;

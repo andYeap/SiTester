@@ -145,7 +145,7 @@ export async function POST(request: Request) {
     const password = text(body?.login_password, 500, { trim: false });
     if (email || password) {
       if (!email || !password) {
-        return err("Email/username dan password harus diisi keduanya.", 422);
+        return err("Email/username dan kata sandi harus diisi keduanya.", 422);
       }
       if (!credentialsConfigured()) {
         return err(

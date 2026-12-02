@@ -44,7 +44,7 @@ export async function POST(request: Request) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { error: "Email dan password wajib diisi." },
+      { error: "Email dan kata sandi wajib diisi." },
       { status: 422 },
     );
   }
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       [email, ip],
     );
     return NextResponse.json(
-      { error: "Email atau password salah." },
+      { error: "Email atau kata sandi salah." },
       { status: 401 },
     );
   }

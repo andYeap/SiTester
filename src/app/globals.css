@@ -423,6 +423,10 @@ input[type="checkbox"] {
   display: block;
   margin: 1.25rem 0;
 }
+.panduan-image-link {
+  display: block;
+  cursor: zoom-in;
+}
 .panduan-figure img {
   display: block;
   width: 100%;

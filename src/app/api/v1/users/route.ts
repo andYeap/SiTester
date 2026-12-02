@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
     return err("Email tidak valid.", 422);
   if (password.length < 8)
-    return err("Password minimal 8 karakter.", 422);
+    return err("Kata sandi minimal 8 karakter.", 422);
 
   try {
     await query(

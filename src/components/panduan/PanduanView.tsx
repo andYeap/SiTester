@@ -21,7 +21,7 @@ function textOf(node: ReactNode): string {
 }
 
 function imageSrc(src: string | Blob | undefined) {
-  if (typeof src !== "string") return src;
+  if (typeof src !== "string") return undefined;
   return src.startsWith("public/") ? `/${src.slice("public/".length)}` : src;
 }
 
@@ -46,10 +46,26 @@ const components: Components = {
     );
   },
   img({ src, alt, title }) {
+    const resolved = imageSrc(src);
+    const image = (
+      // eslint-disable-next-line @next/next/no-img-element -- gambar panduan statis dari public/
+      <img src={resolved} alt={alt ?? ""} loading="lazy" decoding="async" />
+    );
     return (
       <span className="panduan-figure">
-        {/* eslint-disable-next-line @next/next/no-img-element -- gambar panduan statis dari public/ */}
-        <img src={imageSrc(src)} alt={alt ?? ""} loading="lazy" decoding="async" />
+        {typeof resolved === "string" ? (
+          <a
+            href={resolved}
+            target="_blank"
+            rel="noreferrer"
+            className="panduan-image-link"
+            aria-label={`Buka gambar: ${alt ?? title ?? "panduan"}`}
+          >
+            {image}
+          </a>
+        ) : (
+          image
+        )}
         {title ? <span className="panduan-caption">{title}</span> : null}
       </span>
     );
@@ -80,7 +96,7 @@ export default function PanduanView({ markdown }: { markdown: string }) {
           Panduan lengkap SITester
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
-          Alur kerja harian tester dan ketua tim: mencatat hasil uji, mengelola
+          Alur kerja harian Tester dan Ketua Tim: mencatat hasil uji, mengelola
           uji ulang, menangani defect, memakai AI Test, sampai membaca log.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
