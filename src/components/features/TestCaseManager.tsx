@@ -126,7 +126,7 @@ export default function TestCaseManager({
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="tc-title" className="label text-xs">Judul</label>
-          <input id="tc-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} className="input" placeholder="cth: Login dengan password benar" />
+          <input id="tc-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} className="input" placeholder="cth: Login dengan kata sandi benar" />
         </div>
         <div>
           <label htmlFor="tc-steps" className="label text-xs">Langkah</label>

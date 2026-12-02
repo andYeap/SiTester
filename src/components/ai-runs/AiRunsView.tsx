@@ -392,7 +392,7 @@ export default function AiRunsView({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ai-login-password" className="label">Password</label>
+                    <label htmlFor="ai-login-password" className="label">Kata sandi</label>
                     <input
                       id="ai-login-password"
                       type="password"
@@ -411,10 +411,10 @@ export default function AiRunsView({
                       maxLength={1000}
                       value={loginGoal}
                       onChange={(e) => setLoginGoal(e.target.value)}
-                      placeholder="login dengan email {email} dan password {password} lalu klik Masuk"
+                      placeholder="login dengan email {email} dan kata sandi {password} lalu klik Masuk"
                       className="input"
                     />
-                    <p className="hint">Dipakai jika selector di bawah tidak lengkap.</p>
+                    <p className="hint">Dipakai jika label di bawah tidak lengkap.</p>
                   </div>
                   <div>
                     <label htmlFor="ai-login-email-label" className="label">Label kolom email</label>
@@ -428,7 +428,7 @@ export default function AiRunsView({
                     />
                   </div>
                   <div>
-                    <label htmlFor="ai-login-password-label" className="label">Label kolom password</label>
+                    <label htmlFor="ai-login-password-label" className="label">Label kolom kata sandi</label>
                     <input
                       id="ai-login-password-label"
                       type="text"
@@ -455,7 +455,7 @@ export default function AiRunsView({
                   </p>
                   {(!loginEmailLabel.trim() || !loginPasswordLabel.trim() || !loginSubmitLabel.trim()) && (
                     <p className="hint sm:col-span-2" role="note">
-                      Label tidak lengkap: password akan dikirim ke provider model AI saat agent login.
+                      Label tidak lengkap: kata sandi akan dikirim ke provider model AI saat agen login.
                       Isi ketiga label agar kredensial tidak masuk ke model.
                     </p>
                   )}

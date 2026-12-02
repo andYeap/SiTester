@@ -19,11 +19,11 @@ function ResetForm() {
     e.preventDefault();
     setError(null);
     if (password.length < 8) {
-      setError("Password minimal 8 karakter.");
+      setError("Kata sandi minimal 8 karakter.");
       return;
     }
     if (password !== confirm) {
-      setError("Konfirmasi password tidak sama.");
+      setError("Konfirmasi kata sandi tidak sama.");
       return;
     }
     setLoading(true);
@@ -35,7 +35,7 @@ function ResetForm() {
       });
       setDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan password.");
+      setError(err instanceof Error ? err.message : "Gagal menyimpan kata sandi.");
     } finally {
       setLoading(false);
     }
@@ -55,7 +55,7 @@ function ResetForm() {
 
         {!token && (
           <div className="alert-err" role="alert">
-            Tautan tidak lengkap. Minta tautan baru dari ketua tim atau halaman lupa password.
+            Tautan tidak lengkap. Minta tautan baru dari Ketua Tim atau halaman lupa kata sandi.
           </div>
         )}
         {error && <div className="alert-err" role="alert">{error}</div>}
@@ -63,7 +63,7 @@ function ResetForm() {
         {done ? (
           <div className="space-y-4">
             <div className="alert-ok" role="status">
-              Password berhasil diubah. Silakan masuk dengan password baru.
+              Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.
             </div>
             <Link href="/login" className="btn-primary w-full py-2.5">
               Ke halaman masuk
@@ -72,7 +72,7 @@ function ResetForm() {
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label htmlFor="reset-password" className="label">Password baru</label>
+              <label htmlFor="reset-password" className="label">Kata sandi baru</label>
               <input
                 id="reset-password"
                 type="password"
@@ -84,7 +84,7 @@ function ResetForm() {
               />
             </div>
             <div>
-              <label htmlFor="reset-confirm" className="label">Ulangi password</label>
+              <label htmlFor="reset-confirm" className="label">Ulangi kata sandi</label>
               <input
                 id="reset-confirm"
                 type="password"
@@ -100,7 +100,7 @@ function ResetForm() {
               disabled={loading || !token}
               className="btn-primary w-full py-2.5"
             >
-              {loading ? "Menyimpan…" : "Simpan password baru"}
+              {loading ? "Menyimpan…" : "Simpan kata sandi baru"}
             </button>
           </form>
         )}

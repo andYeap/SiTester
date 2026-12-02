@@ -33,8 +33,8 @@ export async function POST(request: Request) {
       const url = resetUrl(new URL(request.url).origin, token);
       const sent = await sendMail({
         to: email,
-        subject: "Reset password SITester",
-        text: `Kami menerima permintaan reset password.\n\nBuka tautan berikut (berlaku 24 jam, satu kali pakai):\n${url}\n\nAbaikan email ini bila Anda tidak meminta reset.`,
+        subject: "Reset kata sandi SITester",
+        text: `Kami menerima permintaan reset kata sandi.\n\nBuka tautan berikut (berlaku 24 jam, satu kali pakai):\n${url}\n\nAbaikan email ini bila Anda tidak meminta reset.`,
       });
       // Di dev tanpa SMTP, tampilkan tautan agar alur tetap bisa dicoba.
       if (!sent && !mailConfigured() && process.env.NODE_ENV !== "production") {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     message:
-      "Jika email terdaftar, tautan reset password sudah dikirim. Periksa kotak masuk Anda.",
+      "Jika email terdaftar, tautan reset kata sandi sudah dikirim. Periksa kotak masuk Anda.",
     ...(devResetUrl ? { devResetUrl } : {}),
   });
 }

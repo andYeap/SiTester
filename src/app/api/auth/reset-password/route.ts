@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   }
   if (password.length < 8) {
     return NextResponse.json(
-      { error: "Password minimal 8 karakter." },
+      { error: "Kata sandi minimal 8 karakter." },
       { status: 422 },
     );
   }
