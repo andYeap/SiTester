@@ -62,6 +62,17 @@ export async function PUT(
     if (Number(found[0].n) !== featureIds.length) {
       return err("Ada fitur dalam lingkup yang tidak valid atau nonaktif.", 422);
     }
+    const available = await query<{ n: string }>(
+      `SELECT count(*)::text AS n FROM features f
+        WHERE f.id = ANY($1) AND ($2::text IS NULL OR f.is_universal OR EXISTS (
+          SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+           WHERE fp.feature_id = f.id AND p.name = $2
+        ))`,
+      [featureIds, projectName],
+    );
+    if (Number(available[0].n) !== featureIds.length) {
+      return err("Ada fitur yang tidak berlaku untuk proyek siklus ini.", 422);
+    }
   }
 
   try {

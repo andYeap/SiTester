@@ -2,7 +2,32 @@ import { NextResponse } from "next/server";
 
 import { err, needUser } from "@/lib/api";
 import { audit, clientIp } from "@/lib/audit";
-import { query } from "@/lib/db";
+import { query, withTransaction } from "@/lib/db";
+
+function parseProjectIds(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  return [
+    ...new Set(
+      value
+        .map((v) => Number(v))
+        .filter((n) => Number.isInteger(n) && n > 0),
+    ),
+  ];
+}
+
+async function validateProjects(projectIds: number[]): Promise<string | null> {
+  if (projectIds.length === 0) {
+    return "Pilih minimal satu proyek untuk fitur khusus proyek.";
+  }
+  const found = await query<{ id: number }>(
+    `SELECT id FROM projects WHERE id = ANY($1) AND is_active = true`,
+    [projectIds],
+  );
+  if (found.length !== projectIds.length) {
+    return "Ada proyek yang tidak terdaftar atau nonaktif.";
+  }
+  return null;
+}
 
 export async function GET(request: Request) {
   const user = await needUser();
@@ -24,8 +49,18 @@ export async function GET(request: Request) {
     }
   }
   const rows = await query(
-    `SELECT f.id, f.name, f.description, f.project_name, f.is_active, f.verified,
+    `SELECT f.id, f.name, f.description, f.is_universal, f.is_active, f.verified,
             u.name AS creator_name,
+            coalesce((
+              SELECT array_agg(p.id ORDER BY p.name)
+                FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+               WHERE fp.feature_id = f.id
+            ), '{}') AS project_ids,
+            coalesce((
+              SELECT array_agg(p.name ORDER BY p.name)
+                FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+               WHERE fp.feature_id = f.id
+            ), '{}') AS project_names,
             (SELECT count(*)::int FROM test_sessions s WHERE s.feature_id = f.id) AS test_count
        FROM features f LEFT JOIN users u ON u.id = f.created_by
       ${activeOnly ? "WHERE f.is_active = true" : "WHERE true"}
@@ -43,7 +78,8 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     name?: unknown;
     description?: unknown;
-    project_name?: unknown;
+    is_universal?: unknown;
+    project_ids?: unknown;
     is_active?: unknown;
   } | null;
 
@@ -52,24 +88,19 @@ export async function POST(request: Request) {
     typeof body?.description === "string" && body.description.trim() !== ""
       ? body.description.trim()
       : null;
-  const projectName =
-    typeof body?.project_name === "string" && body.project_name.trim() !== ""
-      ? body.project_name.trim()
-      : null;
+  const projectIds = parseProjectIds(body?.project_ids);
+  const isUniversal =
+    body?.is_universal === true ||
+    (body?.is_universal === undefined && projectIds.length === 0);
   const isActive = body?.is_active !== false;
 
   if (!name || name.length > 255) {
     return err("Nama fitur wajib diisi (maks 255).", 422);
   }
 
-  if (projectName !== null) {
-    const ok = await query<{ n: string }>(
-      `SELECT count(*)::text AS n FROM projects WHERE name = $1 AND is_active = true`,
-      [projectName],
-    );
-    if (ok[0].n !== "1") {
-      return err("Proyek tidak terdaftar atau nonaktif. Pilih dari daftar Proyek.", 422);
-    }
+  if (!isUniversal) {
+    const projectError = await validateProjects(projectIds);
+    if (projectError) return err(projectError, 422);
   }
 
   const dup = await query<{ n: string }>(
@@ -85,18 +116,28 @@ export async function POST(request: Request) {
 
   const isKetua = user.role === "ketua_tim";
   const effectiveActive = isKetua ? isActive : false;
-  await query(
-    `INSERT INTO features (name, description, project_name, is_active, verified, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6)`,
-    [name, description, projectName, effectiveActive, isKetua, user.id],
-  );
+  await withTransaction(async (client) => {
+    const created = await client.query<{ id: number }>(
+      `INSERT INTO features (name, description, is_universal, is_active, verified, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
+      [name, description, isUniversal, effectiveActive, isKetua, user.id],
+    );
+    if (!isUniversal) {
+      for (const projectId of projectIds) {
+        await client.query(
+          `INSERT INTO feature_projects (feature_id, project_id) VALUES ($1,$2) ON CONFLICT DO NOTHING`,
+          [created.rows[0].id, projectId],
+        );
+      }
+    }
+  });
   await audit({
     actorId: user.id,
     actorName: user.name,
     actorRole: user.role,
     action: "features.create",
     target: name,
-    changes: { project_name: projectName, is_active: effectiveActive },
+    changes: { is_universal: isUniversal, project_ids: projectIds, is_active: effectiveActive },
     ip: clientIp(request),
   });
 

@@ -42,9 +42,9 @@ describe("pencarian fitur", () => {
     ]);
   });
 
-  it("grup per proyek, Tanpa proyek paling akhir", () => {
+  it("grup per proyek, Semua proyek paling akhir", () => {
     const groups = groupByProject([lensa, f({ name: "Y", project: null }), login]);
-    expect(groups.map((g) => g.project)).toEqual(["Lensa ASN", "Proyek Utama", "Tanpa proyek"]);
+    expect(groups.map((g) => g.project)).toEqual(["Lensa ASN", "Proyek Utama", "Semua proyek"]);
     expect(groups[1].items.map((x) => x.name)).toEqual(["Login Pengguna"]);
   });
 });

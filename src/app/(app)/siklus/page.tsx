@@ -27,8 +27,19 @@ export default async function SiklusPage() {
        FROM test_cycles c ORDER BY c.name`,
   );
 
-  const features = await query<{ id: number; name: string; project: string | null }>(
-    `SELECT id, name, project_name AS project FROM features WHERE is_active = true ORDER BY project_name NULLS LAST, name`,
+  const features = await query<{
+    id: number;
+    name: string;
+    is_universal: boolean;
+    projects: string[];
+  }>(
+    `SELECT f.id, f.name, f.is_universal,
+            coalesce((
+              SELECT array_agg(p.name ORDER BY p.name)
+                FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+               WHERE fp.feature_id = f.id
+            ), '{}') AS projects
+       FROM features f WHERE f.is_active = true ORDER BY f.name`,
   );
 
   const projects = await query<{ name: string }>(

@@ -16,8 +16,14 @@ export async function GET() {
     feature_count: number;
   }>(
     `SELECT p.id, p.name, p.is_active,
-            (SELECT count(*)::int FROM test_sessions s JOIN features f ON f.id = s.feature_id WHERE f.project_name = p.name) AS test_count,
-            (SELECT count(*)::int FROM features f WHERE f.project_name = p.name) AS feature_count
+            (SELECT count(*)::int FROM test_sessions s
+              JOIN test_cycles c ON c.name = s.test_cycle
+             WHERE c.project_name = p.name) AS test_count,
+            (SELECT count(*)::int FROM features f
+              WHERE f.is_universal OR EXISTS (
+                SELECT 1 FROM feature_projects fp
+                 WHERE fp.feature_id = f.id AND fp.project_id = p.id
+              )) AS feature_count
        FROM projects p
       ${isKetua ? "" : "WHERE p.is_active = true"}
       ORDER BY p.name`,

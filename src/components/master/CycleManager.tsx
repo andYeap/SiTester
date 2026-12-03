@@ -24,7 +24,7 @@ type Cycle = {
   feature_ids: number[];
 };
 
-type FeatureOpt = { id: number; name: string; project: string | null };
+type FeatureOpt = { id: number; name: string; is_universal: boolean; projects: string[] };
 
 export default function CycleManager({ initialCycles, initialFeatures, projects }: { initialCycles: Cycle[]; initialFeatures: FeatureOpt[]; projects: string[] }) {
   const [cycles, setCycles] = useState<Cycle[]>(initialCycles);
@@ -97,10 +97,13 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
   }
 
   const filteredFeatures = features.filter((f) => {
-    if (projectName && f.project !== projectName) return false;
+    if (projectName && !f.is_universal && !f.projects.includes(projectName)) return false;
     const q = scopeSearch.trim().toLowerCase();
     if (!q) return true;
-    return f.name.toLowerCase().includes(q) || (f.project ?? "").toLowerCase().includes(q);
+    return (
+      f.name.toLowerCase().includes(q) ||
+      f.projects.some((p) => p.toLowerCase().includes(q))
+    );
   });
 
   async function toggle(c: Cycle) {
@@ -157,13 +160,24 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
           <div className="space-y-4">
             <div>
               <label htmlFor="siklus-proyek" className="label">Proyek <span className="font-normal text-neutral-500">(opsional)</span></label>
-              <select id="siklus-proyek" value={projectName} onChange={(e) => setProjectName(e.target.value)} className="input">
+              <select id="siklus-proyek" value={projectName} onChange={(e) => {
+                const p = e.target.value;
+                setProjectName(p);
+                if (p) {
+                  setScopeIds((prev) =>
+                    prev.filter((id) => {
+                      const f = features.find((x) => x.id === id);
+                      return !f || f.is_universal || f.projects.includes(p);
+                    }),
+                  );
+                }
+              }} className="input">
                 <option value="">Semua proyek</option>
                 {projects.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
               </select>
-              <p className="hint">Jika dipilih, lingkup fitur di bawah otomatis tersaring ke proyek ini.</p>
+              <p className="hint">Jika dipilih, pilihan fitur di bawah hanya menampilkan fitur universal dan fitur khusus proyek ini.</p>
             </div>
             <div>
               <span id="siklus-scope-label" className="label">Lingkup fitur <span className="font-normal text-neutral-500">(opsional — kosong = semua fitur)</span></span>
@@ -190,7 +204,9 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                       />
                       <span className="text-sm">
                         <span className="block font-medium text-neutral-800">{f.name}</span>
-                        {f.project && <span className="block text-xs text-neutral-500">{f.project}</span>}
+                        <span className="block text-xs text-neutral-500">
+                          {f.is_universal ? "Semua proyek" : f.projects.join(", ")}
+                        </span>
                       </span>
                     </label>
                   ))}

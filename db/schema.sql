@@ -50,13 +50,46 @@ CREATE TABLE IF NOT EXISTS features (
   id          bigserial PRIMARY KEY,
   name        text NOT NULL,
   description text,
-  project_name text,
+  is_universal boolean NOT NULL DEFAULT true,
   is_active   boolean NOT NULL DEFAULT true,
   verified    boolean NOT NULL DEFAULT true,
   created_by  uuid REFERENCES users(id) ON DELETE SET NULL,
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE features ADD COLUMN IF NOT EXISTS is_universal boolean NOT NULL DEFAULT true;
+
+-- Fitur universal berlaku di semua proyek. Fitur terbatas hanya untuk
+-- proyek-proyek yang tercantum di sini.
+CREATE TABLE IF NOT EXISTS feature_projects (
+  feature_id bigint NOT NULL REFERENCES features(id) ON DELETE CASCADE,
+  project_id bigint NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  PRIMARY KEY (feature_id, project_id)
+);
+CREATE INDEX IF NOT EXISTS feature_projects_project_idx ON feature_projects (project_id);
+
+-- Migrasi data lama: fitur berproyek menjadi fitur terbatas proyek tersebut.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public' AND table_name = 'features' AND column_name = 'project_name'
+  ) THEN
+    INSERT INTO feature_projects (feature_id, project_id)
+    SELECT f.id, p.id
+      FROM features f
+      JOIN projects p ON p.name = f.project_name
+     WHERE f.project_name IS NOT NULL AND btrim(f.project_name) <> ''
+    ON CONFLICT DO NOTHING;
+
+    UPDATE features
+       SET is_universal = false
+     WHERE project_name IS NOT NULL AND btrim(project_name) <> '';
+
+    ALTER TABLE features DROP CONSTRAINT IF EXISTS features_project_name_fk;
+    ALTER TABLE features DROP COLUMN project_name;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS cycle_features (
   cycle_id   bigint NOT NULL REFERENCES test_cycles(id) ON DELETE CASCADE,
@@ -177,13 +210,6 @@ INSERT INTO test_cycles (name, description, is_active) VALUES
   ('Lensa-ASN R2','Putaran pengujian kedua',true)
 ON CONFLICT (name) DO NOTHING;
 
--- Seed master Proyek dari project_name fitur yang sudah ada (sekali jalan, idempotent).
-INSERT INTO projects (name, is_active)
-SELECT DISTINCT f.project_name, true FROM features f
-WHERE f.project_name IS NOT NULL AND btrim(f.project_name) <> ''
-  AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.name = f.project_name)
-ON CONFLICT (name) DO NOTHING;
-
 -- Approval kedaluwarsa: single-use + TTL 7 hari.
 ALTER TABLE retest_approvals
   ADD COLUMN IF NOT EXISTS expires_at timestamptz;
@@ -211,15 +237,6 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 );
 CREATE INDEX IF NOT EXISTS password_reset_tokens_user_idx
   ON password_reset_tokens (user_id, created_at DESC);
-
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'features_project_name_fk') THEN
-    ALTER TABLE features ADD CONSTRAINT features_project_name_fk
-      FOREIGN KEY (project_name) REFERENCES projects(name)
-      ON UPDATE CASCADE ON DELETE RESTRICT;
-  END IF;
-END $$;
 
 CREATE TABLE IF NOT EXISTS test_cases (
   id          bigserial PRIMARY KEY,

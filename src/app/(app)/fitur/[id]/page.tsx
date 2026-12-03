@@ -11,7 +11,8 @@ type FeatureRow = {
   id: number;
   name: string;
   description: string | null;
-  project_name: string | null;
+  is_universal: boolean;
+  project_names: string[];
   is_active: boolean;
   verified: boolean;
   creator_name: string | null;
@@ -68,8 +69,13 @@ export default async function FeatureDetailPage({
   if (featureId === null) notFound();
 
   const feature = await queryOne<FeatureRow>(
-    `SELECT f.id, f.name, f.description, f.project_name, f.is_active, f.verified,
-            u.name AS creator_name
+    `SELECT f.id, f.name, f.description, f.is_universal, f.is_active, f.verified,
+            u.name AS creator_name,
+            coalesce((
+              SELECT array_agg(p.name ORDER BY p.name)
+                FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+               WHERE fp.feature_id = f.id
+            ), '{}') AS project_names
        FROM features f LEFT JOIN users u ON u.id = f.created_by
       WHERE f.id=$1`,
     [featureId],
@@ -118,7 +124,11 @@ export default async function FeatureDetailPage({
           </Link>
           <h1 className="page-title mt-1">{feature.name}</h1>
           <p className="page-subtitle">
-            {feature.project_name ?? "Tanpa proyek"}
+            {feature.is_universal
+              ? "Semua proyek"
+              : feature.project_names.length > 0
+                ? feature.project_names.join(", ")
+                : "Belum ada proyek"}
             {feature.description ? ` · ${feature.description}` : ""}
           </p>
         </div>

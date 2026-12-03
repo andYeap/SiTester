@@ -28,22 +28,13 @@ export async function PUT(
 
   try {
     await withTransaction(async (client) => {
-      const old = await client.query<{ name: string }>(
-        `SELECT name FROM projects WHERE id=$1 FOR UPDATE`,
-        [projectId],
+      const updated = await client.query(
+        `UPDATE projects SET name=$1, is_active=$2 WHERE id=$3 RETURNING id`,
+        [name, isActive, projectId],
       );
-      if (old.rows.length === 0) throw new Error("Proyek tidak ditemukan.");
-      await client.query(`UPDATE projects SET name=$1, is_active=$2 WHERE id=$3`, [
-        name,
-        isActive,
-        projectId,
-      ]);
-      if (old.rows[0].name !== name) {
-        await client.query(`UPDATE features SET project_name=$1 WHERE project_name=$2`, [
-          name,
-          old.rows[0].name,
-        ]);
-      }
+      if (updated.rows.length === 0) throw new Error("Proyek tidak ditemukan.");
+      // Siklus mengikuti nama baru lewat FK ON UPDATE CASCADE; relasi fitur
+      // memakai project_id sehingga tidak perlu diubah.
     });
   } catch (e) {
     if (e instanceof Error && e.message === "Proyek tidak ditemukan.") {
@@ -82,12 +73,12 @@ export async function DELETE(
   if (row.length === 0) return err("Proyek tidak ditemukan.", 404);
 
   const used = await query<{ n: string }>(
-    `SELECT count(*)::text AS n FROM features WHERE project_name=$1`,
-    [row[0].name],
+    `SELECT count(*)::text AS n FROM feature_projects WHERE project_id=$1`,
+    [projectId],
   );
   if (used[0].n !== "0") {
     return err(
-      "Proyek tidak dapat dihapus karena masih dipakai fitur. Nonaktifkan atau pindahkan dulu fitur-fiturnya.",
+      "Proyek tidak dapat dihapus karena masih dipakai fitur. Nonaktifkan atau lepaskan dulu fitur-fiturnya.",
       422,
     );
   }

@@ -20,18 +20,28 @@ type Feature = {
   id: number;
   name: string;
   description: string | null;
-  project_name: string | null;
+  is_universal: boolean;
+  project_ids: number[];
+  project_names: string[];
   is_active: boolean;
   verified: boolean;
   creator_name: string | null;
   test_count: number;
 };
 
+const availability = (f: Feature) =>
+  f.is_universal
+    ? "Semua proyek"
+    : f.project_names.length > 0
+      ? f.project_names.join(", ")
+      : "Belum ada proyek";
+
 export default function FeatureManager({ isKetua, initialFeatures, initialProjects }: { isKetua: boolean; initialFeatures: Feature[]; initialProjects: { id: number; name: string }[] }) {
   const [features, setFeatures] = useState<Feature[]>(initialFeatures);
   const [projects] = useState<{ id: number; name: string }[]>(initialProjects);
   const [name, setName] = useState("");
-  const [project, setProject] = useState("");
+  const [universal, setUniversal] = useState(true);
+  const [projectIds, setProjectIds] = useState<number[]>([]);
   const [editing, setEditing] = useState<Feature | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -41,18 +51,40 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
     setFeatures(data.features);
   }, []);
 
+  function resetForm() {
+    setName("");
+    setUniversal(true);
+    setProjectIds([]);
+    setEditing(null);
+  }
+
+  function toggleProject(id: number) {
+    setProjectIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    if (!universal && projectIds.length === 0) {
+      setError("Pilih minimal satu proyek untuk fitur khusus proyek.");
+      return;
+    }
     try {
+      const body = JSON.stringify({
+        name,
+        is_universal: universal,
+        project_ids: universal ? [] : projectIds,
+      });
       if (editing) {
         await api(`/api/v1/features/${editing.id}`, {
           method: "PUT",
           body: JSON.stringify({
             name,
-            project_name: project || null,
+            is_universal: universal,
+            project_ids: universal ? [] : projectIds,
             is_active: editing.is_active,
           }),
         });
@@ -60,13 +92,11 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
       } else {
         const data = (await api("/api/v1/features", {
           method: "POST",
-          body: JSON.stringify({ name, project_name: project || null, is_active: true }),
+          body,
         })) as { message?: string };
         setInfo(data.message ?? "Fitur berhasil ditambahkan.");
       }
-      setName("");
-      setProject("");
-      setEditing(null);
+      resetForm();
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
@@ -121,19 +151,44 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
           <input id="fitur-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} placeholder="cth: Login admin" className="input" />
         </div>
         <div>
-          <label htmlFor="fitur-proyek" className="label text-xs">Proyek</label>
-          <select id="fitur-proyek" value={project} onChange={(e) => setProject(e.target.value)} className="input">
-            <option value="">— Tanpa proyek —</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.name}>{p.name}</option>
-            ))}
+          <label htmlFor="fitur-berlaku" className="label text-xs">Berlaku untuk</label>
+          <select
+            id="fitur-berlaku"
+            value={universal ? "all" : "specific"}
+            onChange={(e) => setUniversal(e.target.value === "all")}
+            className="input"
+          >
+            <option value="all">Semua proyek</option>
+            <option value="specific">Proyek tertentu</option>
           </select>
         </div>
+        {!universal && (
+          <fieldset className="w-full">
+            <legend className="label text-xs">Pilih proyek</legend>
+            {projects.length === 0 ? (
+              <p className="hint">Belum ada proyek aktif. Tambahkan proyek dulu di menu Proyek.</p>
+            ) : (
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {projects.map((p) => (
+                  <label key={p.id} className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={projectIds.includes(p.id)}
+                      onChange={() => toggleProject(p.id)}
+                      className="h-4 w-4 accent-neutral-950"
+                    />
+                    {p.name}
+                  </label>
+                ))}
+              </div>
+            )}
+          </fieldset>
+        )}
         <button className="btn-dark">
           {editing ? "Simpan" : "+ Tambah"}
         </button>
         {editing && (
-          <button type="button" onClick={() => { setEditing(null); setName(""); setProject(""); }} className="action-link">
+          <button type="button" onClick={resetForm} className="action-link">
             Batal
           </button>
         )}
@@ -145,7 +200,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             <thead className="table-head">
               <tr>
                 <th scope="col" className="table-th">Nama</th>
-                <th scope="col" className="table-th">Proyek</th>
+                <th scope="col" className="table-th">Berlaku untuk</th>
                 <th scope="col" className="table-th">Status</th>
                 <th scope="col" className="table-th">Verifikasi</th>
                 <th scope="col" className="table-th">Uji</th>
@@ -156,7 +211,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
               {features.map((f) => (
                 <tr key={f.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
-                  <td data-label="Proyek" className="px-4 py-3 text-neutral-600">{f.project_name ?? "—"}</td>
+                  <td data-label="Berlaku untuk" className="px-4 py-3 text-neutral-600">{availability(f)}</td>
                   <td data-label="Status" className="px-4 py-3">
                     {isKetua ? (
                       <button onClick={() => toggle(f)} aria-pressed={f.is_active} className={`badge relative transition after:absolute after:-inset-3 after:content-[''] hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 ${f.is_active ? "badge-pass" : "badge-neutral"}`}>
@@ -184,7 +239,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
                           {!f.verified && (
                             <button onClick={() => verify(f)} className="action-link text-neutral-950">Verifikasi</button>
                           )}
-                          <button onClick={() => { setEditing(f); setName(f.name); setProject(f.project_name ?? ""); }} className="action-link text-neutral-950">Edit</button>
+                          <button onClick={() => { setEditing(f); setName(f.name); setUniversal(f.is_universal); setProjectIds(f.project_ids ?? []); }} className="action-link text-neutral-950">Edit</button>
                           <button onClick={() => remove(f)} className="action-link text-neutral-950">Hapus</button>
                         </>
                       )}

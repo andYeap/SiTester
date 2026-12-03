@@ -2,6 +2,7 @@ export type FeatureOption = {
   id: number;
   name: string;
   project: string | null;
+  projects?: string[];
   description: string | null;
 };
 
@@ -14,12 +15,18 @@ export function projectNames(features: Pick<FeatureOption, "project">[]): string
 }
 
 /** Cocokkan berdasar nama, deskripsi, ATAU proyek (case-insensitive). */
-export function matchesQuery(f: Pick<FeatureOption, "name" | "project" | "description">, q: string): boolean {
+export function matchesQuery(
+  f: Pick<FeatureOption, "name" | "project" | "projects" | "description">,
+  q: string,
+): boolean {
   const term = q.trim().toLowerCase();
   if (term === "") return true;
-  return [f.name, f.description ?? "", f.project ?? ""].some((s) =>
-    s.toLowerCase().includes(term),
-  );
+  return [
+    f.name,
+    f.description ?? "",
+    f.project ?? "",
+    ...(f.projects ?? []),
+  ].some((s) => s.toLowerCase().includes(term));
 }
 
 export function filterFeatures(
@@ -29,19 +36,23 @@ export function filterFeatures(
 ): FeatureOption[] {
   return features.filter(
     (f) =>
-      (project === "" || (f.project ?? "") === project) && matchesQuery(f, query),
+      (project === "" ||
+        (f.projects && f.projects.length > 0
+          ? f.projects.includes(project)
+          : (f.project ?? "") === project)) &&
+      matchesQuery(f, query),
   );
 }
 
 export function groupByProject(features: FeatureOption[]): { project: string; items: FeatureOption[] }[] {
   const map = new Map<string, FeatureOption[]>();
   for (const f of features) {
-    const key = f.project && f.project.trim() !== "" ? f.project : "Tanpa proyek";
+    const key = f.project && f.project.trim() !== "" ? f.project : "Semua proyek";
     const list = map.get(key);
     if (list) list.push(f);
     else map.set(key, [f]);
   }
-  const NONE = "Tanpa proyek";
+  const NONE = "Semua proyek";
   return [...map.entries()]
     .sort(([a], [b]) =>
       a === NONE ? 1 : b === NONE ? -1 : a.localeCompare(b, "id"),
