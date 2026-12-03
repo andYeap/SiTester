@@ -7,5 +7,5 @@ export default async function AiHasilPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  return <AiRunsView mode="results" />;
+  return <AiRunsView mode="results" isKetua={user.role === "ketua_tim"} />;
 }

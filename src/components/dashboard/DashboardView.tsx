@@ -89,10 +89,16 @@ export default function DashboardView({
     : [];
 
   const cards = [
-    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-sage", text: "text-ink" },
-    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-success", text: "text-ink" },
-    { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-danger", text: "text-ink" },
-    { label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"), value: stats?.summary.fitur_belum_diuji ?? "—", top: "bg-pending", text: "text-ink" },
+    { label: "Pengujian Bulan Ini", value: stats?.summary.total_bulan_ini ?? "—", top: "bg-sage", text: "text-ink", note: null },
+    { label: "Berhasil Bulan Ini", value: stats?.summary.pass_bulan_ini ?? "—", top: "bg-success", text: "text-ink", note: null },
+    { label: "Gagal Bulan Ini", value: stats?.summary.fail_bulan_ini ?? "—", top: "bg-danger", text: "text-ink", note: null },
+    {
+      label: "Fitur Belum Diuji" + (isKetua ? "" : " (tim)"),
+      value: stats?.summary.fitur_belum_diuji ?? "—",
+      top: "bg-pending",
+      text: "text-ink",
+      note: isKetua ? "Cakupan seluruh tim" : null,
+    },
   ];
 
   return (
@@ -144,6 +150,7 @@ export default function DashboardView({
             <div className={`absolute inset-x-0 top-0 h-1 ${c.top}`} aria-hidden />
             <div className="text-sm font-medium text-muted">{c.label}</div>
             <div className={`mt-1 text-3xl font-extrabold tracking-tight tabular-nums ${c.text}`}>{c.value}</div>
+            {c.note && <div className="mt-1 text-xs text-muted">{c.note}</div>}
           </div>
         ))}
       </div>
@@ -177,14 +184,20 @@ export default function DashboardView({
           </div>
 
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-ink">Permintaan uji ulang</h2>
+            <h2 className="mb-3 font-semibold text-ink">
+              {isKetua ? "Permohonan uji ulang saya" : "Permintaan uji ulang"}
+            </h2>
             {stats.myTasks.readyApprovals > 0 && (
               <p className="mb-2 inline-flex rounded-full border border-primary bg-primary px-3 py-1 text-xs font-semibold text-surface">
                 {stats.myTasks.readyApprovals} siap diuji ulang
               </p>
             )}
             {stats.myTasks.myPendingRequests.length === 0 ? (
-              <p className="text-sm text-muted">Tidak ada permintaan uji ulang.</p>
+              <p className="text-sm text-muted">
+                {isKetua
+                  ? "Tidak ada permohonan pribadi yang menunggu."
+                  : "Tidak ada permintaan uji ulang."}
+              </p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.myPendingRequests.map((r) => (
@@ -211,7 +224,7 @@ export default function DashboardView({
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.openDefects.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-2">
-                    <Link href="/defect" className="truncate text-ink underline-offset-2 hover:underline">
+                    <Link href={`/defect?feature_id=${d.feature_id}`} className="truncate text-ink underline-offset-2 hover:underline">
                       {d.feature_name}
                     </Link>
                     <span className="badge badge-outline shrink-0 text-[10px]">{statusLabel(d.status)}</span>
@@ -302,11 +315,15 @@ export default function DashboardView({
             <Link href="/pengujian-baru" className="btn-primary mt-2">Catat Pengujian</Link>
           </div>
         ) : (
-        <div className="space-y-3">
+        <div className="space-y-1.5">
           {(stats?.perFeature ?? []).map((f) => (
-            <div key={f.name} className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-sm transition hover:bg-soft/60">
+            <Link
+              key={f.id}
+              href={`/fitur/${f.id}`}
+              className="flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-sm transition hover:bg-soft/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <span className="font-medium text-ink">{f.name}</span>
+                <span className="font-medium text-ink underline-offset-2 hover:underline">{f.name}</span>
                 {f.last_result ? (
                   <span className={`badge ${f.last_result === "pass" ? "badge-pass" : "badge-fail"}`}>
                     {f.last_result === "pass" ? "BERHASIL" : "GAGAL"}
@@ -316,7 +333,7 @@ export default function DashboardView({
                 )}
               </div>
               <span className="shrink-0 tabular-nums text-muted">{f.count}x</span>
-            </div>
+            </Link>
           ))}
         </div>
         )}

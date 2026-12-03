@@ -41,7 +41,7 @@ test("D1 defect: fail tercatat otomatis dan bisa difixed ketua", async ({
     const row = page.locator("tbody tr", { hasText: name });
     await expect(
       row.getByRole("combobox", {
-        name: `Ubah status defect Temuan: ${name}`,
+        name: `Ubah status temuan Temuan: ${name}`,
       }),
     ).toHaveValue("open");
 
@@ -49,10 +49,10 @@ test("D1 defect: fail tercatat otomatis dan bisa difixed ketua", async ({
     await loginUi(page, KETUA.email, KETUA.password);
     await page.goto("/defect");
     await page
-      .getByRole("combobox", { name: `Ubah status defect Temuan: ${name}` })
+      .getByRole("combobox", { name: `Ubah status temuan Temuan: ${name}` })
       .selectOption("fixed");
     await expect(
-      page.getByText(`Defect "Temuan: ${name}" → Diperbaiki.`),
+      page.getByText(`Temuan "Temuan: ${name}" → Diperbaiki.`),
     ).toBeVisible();
   } finally {
     await cleanupFeature(name);
@@ -79,7 +79,7 @@ test("I1 import CSV: pratinjau lalu commit", async ({ page }) => {
     await page.locator("#import-file").setInputFiles(filePath);
     await page.getByRole("button", { name: "Pratinjau" }).click();
     await page
-      .getByRole("button", { name: "Import 1 baris valid" })
+      .getByRole("button", { name: "Impor 1 baris valid" })
       .click();
     await expect(page.getByText("1 baris diimpor")).toBeVisible();
 

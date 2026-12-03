@@ -1,9 +1,11 @@
 import { err, needUser } from "@/lib/api";
 import { getSessions, parseSessionFilters } from "@/lib/history";
+import { resultLabel, severityLabel } from "@/lib/labels";
+import { APP_TIME_ZONE } from "@/lib/time";
 
 export const maxDuration = 60;
 
-const HEAD = ["Tanggal", "Tester", "Peran", "Siklus", "Fitur", "Hasil", "Severity", "Lingkungan", "Ulang", "Catatan"];
+const HEAD = ["Tanggal", "Tester", "Peran", "Siklus", "Fitur", "Hasil", "Urgensi", "Lingkungan", "Ulang", "Catatan"];
 
 const cell = (v: unknown, max = 200): string => {
   const s = v === null || v === undefined ? "" : String(v);
@@ -31,7 +33,7 @@ export async function GET(request: Request) {
   doc.text("SITester — Laporan Hasil Pengujian", 14, 14);
   doc.setFontSize(9);
   doc.text(
-    `Diekspor: ${new Date().toLocaleString("id-ID")} · ${rows.length} dari ${total} baris (mengikuti filter aktif, maks 5000)`,
+    `Diekspor: ${new Date().toLocaleString("id-ID", { timeZone: APP_TIME_ZONE })} WIB · ${rows.length} dari ${total} baris (mengikuti filter aktif, maks 5000)`,
     14,
     21,
   );
@@ -44,14 +46,14 @@ export async function GET(request: Request) {
       cell(s.tested_as_role, 20),
       cell(s.test_cycle ?? "-", 30),
       cell(s.feature_name, 40),
-      cell(s.result.toUpperCase(), 10),
-      cell((s.severity ?? "-").toUpperCase(), 12),
+      cell(resultLabel(s.result), 12),
+      cell(s.severity ? severityLabel(s.severity) : "-", 12),
       cell(s.environment ?? "-", 30),
       cell(s.is_retest ? "Ya" : "Tidak", 8),
       cell(s.notes ?? "-", 200),
     ]),
     styles: { fontSize: 7 },
-    headStyles: { fillColor: [9, 9, 11], textColor: [250, 250, 250] },
+    headStyles: { fillColor: [38, 58, 43], textColor: [255, 255, 255] },
   });
 
   const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "");

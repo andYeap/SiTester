@@ -68,7 +68,7 @@ export default function DownloadPdfButton({ query }: { query: string }) {
       <button onClick={() => void download()} disabled={busy} className="btn-soft disabled:opacity-50">
         {busy ? "Menyiapkan PDF…" : "Unduh PDF"}
       </button>
-      {error && <span className="text-xs text-neutral-800">{error}</span>}
+      {error && <span className="text-xs text-ink">{error}</span>}
     </div>
   );
 }

@@ -79,6 +79,7 @@ export async function POST(request: Request) {
 
   await createSession(user.id, {
     userAgent: request.headers.get("user-agent"),
+    ip,
   }, { remember });
 
   return NextResponse.json({ user });

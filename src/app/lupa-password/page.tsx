@@ -40,11 +40,14 @@ export default function LupaPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <div className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(27,37,46,0.06),0_24px_64px_-32px_rgba(27,37,46,0.35)]">
         <div className="text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-2xl font-black text-surface" aria-hidden>
+            S
+          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-ink">
             Lupa Kata Sandi
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Masukkan email akun Anda. Tautan reset berlaku 24 jam.
+            Masukkan email akun Anda untuk menerima tautan atur ulang (berlaku 24 jam).
           </p>
         </div>
 
@@ -68,6 +71,7 @@ export default function LupaPasswordPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@contoh.id"
               className="input"
               autoComplete="email"
             />

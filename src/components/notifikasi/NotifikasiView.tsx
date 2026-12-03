@@ -1,6 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 
 type Notif = {
   id: number;
@@ -13,6 +17,8 @@ type Notif = {
 };
 
 export default function NotifikasiView({ initialItems }: { initialItems: Notif[] }) {
+  const router = useRouter();
+  const { confirm, confirmDialog } = useConfirm();
   const [items, setItems] = useState<Notif[]>(initialItems);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
@@ -24,7 +30,6 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
     setItems(data.notifications);
   }, []);
 
-
   async function markAll() {
     setError(null);
     try {
@@ -35,6 +40,7 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
       });
       if (!res.ok) throw new Error("Gagal menandai notifikasi.");
       await load();
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
     }
@@ -49,6 +55,7 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
       });
       if (!res.ok) throw new Error("Gagal menghapus notifikasi.");
       setItems((prev) => prev.filter((n) => n.id !== id));
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
     } finally {
@@ -57,13 +64,14 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
   }
 
   async function removeAll() {
-    if (
-      !window.confirm(
-        "Hapus SEMUA notifikasi Anda? Notifikasi pengguna lain tidak terpengaruh, tetapi tindakan ini tidak bisa dibatalkan.",
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Hapus semua notifikasi?",
+      message:
+        "Semua notifikasi pribadi Anda akan dihapus permanen. Notifikasi pengguna lain tidak terpengaruh.",
+      confirmLabel: "Hapus semua",
+      tone: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
       const res = await fetch("/api/v1/notifications?all=1", {
@@ -71,6 +79,7 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
       });
       if (!res.ok) throw new Error("Gagal menghapus notifikasi.");
       setItems([]);
+      router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
     }
@@ -78,6 +87,7 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="page-title">Notifikasi</h1>
@@ -96,7 +106,9 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
       </div>
       {error && <div className="alert-err" role="alert">{error}</div>}
       <div className="alert-info text-sm">
-        <p><strong>Notifikasi</strong> hanya memberi tahu Anda. <strong>Permohonan</strong> adalah halaman keputusan pengujian ulang khusus ketua tim — buka notifikasi bertipe permohonan untuk menuju ke sana.</p>
+        <p>
+          <strong>Notifikasi</strong> hanya memberi tahu Anda. Keputusan persetujuan pengujian ulang khusus ketua tim dilakukan di halaman <strong>Uji Ulang</strong> — buka notifikasi bertipe permohonan untuk menuju ke sana.
+        </p>
       </div>
       <div className="card divide-y divide-border overflow-hidden">
         {items.length === 0 && (
@@ -115,12 +127,12 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
                 {!n.read_at && <span className="badge badge-pass">Baru</span>}
               </div>
               {n.body && <div className="mt-1 font-normal">{n.body}</div>}
-              <div className="mt-1 flex gap-3 text-xs text-neutral-400">
+              <div className="mt-1 flex items-center gap-3 text-xs text-muted">
                 <span>{new Date(n.created_at).toLocaleString("id-ID")}</span>
                 {n.link && (
-                  <a href={n.link} className="action-link min-h-9 px-1 py-0 text-xs text-neutral-600">
-                    {n.type === "retest_request" ? "Buka Permohonan" : "Buka"}
-                  </a>
+                  <Link href={n.link} className="action-link min-h-9 px-1 py-0 text-xs text-ink">
+                    {n.type === "retest_request" ? "Buka Uji Ulang" : "Buka"}
+                  </Link>
                 )}
               </div>
             </div>
@@ -128,7 +140,7 @@ export default function NotifikasiView({ initialItems }: { initialItems: Notif[]
               type="button"
               onClick={() => void remove(n.id)}
               disabled={deleting === n.id}
-              className="action-link ml-auto min-h-9 shrink-0 px-2 text-xs text-neutral-500 disabled:opacity-50"
+              className="action-link ml-auto min-h-9 shrink-0 px-2 text-xs text-muted disabled:opacity-50"
               aria-label={`Hapus notifikasi ${n.title}`}
             >
               Hapus

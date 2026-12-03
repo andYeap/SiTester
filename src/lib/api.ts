@@ -28,4 +28,14 @@ export async function needKetua(): Promise<SessionUser | null> {
   return user;
 }
 
+/** Bedakan 401 (belum login) vs 403 (bukan ketua tim). */
+export async function authKetua(): Promise<
+  { user: SessionUser; error?: never } | { user?: never; error: NextResponse }
+> {
+  const user = await getSessionUser();
+  if (!user) return { error: err("Unauthorized", 401) };
+  if (user.role !== "ketua_tim") return { error: err("Forbidden", 403) };
+  return { user };
+}
+
 export type { SessionUser };

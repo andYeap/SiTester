@@ -45,11 +45,14 @@ function ResetForm() {
     <div className="flex min-h-screen items-center justify-center bg-paper px-4">
       <div className="w-full max-w-sm space-y-5 rounded-2xl border border-border bg-surface p-8 shadow-[0_1px_2px_rgba(27,37,46,0.06),0_24px_64px_-32px_rgba(27,37,46,0.35)]">
         <div className="text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-2xl font-black text-surface" aria-hidden>
+            S
+          </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-ink">
             Atur Ulang Kata Sandi
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Semua sesi lama akan dikeluarkan setelah kata sandi diganti.
+            Buat kata sandi baru minimal 8 karakter. Semua sesi lama akan otomatis keluar.
           </p>
         </div>
 
@@ -79,18 +82,20 @@ function ResetForm() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
                 className="input"
                 autoComplete="new-password"
               />
             </div>
             <div>
-              <label htmlFor="reset-confirm" className="label">Ulangi kata sandi</label>
+              <label htmlFor="reset-confirm" className="label">Ulangi kata sandi baru</label>
               <input
                 id="reset-confirm"
                 type="password"
                 required
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
+                placeholder="Ketik ulang kata sandi baru"
                 className="input"
                 autoComplete="new-password"
               />

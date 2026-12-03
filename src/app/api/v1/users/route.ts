@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 
-import { err, needKetua } from "@/lib/api";
+import { authKetua, err } from "@/lib/api";
 import { audit, clientIp } from "@/lib/audit";
 import { query } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 
 export async function GET() {
-  if (!(await needKetua())) return err("Forbidden", 403);
+  const auth = await authKetua();
+  if (auth.error) return auth.error;
   const rows = await query(
     `SELECT u.id, u.name, u.email, u.role, u.created_at,
             (SELECT count(*)::int FROM test_sessions s WHERE s.user_id = u.id) AS test_count
@@ -16,8 +17,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const ketua = await needKetua();
-  if (!ketua) return err("Forbidden", 403);
+  const auth = await authKetua();
+  if (auth.error) return auth.error;
+  const ketua = auth.user;
   const body = (await request.json().catch(() => null)) as {
     name?: unknown;
     email?: unknown;
@@ -42,8 +44,11 @@ export async function POST(request: Request) {
       `INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,$4)`,
       [name, email, await hashPassword(password), role],
     );
-  } catch {
-    return err("Email sudah dipakai.", 422);
+  } catch (e) {
+    if ((e as { code?: string })?.code === "23505") {
+      return err("Email sudah dipakai.", 422);
+    }
+    throw e;
   }
 
   await audit({

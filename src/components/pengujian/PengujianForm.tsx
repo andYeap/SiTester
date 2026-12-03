@@ -508,6 +508,7 @@ export default function PengujianForm({
     setSaving(true);
     const failed: QueueRow[] = [];
     let success = 0;
+    let firstError: string | null = null;
     for (const row of queue) {
       try {
         const res = await fetch("/api/v1/test-sessions", {
@@ -518,12 +519,19 @@ export default function PengujianForm({
         if (!res.ok) {
           failed.push(row);
           const data = (await res.json().catch(() => ({}))) as { error?: string };
-          if (!queueError) setQueueError(`${row.featureName}: ${data.error ?? "gagal"}`);
+          if (!firstError) {
+            firstError = `${row.featureName}: ${data.error ?? "gagal"}`;
+            setQueueError(firstError);
+          }
         } else {
           success += 1;
         }
       } catch {
         failed.push(row);
+        if (!firstError) {
+          firstError = `${row.featureName}: gagal menghubungi server.`;
+          setQueueError(firstError);
+        }
       }
     }
     setQueue(failed);
@@ -630,7 +638,7 @@ export default function PengujianForm({
 
       <form onSubmit={quickMode ? (e) => { e.preventDefault(); addToQueue(); } : submit} className="space-y-5 card-pad">
         <div>
-          <label className="label" htmlFor="uji-tanggal">Tanggal Pengujian <span className="text-neutral-500" aria-hidden>*</span></label>
+          <label className="label" htmlFor="uji-tanggal">Tanggal Pengujian <span className="text-muted" aria-hidden>*</span></label>
           <input id="uji-tanggal" type="date" value={testedAt} max={today()} onChange={(e) => setTestedAt(e.target.value)} required className="input" />
         </div>
 
@@ -648,13 +656,13 @@ export default function PengujianForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="uji-peran">Diuji sebagai peran <span className="text-neutral-500" aria-hidden>*</span></label>
+            <label className="label" htmlFor="uji-peran">Diuji sebagai peran <span className="text-muted" aria-hidden>*</span></label>
             <select id="uji-peran" value={role} onChange={(e) => { setRole(e.target.value); checkNow(featureId, isRetest, e.target.value, cycle); }} required className="input">
               {roles.map((r) => (
                 <option key={r.name} value={r.name}>{r.label}</option>
               ))}
             </select>
-            <p className="hint mt-1">Pilih jenis pengguna yang sedang diuji, misalnya admin atau pengguna biasa.</p>
+            <p className="hint mt-1">Pilih peran akun pada aplikasi yang sedang diuji (mis. admin atau pengguna biasa).</p>
           </div>
           <div>
             <label className="label" htmlFor="uji-siklus">Siklus <span className="font-normal text-muted">(opsional)</span></label>
@@ -670,7 +678,7 @@ export default function PengujianForm({
                 <option key={c.name} value={c.name}>{c.name}</option>
               ))}
             </select>
-            <p className="hint mt-1">Putaran pengujian untuk satu rilis atau periode. Siklus menentukan fitur yang perlu diuji dan instruksinya.</p>
+            <p className="hint mt-1">Ronde pengujian untuk satu rilis atau periode; menentukan cakupan fitur dan instruksinya.</p>
           </div>
         </div>
 
@@ -747,7 +755,7 @@ export default function PengujianForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="label" htmlFor="uji-hasil">Status Hasil <span className="text-neutral-500" aria-hidden>*</span></label>
+            <label className="label" htmlFor="uji-hasil">Status Hasil <span className="text-muted" aria-hidden>*</span></label>
             <select id="uji-hasil" value={result} onChange={(e) => setResult(e.target.value)} required className="input">
               <option value="">— Pilih hasil —</option>
               {RESULTS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
@@ -755,7 +763,7 @@ export default function PengujianForm({
           </div>
           {needsTriage && (
             <div>
-              <label className="label" htmlFor="uji-severity">Tingkat Urgensi</label>
+              <label className="label" htmlFor="uji-severity">Tingkat Urgensi <span className="text-muted" aria-hidden>*</span></label>
               <select id="uji-severity" value={severity} onChange={(e) => setSeverity(e.target.value)} required className="input">
                 <option value="">— Pilih tingkat urgensi —</option>
                 {SEVERITIES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
@@ -765,30 +773,30 @@ export default function PengujianForm({
         </div>
 
         <div>
-          <label className="label" htmlFor="uji-notes">Catatan</label>
-          <p className="hint" id="uji-notes-hint">Wajib minimal 10 karakter bila hasil Gagal.</p>
-          <textarea id="uji-notes" aria-describedby="uji-notes-hint" value={notes} onChange={(e) => setNotes(e.target.value)} rows={quickMode ? 2 : 4} placeholder="Jelaskan langkah dan hasil yang ditemui…" className="input" />
+          <label className="label" htmlFor="uji-notes">Catatan pengujian</label>
+          <p className="hint" id="uji-notes-hint">Wajib diisi minimal 10 karakter bila hasil Gagal.</p>
+          <textarea id="uji-notes" aria-describedby="uji-notes-hint" value={notes} onChange={(e) => setNotes(e.target.value)} rows={quickMode ? 2 : 4} placeholder="Jelaskan langkah yang dilakukan dan hasil yang ditemukan…" className="input" />
         </div>
 
         {!quickMode && (
           <section aria-labelledby="uji-detail-opsional" className="space-y-4">
             <div>
-              <h2 id="uji-detail-opsional" className="text-sm font-semibold text-neutral-800">
-                Detail opsional
+              <h2 id="uji-detail-opsional" className="text-sm font-semibold text-ink">
+                Detail tambahan
               </h2>
-              <p className="hint">Isi jika perlu konteks tambahan; boleh dikosongkan.</p>
+              <p className="hint">Isi jika perlu konteks tambahan untuk tim pengembang; boleh dikosongkan.</p>
             </div>
             <div>
-              <label className="label" htmlFor="uji-env">Lingkungan <span className="font-normal text-muted">(opsional)</span></label>
-              <input id="uji-env" value={environment} onChange={(e) => setEnvironment(e.target.value)} placeholder="cth: Chrome 126 / Windows 11" className="input" />
+              <label className="label" htmlFor="uji-env">Lingkungan uji <span className="font-normal text-muted">(opsional)</span></label>
+              <input id="uji-env" value={environment} onChange={(e) => setEnvironment(e.target.value)} placeholder="Mis. Chrome 126 / Windows 11 atau Safari iOS 18" className="input" />
             </div>
             <div>
-              <label className="label" htmlFor="uji-expected">Yang diharapkan <span className="font-normal text-muted">(opsional)</span></label>
-              <textarea id="uji-expected" value={expected} onChange={(e) => setExpected(e.target.value)} rows={2} className="input" />
+              <label className="label" htmlFor="uji-expected">Hasil yang diharapkan <span className="font-normal text-muted">(opsional)</span></label>
+              <textarea id="uji-expected" value={expected} onChange={(e) => setExpected(e.target.value)} rows={2} placeholder="Jelaskan perilaku sistem yang seharusnya terjadi…" className="input" />
             </div>
             <div>
-              <label className="label" htmlFor="uji-actual">Yang terjadi <span className="font-normal text-muted">(opsional)</span></label>
-              <textarea id="uji-actual" value={actual} onChange={(e) => setActual(e.target.value)} rows={2} className="input" />
+              <label className="label" htmlFor="uji-actual">Hasil yang terjadi <span className="font-normal text-muted">(opsional)</span></label>
+              <textarea id="uji-actual" value={actual} onChange={(e) => setActual(e.target.value)} rows={2} placeholder="Jelaskan perilaku aktual yang muncul di layar…" className="input" />
             </div>
           </section>
         )}
@@ -796,17 +804,17 @@ export default function PengujianForm({
         {!quickMode && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="label" htmlFor="uji-file">Bukti gambar <span className="font-normal text-neutral-400">(opsional, maks 2MB)</span></label>
+              <label className="label" htmlFor="uji-file">Bukti gambar <span className="font-normal text-muted">(opsional, maks 2MB)</span></label>
               <input id="uji-file" type="file" accept="image/*" onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)} className="input-file" />
             </div>
             <div>
               <label className="label" htmlFor="uji-url">Tautan bukti <span className="font-normal text-muted">(opsional)</span></label>
-              <input id="uji-url" type="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} placeholder="https://..." className="input" />
+              <input id="uji-url" type="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} placeholder="https://… (tautan tangkapan/rekaman layar)" className="input" />
             </div>
           </div>
         )}
 
-        <button type="submit" disabled={saving || (check !== null && !check.allowed)} className="btn-dark">
+        <button type="submit" disabled={saving || (check !== null && !check.allowed)} className="btn-primary">
           {saving
             ? "Menyimpan…"
             : quickMode
@@ -817,7 +825,7 @@ export default function PengujianForm({
         </button>
         {!quickMode && (
           <p className="hint">
-            Kolom bertanda <span className="font-medium text-neutral-700">(opsional)</span> boleh dikosongkan.
+            Kolom bertanda <span className="font-medium text-ink">(opsional)</span> boleh dikosongkan.
           </p>
         )}
       </form>
@@ -825,19 +833,19 @@ export default function PengujianForm({
       {quickMode && (
         <div className="card-pad space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-semibold text-neutral-900">Daftar cepat ({queue.length})</h2>
+            <h2 className="font-semibold text-ink">Daftar cepat ({queue.length})</h2>
             <button onClick={() => void saveQueue()} disabled={saving || queue.length === 0} className="btn-primary">
               {saving ? "Menyimpan…" : "Simpan semua"}
             </button>
           </div>
           {queue.length === 0 ? (
-            <p className="text-sm text-neutral-500">Tambahkan hasil dari form di atas. Tanggal, peran, dan siklus dipakai untuk semua baris.</p>
+            <p className="text-sm text-muted">Tambahkan hasil dari form di atas. Tanggal, peran, dan siklus dipakai untuk semua baris.</p>
           ) : (
             <ul className="divide-y divide-border">
               {queue.map((row) => (
                 <li key={row.key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                   <span>
-                    <span className="font-medium text-neutral-900">{row.featureName}</span>
+                    <span className="font-medium text-ink">{row.featureName}</span>
                     <span className="badge badge-outline ml-2">{resultLabel(row.result)}</span>
                     {row.severity && <span className="badge badge-neutral ml-1">{severityLabel(row.severity)}</span>}
                   </span>
@@ -860,10 +868,10 @@ export default function PengujianForm({
           <h3 className="font-semibold text-ink">Ajukan Permohonan Pengujian Ulang</h3>
           <p className="text-sm text-muted">Kombinasi fitur, peran, dan siklus ini sudah punya riwayat pengujian. Permohonan akan dikirim ke ketua tim untuk disetujui sebelum Anda bisa menguji ulang.</p>
           <div>
-            <label className="label" htmlFor="retest-reason">Alasan <span className="font-normal text-muted">(opsional)</span></label>
-            <textarea id="retest-reason" value={retestReason} onChange={(e) => setRetestReason(e.target.value)} rows={3} maxLength={1000} className="input" />
+            <label className="label" htmlFor="retest-reason">Alasan pengujian ulang <span className="font-normal text-muted">(opsional)</span></label>
+            <textarea id="retest-reason" value={retestReason} onChange={(e) => setRetestReason(e.target.value)} rows={3} maxLength={1000} placeholder="Mis. Perbaikan sudah diterapkan pada rilis terbaru, perlu verifikasi ulang…" className="input" />
           </div>
-          <button className="btn-dark">Kirim Permohonan</button>
+          <button className="btn-primary">Kirim Permohonan</button>
         </form>
       )}
     </div>
