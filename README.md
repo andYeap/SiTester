@@ -1,12 +1,12 @@
 # SITester — pencatatan & kendali pengujian tim tester
 
-Next.js 16 + Postgres, siap Vercel. Spesifikasi, aturan bisnis, desain, dan status implementasi ada di **[`PRD.md`](PRD.md)**. Panduan untuk tester dan ketua tim: **[`PANDUAN-PENGGUNAAN.md`](PANDUAN-PENGGUNAAN.md)**. README ini fokus pada setup, konfigurasi, deploy, dan operasi.
+Next.js 16 + Postgres, siap Vercel. Spesifikasi, aturan bisnis, desain, dan status implementasi ada di **[`PRD.md`](PRD.md)**. Panduan untuk tester dan ketua tim: **[`PANDUAN-PENGGUNAAN.md`](PANDUAN-PENGGUNAAN.md)** dan **[`PANDUAN-RINGKAS.md`](PANDUAN-RINGKAS.md)**. README ini fokus pada setup, konfigurasi, deploy, dan operasi.
 
 ## Fitur
 
 - Form pengujian: draft otomatis, severity hanya saat Fail/Bug, mode cepat multi-hasil, submit idempoten.
 - Retest per (fitur, peran, siklus) dengan approval ketua sekali pakai (7 hari).
-- Tugas Saya di dashboard, test case per fitur, defect lifecycle (open → fixed → verified → closed), detail fitur + timeline.
+- Tugas Saya di dashboard, test case per fitur, siklus temuan (open → fixed → verified → closed), detail fitur + timeline.
 - Riwayat dengan filter, sort, preset 7/30 hari, filter tersimpan, ekspor CSV dan PDF (PDF dibuat di server, mengikuti filter, maks 5.000 baris).
 - Import Excel/CSV (maks 2MB / 5.000 baris) dengan pratinjau, mapping kolom, dedupe, dan riwayat batch.
 - Akun: lupa/reset password (token 24 jam), tautan reset dari ketua, sesi 8 jam atau 30 hari ("Ingat saya").

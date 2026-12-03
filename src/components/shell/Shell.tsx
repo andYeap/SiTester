@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/pengujian-baru", label: "Pengujian Baru", ketua: false },
   { href: "/riwayat", label: "Riwayat", ketua: false },
   { href: "/fitur", label: "Fitur", ketua: false },
-  { href: "/defect", label: "Defect", ketua: false },
+  { href: "/defect", label: "Temuan", ketua: false },
   { href: "/ai-test", label: "AI Test", ketua: false },
   { href: "/ai-antrean", label: "Antrean AI", ketua: false },
   { href: "/ai-hasil", label: "Hasil AI", ketua: false },

@@ -97,7 +97,7 @@ export default function PanduanView({ markdown }: { markdown: string }) {
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
           Alur kerja harian Tester dan Ketua Tim: mencatat hasil uji, mengelola
-          uji ulang, menangani defect, memakai AI Test, sampai membaca log.
+          uji ulang, menangani temuan, memakai AI Test, sampai membaca log.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a href="#5-alur-kerja-harian-tester" className="btn-primary">

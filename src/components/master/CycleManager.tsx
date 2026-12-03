@@ -38,6 +38,25 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
   const [editing, setEditing] = useState<Cycle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [filterQ, setFilterQ] = useState("");
+  const [filterProject, setFilterProject] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const filteredCycles = cycles.filter((c) => {
+    const q = filterQ.trim().toLowerCase();
+    if (filterProject && c.project_name !== filterProject) return false;
+    if (filterStatus === "active" && !c.is_active) return false;
+    if (filterStatus === "inactive" && c.is_active) return false;
+    if (
+      q &&
+      ![c.name, c.description ?? "", c.brief ?? "", c.project_name ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(q)
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   const load = useCallback(async () => {
     const data = (await api("/api/v1/test-cycles")) as { cycles: Cycle[] };
@@ -143,7 +162,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
           <div className="space-y-4">
             <div>
               <label htmlFor="siklus-nama" className="label">Nama Siklus</label>
-              <input id="siklus-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="Lensa-ASN R3" className="input" />
+              <input id="siklus-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="cth: R1" className="input" />
             </div>
             <div>
               <label htmlFor="siklus-deskripsi" className="label">Deskripsi <span className="font-normal text-neutral-500">(opsional)</span></label>
@@ -152,7 +171,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             <div>
               <label htmlFor="siklus-brief" className="label">Instruksi untuk tester <span className="font-normal text-neutral-500">(opsional)</span></label>
               <textarea id="siklus-brief" value={brief} onChange={(e) => setBrief(e.target.value)} rows={3} maxLength={2000}
-                placeholder="Cth: Fokus uji ulang checkout setelah bug #12. Abaikan notifikasi — belum deploy. Kredensial uji: tester@tugas.id / rahasia."
+                placeholder="Cth: Fokus uji ulang checkout setelah temuan #12. Abaikan notifikasi — belum deploy. Kredensial uji: tester@tugas.id / rahasia."
                 className="input" />
               <p className="hint">Tampil mencolok saat tester memilih siklus ini.</p>
             </div>
@@ -222,6 +241,28 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
         </div>
       </form>
 
+      <div className="card grid gap-3 p-4 sm:grid-cols-3">
+        <div>
+          <label htmlFor="siklus-cari" className="label text-xs">Cari</label>
+          <input id="siklus-cari" value={filterQ} onChange={(e) => setFilterQ(e.target.value)} placeholder="Nama, deskripsi, instruksi" className="input" />
+        </div>
+        <div>
+          <label htmlFor="siklus-filter-proyek" className="label text-xs">Proyek</label>
+          <select id="siklus-filter-proyek" value={filterProject} onChange={(e) => setFilterProject(e.target.value)} className="input">
+            <option value="">Semua</option>
+            {projects.map((p) => <option key={p} value={p}>{p}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="siklus-filter-status" className="label text-xs">Status</label>
+          <select id="siklus-filter-status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="input">
+            <option value="">Semua</option>
+            <option value="active">Aktif</option>
+            <option value="inactive">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+
       <div className="card min-w-0 overflow-hidden">
         <div className="table-scroll">
           <table className="table-cards table-sticky-actions w-full text-sm">
@@ -236,7 +277,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {cycles.map((c) => (
+              {filteredCycles.map((c) => (
                 <tr key={c.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3">
                     <div className="font-medium text-neutral-800">{c.name}</div>
@@ -265,11 +306,11 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
               ))}
             </tbody>
           </table>
-          {cycles.length === 0 && (
+          {filteredCycles.length === 0 && (
             <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>🔄</span>
-              <p className="empty-title">Belum ada siklus</p>
-              <p className="empty-hint">Tambahkan siklus pertama lewat form di atas.</p>
+              <p className="empty-title">{cycles.length === 0 ? "Belum ada siklus" : "Tidak ada siklus pada filter ini"}</p>
+              <p className="empty-hint">{cycles.length === 0 ? "Tambahkan siklus pertama lewat form di atas." : "Ubah atau kosongkan filter untuk melihat siklus lain."}</p>
             </div>
           )}
         </div>

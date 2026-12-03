@@ -147,7 +147,7 @@ export default async function FeatureDetailPage({
           ["Total uji", stats?.total ?? "0"],
           ["Berhasil", stats?.pass ?? "0"],
           ["Gagal", stats?.fail ?? "0"],
-          ["Defect terbuka", stats?.open_defects ?? "0"],
+          ["Temuan terbuka", stats?.open_defects ?? "0"],
         ].map(([label, value]) => (
           <div key={label} className="card p-4">
             <div className="text-xs font-medium text-neutral-500">{label}</div>
@@ -165,13 +165,13 @@ export default async function FeatureDetailPage({
 
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="font-semibold text-neutral-900">Defect</h2>
+          <h2 className="font-semibold text-neutral-900">Temuan</h2>
           <Link href="/defect" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
-            Kelola semua defect
+            Kelola semua temuan
           </Link>
         </div>
         {defects.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-neutral-500">Belum ada defect untuk fitur ini.</p>
+          <p className="px-5 py-4 text-sm text-neutral-500">Belum ada temuan untuk fitur ini.</p>
         ) : (
           <ul className="divide-y divide-border">
             {defects.map((d) => (

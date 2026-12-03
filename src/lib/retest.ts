@@ -46,6 +46,6 @@ export function canTest(
     allowed: true,
     requiresApproval: false,
     warning:
-      "Fitur ini terakhir Gagal. Anda dapat menguji lagi sebagai siklus perbaikan bug, atau menandainya sebagai pengujian ulang (perlu persetujuan ketua tim).",
+      "Fitur ini terakhir Gagal. Anda dapat menguji lagi sebagai siklus perbaikan temuan, atau menandainya sebagai pengujian ulang (perlu persetujuan ketua tim).",
   };
 }

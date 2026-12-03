@@ -49,7 +49,7 @@ function ResetForm() {
             Atur Ulang Kata Sandi
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Semua sesi lama akan dikeluarkan setelah password diganti.
+            Semua sesi lama akan dikeluarkan setelah kata sandi diganti.
           </p>
         </div>
 

@@ -474,7 +474,7 @@ export const IMPORT_TEMPLATE_SAMPLE = [
   "Login Pengguna",
   "Berhasil",
   "tester",
-  "Lensa-ASN R1",
+  "",
   "Login dengan kredensial valid",
   "",
   "Chrome 126 / Windows 11",

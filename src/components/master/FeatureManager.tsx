@@ -45,6 +45,33 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
   const [editing, setEditing] = useState<Feature | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [filterQ, setFilterQ] = useState("");
+  const [filterProject, setFilterProject] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [filterVerified, setFilterVerified] = useState("");
+  const filteredFeatures = features.filter((f) => {
+    const needle = filterQ.trim().toLowerCase();
+    if (
+      filterProject &&
+      !f.is_universal &&
+      !f.project_names.includes(filterProject)
+    )
+      return false;
+    if (filterStatus === "active" && !f.is_active) return false;
+    if (filterStatus === "inactive" && f.is_active) return false;
+    if (filterVerified === "yes" && !f.verified) return false;
+    if (filterVerified === "no" && f.verified) return false;
+    if (
+      needle &&
+      ![f.name, f.project_names.join(" "), f.creator_name ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle)
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   const load = useCallback(async () => {
     const data = (await api("/api/v1/features")) as { features: Feature[] };
@@ -73,11 +100,6 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
       return;
     }
     try {
-      const body = JSON.stringify({
-        name,
-        is_universal: universal,
-        project_ids: universal ? [] : projectIds,
-      });
       if (editing) {
         await api(`/api/v1/features/${editing.id}`, {
           method: "PUT",
@@ -92,7 +114,12 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
       } else {
         const data = (await api("/api/v1/features", {
           method: "POST",
-          body,
+          body: JSON.stringify({
+            name,
+            is_universal: universal,
+            project_ids: universal ? [] : projectIds,
+            is_active: true,
+          }),
         })) as { message?: string };
         setInfo(data.message ?? "Fitur berhasil ditambahkan.");
       }
@@ -193,6 +220,35 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
           </button>
         )}
       </form>
+      <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label htmlFor="fitur-cari" className="label text-xs">Cari</label>
+          <input id="fitur-cari" value={filterQ} onChange={(e) => setFilterQ(e.target.value)} placeholder="Nama, proyek, pengusul" className="input" />
+        </div>
+        <div>
+          <label htmlFor="fitur-filter-proyek" className="label text-xs">Proyek</label>
+          <select id="fitur-filter-proyek" value={filterProject} onChange={(e) => setFilterProject(e.target.value)} className="input">
+            <option value="">Semua</option>
+            {projects.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="fitur-filter-status" className="label text-xs">Status</label>
+          <select id="fitur-filter-status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="input">
+            <option value="">Semua</option>
+            <option value="active">Aktif</option>
+            <option value="inactive">Nonaktif</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="fitur-filter-verifikasi" className="label text-xs">Verifikasi</label>
+          <select id="fitur-filter-verifikasi" value={filterVerified} onChange={(e) => setFilterVerified(e.target.value)} className="input">
+            <option value="">Semua</option>
+            <option value="yes">Terverifikasi</option>
+            <option value="no">Usulan baru</option>
+          </select>
+        </div>
+      </div>
       <div className="card overflow-hidden">
         <div className="table-scroll">
           <table className="w-full text-sm table-cards table-sticky-actions">
@@ -208,7 +264,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {features.map((f) => (
+              {filteredFeatures.map((f) => (
                 <tr key={f.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
                   <td data-label="Berlaku untuk" className="px-4 py-3 text-neutral-600">{availability(f)}</td>
@@ -249,11 +305,11 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
               ))}
             </tbody>
           </table>
-          {features.length === 0 && (
+          {filteredFeatures.length === 0 && (
             <div className="empty-state border-t border-border">
               <span className="empty-icon" aria-hidden>✨</span>
-              <p className="empty-title">Belum ada fitur</p>
-              <p className="empty-hint">Tambahkan fitur pertama lewat form di atas.</p>
+              <p className="empty-title">{features.length === 0 ? "Belum ada fitur" : "Tidak ada fitur pada filter ini"}</p>
+              <p className="empty-hint">{features.length === 0 ? "Tambahkan fitur pertama lewat form di atas." : "Ubah atau kosongkan filter untuk melihat fitur lain."}</p>
             </div>
           )}
         </div>

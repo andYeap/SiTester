@@ -27,23 +27,27 @@ const DashboardCharts = dynamic(() => import("./DashboardCharts"), {
 export default function DashboardView({
   isKetua,
   initialCycles,
+  initialProjects,
   initialStats,
 }: {
   isKetua: boolean;
   initialCycles: string[];
+  initialProjects: string[];
   initialStats: Stats;
 }) {
   const [stats, setStats] = useState<Stats>(initialStats);
   const [range, setRange] = useState<7 | 30>(initialStats.range);
   const [cycle, setCycle] = useState(initialStats.cycle ?? "");
+  const [project, setProject] = useState(initialStats.project ?? "");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function reload(nextRange: 7 | 30, nextCycle: string) {
+  async function reload(nextRange: 7 | 30, nextCycle: string, nextProject: string) {
     setLoading(true);
     try {
       const sp = new URLSearchParams({ range: String(nextRange) });
       if (nextCycle) sp.set("cycle", nextCycle);
+      if (nextProject) sp.set("project", nextProject);
       const res = await fetch(`/api/v1/dashboard/stats?${sp}`);
       if (!res.ok) {
         setError("Gagal memuat statistik.");
@@ -59,12 +63,18 @@ export default function DashboardView({
 
   function changeRange(next: 7 | 30) {
     setRange(next);
-    reload(next, cycle).catch(() => setError("Gagal memuat statistik."));
+    reload(next, cycle, project).catch(() => setError("Gagal memuat statistik."));
   }
 
   function changeCycle(next: string) {
     setCycle(next);
-    reload(range, next).catch(() => setError("Gagal memuat statistik."));
+    reload(range, next, project).catch(() => setError("Gagal memuat statistik."));
+  }
+
+  function changeProject(next: string) {
+    setProject(next);
+    setCycle("");
+    reload(range, "", next).catch(() => setError("Gagal memuat statistik."));
   }
 
   const dailyData = (stats?.daily.labels ?? []).map((label, i) => ({
@@ -92,10 +102,24 @@ export default function DashboardView({
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="page-title">Dashboard</h1>
             {stats?.cycle && <span className="badge badge-neutral">Siklus {stats.cycle}</span>}
+            {stats?.project && <span className="badge badge-neutral">Proyek {stats.project}</span>}
           </div>
           <p className="page-subtitle">Ringkasan hasil pengujian {isKetua ? "tim" : "Anda"}.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="dash-proyek" className="text-sm font-medium text-muted">Proyek</label>
+          <select
+            id="dash-proyek"
+            value={project}
+            onChange={(e) => changeProject(e.target.value)}
+            disabled={loading}
+            className="input mt-0 w-auto rounded-xl border-input-border text-sm shadow-sm focus:border-primary focus:ring-primary"
+          >
+            <option value="">Semua proyek</option>
+            {initialProjects.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
           <label htmlFor="dash-siklus" className="text-sm font-medium text-muted">Siklus</label>
           <select
             id="dash-siklus"
@@ -180,9 +204,9 @@ export default function DashboardView({
           </div>
 
           <div className="card p-5">
-            <h2 className="mb-3 font-semibold text-ink">Defect terbuka</h2>
+            <h2 className="mb-3 font-semibold text-ink">Temuan terbuka</h2>
             {stats.myTasks.openDefects.length === 0 ? (
-              <p className="text-sm text-muted">Tidak ada defect yang perlu ditindak.</p>
+              <p className="text-sm text-muted">Tidak ada temuan yang perlu ditindak.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {stats.myTasks.openDefects.map((d) => (
@@ -216,7 +240,7 @@ export default function DashboardView({
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-valuenow={stats.scope.tested} aria-valuemin={0} aria-valuemax={stats.scope.total} aria-label={`Kemajuan ${stats.cycle}`}>
-                <div className="h-full bg-sage transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
+                <div className="h-full bg-primary transition-all" style={{ width: `${stats.scope.total === 0 ? 0 : (stats.scope.tested / stats.scope.total) * 100}%` }} />
               </div>
               {stats.scope.untested.length > 0 ? (
                 <div className="mt-3">
