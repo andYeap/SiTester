@@ -287,92 +287,99 @@ export default function ImportView() {
       {info && <div className="alert-ok" role="status">{info}</div>}
 
       <div className="card-pad space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-64 flex-1">
-            <label htmlFor="import-file" className="label">
-              File .xlsx / .csv (maks 2MB, {MAX_ROWS.toLocaleString("id-ID")} baris)
-            </label>
-            <input
-              id="import-file"
-              type="file"
-              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              onChange={(e) => {
-                setFile(e.target.files?.[0] ?? null);
-                setPreview(null);
-                setInfo(null);
-                setError(null);
-              }}
-              className="peer sr-only"
-            />
-            <div className="mt-1 flex flex-wrap items-center gap-3">
-              <label htmlFor="import-file" className="btn-soft cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-950 peer-focus-visible:ring-offset-2">
-                Pilih file
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <label htmlFor="import-file" className="label">
+                Unggah berkas spreadsheet (.xlsx / .csv)
               </label>
-              <span className="text-sm text-neutral-500">
-                {file ? file.name : "Belum ada file dipilih"}
+              <p className="hint mt-0.5">
+                Maksimal 2MB dan {MAX_ROWS.toLocaleString("id-ID")} baris. Format .xls lama perlu disimpan ulang sebagai .xlsx atau .csv.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <a href="/api/v1/import/template?format=csv" className="btn-soft">
+                Template CSV
+              </a>
+              <a href="/api/v1/import/template?format=xlsx" className="btn-soft">
+                Template XLSX
+              </a>
+            </div>
+          </div>
+
+          <input
+            id="import-file"
+            type="file"
+            accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setPreview(null);
+              setInfo(null);
+              setError(null);
+            }}
+            className="peer sr-only"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-input-border bg-soft/50 p-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <label htmlFor="import-file" className="btn-soft cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2">
+                Pilih berkas
+              </label>
+              <span className="truncate text-sm text-muted">
+                {file ? `${file.name} (${fileSize(file.size)})` : "Belum ada berkas dipilih"}
               </span>
             </div>
-            <p className="hint">
-              File .xls lama tidak didukung. Simpan ulang sebagai .xlsx atau .csv.
-              Batas 2MB agar commit selesai dalam batas 60 detik Vercel.
-            </p>
-          </div>
-          <button onClick={() => void doPreview()} disabled={!file || busy} className="btn-dark">
-            {busy ? "Memproses…" : "Pratinjau"}
-          </button>
-          <a href="/api/v1/import/template?format=csv" className="btn-soft">
-            Template CSV
-          </a>
-          <a href="/api/v1/import/template?format=xlsx" className="btn-soft">
-            Template XLSX
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="import-sheet" className="label text-xs">Sheet</label>
-            <select
-              id="import-sheet"
-              value={sheet}
-              onChange={(e) => setSheet(e.target.value)}
-              disabled={!preview}
-              className="input"
-            >
-              {(preview?.sheets ?? []).map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="import-header-row" className="label text-xs">Baris header</label>
-            <input
-              id="import-header-row"
-              type="number"
-              min={1}
-              max={1000}
-              value={headerRow}
-              onChange={(e) => setHeaderRow(Number(e.target.value) || 1)}
-              disabled={!preview}
-              className="input"
-            />
-          </div>
-          <div className="flex items-end">
-            <label className="inline-flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={skipInvalid}
-                onChange={(e) => setSkipInvalid(e.target.checked)}
-                className="h-4 w-4 accent-neutral-950"
-              />
-              Lewati baris error
-            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={skipInvalid}
+                  onChange={(e) => setSkipInvalid(e.target.checked)}
+                  className="h-4 w-4 accent-primary"
+                />
+                Lewati baris error
+              </label>
+              <button onClick={() => void doPreview()} disabled={!file || busy} className="btn-primary">
+                {busy ? "Memproses…" : "Pratinjau"}
+              </button>
+            </div>
           </div>
         </div>
 
         {preview && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="import-sheet" className="label text-xs">Sheet aktif</label>
+              <select
+                id="import-sheet"
+                value={sheet}
+                onChange={(e) => setSheet(e.target.value)}
+                className="input"
+              >
+                {(preview.sheets ?? []).map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="import-header-row" className="label text-xs">Nomor baris judul kolom</label>
+              <input
+                id="import-header-row"
+                type="number"
+                min={1}
+                max={1000}
+                value={headerRow}
+                onChange={(e) => setHeaderRow(Number(e.target.value) || 1)}
+                className="input"
+              />
+            </div>
+          </div>
+        )}
+
+        {preview && (
           <div className="space-y-3 rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold text-neutral-900">Mapping kolom</h2>
+              <h2 className="font-semibold text-ink">Mapping kolom</h2>
               <div className="flex gap-3 text-sm">
                 <button type="button" onClick={saveMapping} className="action-link">Simpan mapping</button>
                 {savedMapping && (
@@ -426,14 +433,14 @@ export default function ImportView() {
               ["Error", preview.summary.invalid],
             ].map(([label, value]) => (
               <div key={String(label)} className="card p-4">
-                <div className="text-xs text-neutral-500">{label}</div>
+                <div className="text-xs text-muted">{label}</div>
                 <div className="mt-1 text-2xl font-extrabold tabular-nums">{value}</div>
               </div>
             ))}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={() => void commit()} disabled={!canCommit || busy} className="btn-dark">
+            <button onClick={() => void commit()} disabled={!canCommit || busy} className="btn-primary">
               {busy ? "Menyimpan…" : `Impor ${preview.summary.valid} baris valid`}
             </button>
             {preview.summary.invalid > 0 && (
@@ -442,7 +449,7 @@ export default function ImportView() {
               </button>
             )}
             {preview.summary.invalid > 0 && !skipInvalid && (
-              <p className="text-sm text-neutral-600">
+              <p className="text-sm text-muted">
                 Centang “lewati baris error” untuk tetap mengimpor baris valid.
               </p>
             )}
@@ -478,7 +485,7 @@ export default function ImportView() {
                         {r.errors.length === 0 ? (
                           <span className="badge badge-pass">Valid</span>
                         ) : (
-                          <ul className="list-disc space-y-0.5 ps-4 text-xs text-neutral-800">
+                          <ul className="list-disc space-y-0.5 ps-4 text-xs text-ink">
                             {r.errors.map((msg) => <li key={msg}>{msg}</li>)}
                           </ul>
                         )}
@@ -489,7 +496,7 @@ export default function ImportView() {
               </table>
             </div>
             {preview.truncated && (
-              <p className="border-t border-border p-3 text-xs text-neutral-500">
+              <p className="border-t border-border p-3 text-xs text-muted">
                 Pratinjau dibatasi 500 baris; commit tetap memproses semua baris.
               </p>
             )}
@@ -499,7 +506,7 @@ export default function ImportView() {
 
       <div className="card overflow-hidden">
         <div className="border-b border-border p-5">
-          <h2 className="font-semibold text-neutral-700">Riwayat Impor</h2>
+          <h2 className="font-semibold text-ink">Riwayat Impor</h2>
         </div>
         <div className="table-scroll">
           <table className="w-full text-sm table-cards">
@@ -519,21 +526,21 @@ export default function ImportView() {
             <tbody className="divide-y divide-border">
               {batches.map((b) => (
                   <tr key={b.id} className="transition hover:bg-soft/60">
-                    <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
+                    <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-muted">
                       {new Date(b.created_at).toLocaleString("id-ID")}
                     </td>
                     <td data-label="File" className="px-4 py-2">
-                      <div className="font-medium text-neutral-900">{b.file_name}</div>
-                      <div className="text-xs text-neutral-500">{fileSize(b.file_size)}</div>
+                      <div className="font-medium text-ink">{b.file_name}</div>
+                      <div className="text-xs text-muted">{fileSize(b.file_size)}</div>
                     </td>
-                    <td data-label="Oleh" className="px-4 py-2 text-neutral-600">{b.user_name ?? "—"}</td>
+                    <td data-label="Oleh" className="px-4 py-2 text-muted">{b.user_name ?? "—"}</td>
                     <td data-label="Total" className="px-4 py-2 tabular-nums">{b.total}</td>
                     <td data-label="Masuk" className="px-4 py-2 tabular-nums">{b.imported}</td>
                     <td data-label="Duplikat" className="px-4 py-2 tabular-nums">{b.skipped}</td>
                     <td data-label="Error" className="px-4 py-2 tabular-nums">{b.invalid}</td>
                     <td data-label="Status" className="px-4 py-2">
                       <span className={`badge ${b.status === "committed" ? "badge-pass" : b.status === "failed" ? "badge-fail" : "badge-neutral"}`}>
-                        {b.status}
+                        {b.status === "committed" ? "Selesai" : b.status === "failed" ? "Gagal" : b.status === "previewed" ? "Pratinjau" : b.status}
                       </span>
                     </td>
                   </tr>
@@ -542,9 +549,11 @@ export default function ImportView() {
           </table>
           {batches.length === 0 && (
             <div className="empty-state border-t border-border">
-              <span className="empty-icon" aria-hidden>📄</span>
+              <span className="empty-icon" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg>
+              </span>
               <p className="empty-title">Belum ada riwayat impor</p>
-              <p className="empty-hint">Riwayat akan muncul setelah impor pertama selesai.</p>
+              <p className="empty-hint">Riwayat akan muncul setelah proses impor pertama selesai.</p>
             </div>
           )}
         </div>

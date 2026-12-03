@@ -119,7 +119,7 @@ export default async function FeatureDetailPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/fitur" className="text-sm text-neutral-500 underline-offset-2 hover:underline">
+          <Link href="/fitur" className="text-sm text-muted underline-offset-2 hover:underline">
             ← Kembali ke daftar fitur
           </Link>
           <h1 className="page-title mt-1">{feature.name}</h1>
@@ -150,7 +150,7 @@ export default async function FeatureDetailPage({
           ["Temuan terbuka", stats?.open_defects ?? "0"],
         ].map(([label, value]) => (
           <div key={label} className="card p-4">
-            <div className="text-xs font-medium text-neutral-500">{label}</div>
+            <div className="text-xs font-medium text-muted">{label}</div>
             <div className="mt-1 text-2xl font-extrabold tabular-nums text-ink">{value}</div>
           </div>
         ))}
@@ -165,20 +165,20 @@ export default async function FeatureDetailPage({
 
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h2 className="font-semibold text-neutral-900">Temuan</h2>
-          <Link href="/defect" className="text-sm text-neutral-600 underline-offset-2 hover:underline">
+          <h2 className="font-semibold text-ink">Temuan</h2>
+          <Link href="/defect" className="text-sm text-muted underline-offset-2 hover:underline">
             Kelola semua temuan
           </Link>
         </div>
         {defects.length === 0 ? (
-          <p className="px-5 py-4 text-sm text-neutral-500">Belum ada temuan untuk fitur ini.</p>
+          <p className="px-5 py-4 text-sm text-muted">Belum ada temuan untuk fitur ini.</p>
         ) : (
           <ul className="divide-y divide-border">
             {defects.map((d) => (
               <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
                 <div>
-                  <p className="font-medium text-neutral-900">{d.title}</p>
-                  <p className="text-xs text-neutral-500">
+                  <p className="font-medium text-ink">{d.title}</p>
+                  <p className="text-xs text-muted">
                     {new Date(d.created_at).toLocaleDateString("id-ID")}
                     {d.assignee ? ` · PIC ${d.assignee}` : ""}
                   </p>
@@ -194,41 +194,41 @@ export default async function FeatureDetailPage({
       </div>
 
       <div className="card p-5">
-        <h2 className="mb-4 font-semibold text-neutral-900">Timeline pengujian</h2>
+        <h2 className="mb-4 font-semibold text-ink">Timeline pengujian</h2>
         {sessions.length === 0 ? (
-          <p className="text-sm text-neutral-500">Belum ada sesi pengujian.</p>
+          <p className="text-sm text-muted">Belum ada sesi pengujian.</p>
         ) : (
           <ol className="timeline">
             {sessions.map((s) => (
               <li key={s.id} className="relative">
                 <span className="timeline-dot" aria-hidden />
                 <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="font-medium tabular-nums text-neutral-900">
+                  <span className="font-medium tabular-nums text-ink">
                     {new Date(s.tested_at).toLocaleDateString("id-ID")}
                   </span>
                   <span className={`badge ${resultBadge(s.result)}`}>{resultLabel(s.result)}</span>
                   {s.severity && <span className="badge badge-outline">{severityLabel(s.severity)}</span>}
                   {s.is_retest && <span className="badge badge-neutral">Ulang</span>}
-                  <span className="text-neutral-600">{s.user_name}</span>
-                  <span className="text-neutral-400">·</span>
-                  <span className="text-neutral-600">{s.tested_as_role}</span>
-                  {s.test_cycle && <span className="text-neutral-500">· {s.test_cycle}</span>}
+                  <span className="text-muted">{s.user_name}</span>
+                  <span className="text-muted">·</span>
+                  <span className="text-muted">{s.tested_as_role}</span>
+                  {s.test_cycle && <span className="text-muted">· {s.test_cycle}</span>}
                 </div>
-                {s.case_title && <p className="mt-1 text-xs text-neutral-500">Skenario uji: {s.case_title}</p>}
-                {s.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-600">{s.notes}</p>}
+                {s.case_title && <p className="mt-1 text-xs text-muted">Skenario uji: {s.case_title}</p>}
+                {s.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{s.notes}</p>}
                 <div className="mt-1 flex gap-3 text-xs">
                   {s.evidence_path && (
                     <a
                       href={s.evidence_path.startsWith("http") ? s.evidence_path : `/api/uploads/${s.evidence_path}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-neutral-700 underline underline-offset-2"
+                      className="text-ink underline underline-offset-2"
                     >
                       Bukti
                     </a>
                   )}
                   {s.evidence_url && (
-                    <a href={s.evidence_url} target="_blank" rel="noreferrer" className="text-neutral-700 underline underline-offset-2">
+                    <a href={s.evidence_url} target="_blank" rel="noreferrer" className="text-ink underline underline-offset-2">
                       Tautan bukti
                     </a>
                   )}

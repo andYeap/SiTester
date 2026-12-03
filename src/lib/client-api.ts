@@ -1,13 +1,17 @@
 "use client";
 
 /** Fetch JSON dengan pesan error yang jujur: bedakan jaringan mati vs respons non-JSON. */
-export async function fetchJson<T>(
+export async function fetchJson<T = Record<string, unknown>>(
   input: string,
   init?: RequestInit,
 ): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (typeof init?.body === "string" && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   let res: Response;
   try {
-    res = await fetch(input, init);
+    res = await fetch(input, { ...init, headers });
   } catch {
     throw new Error("Tidak dapat menghubungi server. Periksa koneksi internet.");
   }

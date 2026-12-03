@@ -3,18 +3,8 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
-async function api(path: string, init?: RequestInit) {
-  const res = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = (await res.json().catch(() => ({}))) as {
-    error?: string;
-    message?: string;
-  };
-  if (!res.ok) throw new Error(data.error ?? `Gagal (${res.status})`);
-  return data;
-}
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { fetchJson } from "@/lib/client-api";
 
 type Feature = {
   id: number;
@@ -53,6 +43,7 @@ function ScopeBadges({ feature }: { feature: Feature }) {
 }
 
 export default function FeatureManager({ isKetua, initialFeatures, initialProjects }: { isKetua: boolean; initialFeatures: Feature[]; initialProjects: { id: number; name: string }[] }) {
+  const { confirm, confirmDialog } = useConfirm();
   const [features, setFeatures] = useState<Feature[]>(initialFeatures);
   const [projects] = useState<{ id: number; name: string }[]>(initialProjects);
   const [name, setName] = useState("");
@@ -90,7 +81,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
   });
 
   const load = useCallback(async () => {
-    const data = (await api("/api/v1/features")) as { features: Feature[] };
+    const data = await fetchJson<{ features: Feature[] }>("/api/v1/features");
     setFeatures(data.features);
   }, []);
 
@@ -117,7 +108,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
     }
     try {
       if (editing) {
-        await api(`/api/v1/features/${editing.id}`, {
+        await fetchJson(`/api/v1/features/${editing.id}`, {
           method: "PUT",
           body: JSON.stringify({
             name,
@@ -128,7 +119,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
         });
         setInfo("Fitur berhasil diperbarui.");
       } else {
-        const data = (await api("/api/v1/features", {
+        const data = await fetchJson<{ message?: string }>("/api/v1/features", {
           method: "POST",
           body: JSON.stringify({
             name,
@@ -136,7 +127,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             project_ids: universal ? [] : projectIds,
             is_active: true,
           }),
-        })) as { message?: string };
+        });
         setInfo(data.message ?? "Fitur berhasil ditambahkan.");
       }
       resetForm();
@@ -149,7 +140,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
   async function toggle(f: Feature) {
     setError(null);
     try {
-      await api(`/api/v1/features/${f.id}`, {
+      await fetchJson(`/api/v1/features/${f.id}`, {
         method: "PATCH",
         body: JSON.stringify({ is_active: !f.is_active }),
       });
@@ -162,7 +153,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
   async function verify(f: Feature) {
     setError(null);
     try {
-      await api(`/api/v1/features/${f.id}/verify`, { method: "PATCH" });
+      await fetchJson(`/api/v1/features/${f.id}/verify`, { method: "PATCH" });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
@@ -170,10 +161,16 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
   }
 
   async function remove(f: Feature) {
-    if (!confirm(`Hapus fitur ${f.name}?`)) return;
+    const ok = await confirm({
+      title: `Hapus fitur "${f.name}"?`,
+      message: "Fitur hanya dapat dihapus jika belum memiliki riwayat pengujian.",
+      confirmLabel: "Hapus fitur",
+      tone: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
-      await api(`/api/v1/features/${f.id}`, { method: "DELETE" });
+      await fetchJson(`/api/v1/features/${f.id}`, { method: "DELETE" });
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal.");
@@ -182,44 +179,58 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
 
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <div>
         <h1 className="page-title">Master Fitur</h1>
         <p className="page-subtitle">Daftar fitur yang bisa diuji. Tester boleh mengusulkan fitur baru.</p>
       </div>
       {error && <div className="alert-err" role="alert">{error}</div>}
       {info && <div className="alert-ok" role="status">{info}</div>}
-      <form onSubmit={submit} className="card flex flex-wrap items-end gap-3 p-4">
-        <div>
-          <label htmlFor="fitur-nama" className="label text-xs">Nama Fitur</label>
-          <input id="fitur-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} placeholder="cth: Login admin" className="input" />
+      <form onSubmit={submit} className="card space-y-3 p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_220px_auto] lg:items-end">
+          <div>
+            <label htmlFor="fitur-nama" className="label text-xs">Nama fitur</label>
+            <input id="fitur-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} placeholder="Mis. Login admin, Cetak laporan" className="input" />
+          </div>
+          <div>
+            <label htmlFor="fitur-cakupan" className="label text-xs">Cakupan proyek</label>
+            <select
+              id="fitur-cakupan"
+              value={universal ? "all" : "specific"}
+              onChange={(e) => setUniversal(e.target.value === "all")}
+              className="input"
+            >
+              <option value="all">Semua proyek</option>
+              <option value="specific">Proyek tertentu</option>
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="btn-primary">
+              {editing ? "Simpan" : "+ Tambah"}
+            </button>
+            {editing && (
+              <button type="button" onClick={resetForm} className="action-link">
+                Batal
+              </button>
+            )}
+          </div>
         </div>
-        <div>
-          <label htmlFor="fitur-cakupan" className="label text-xs">Cakupan proyek</label>
-          <select
-            id="fitur-cakupan"
-            value={universal ? "all" : "specific"}
-            onChange={(e) => setUniversal(e.target.value === "all")}
-            className="input"
-          >
-            <option value="all">Semua proyek</option>
-            <option value="specific">Proyek tertentu</option>
-          </select>
-          {universal && <p className="hint mt-1">Fitur akan muncul di semua proyek.</p>}
-        </div>
-        {!universal && (
+        {universal ? (
+          <p className="hint mt-0">Fitur dengan cakupan “Semua proyek” otomatis muncul di seluruh proyek.</p>
+        ) : (
           <fieldset className="w-full">
-            <legend className="label text-xs">Pilih proyek</legend>
+            <legend className="label text-xs">Pilih proyek terkait</legend>
             {projects.length === 0 ? (
               <p className="hint">Belum ada proyek aktif. Tambahkan proyek dulu di menu Proyek.</p>
             ) : (
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-2">
                 {projects.map((p) => (
                   <label key={p.id} className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={projectIds.includes(p.id)}
                       onChange={() => toggleProject(p.id)}
-                      className="h-4 w-4 accent-neutral-950"
+                      className="h-4 w-4 accent-primary"
                     />
                     {p.name}
                   </label>
@@ -228,19 +239,11 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             )}
           </fieldset>
         )}
-        <button className="btn-dark">
-          {editing ? "Simpan" : "+ Tambah"}
-        </button>
-        {editing && (
-          <button type="button" onClick={resetForm} className="action-link">
-            Batal
-          </button>
-        )}
       </form>
       <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label htmlFor="fitur-cari" className="label text-xs">Cari</label>
-          <input id="fitur-cari" value={filterQ} onChange={(e) => setFilterQ(e.target.value)} placeholder="Nama, proyek, pengusul" className="input" />
+          <label htmlFor="fitur-cari" className="label text-xs">Cari fitur</label>
+          <input id="fitur-cari" value={filterQ} onChange={(e) => setFilterQ(e.target.value)} placeholder="Nama fitur, proyek, atau pengusul…" className="input" />
         </div>
         <div>
           <label htmlFor="fitur-filter-proyek" className="label text-xs">Proyek</label>
@@ -288,11 +291,11 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             <tbody className="divide-y divide-border">
               {filteredFeatures.map((f) => (
                 <tr key={f.id} className="transition hover:bg-soft/60">
-                  <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
-                  <td data-label="Cakupan proyek" className="px-4 py-3 text-neutral-600"><ScopeBadges feature={f} /></td>
+                  <td data-label="Nama" className="px-4 py-3 font-medium text-ink">{f.name}</td>
+                  <td data-label="Cakupan proyek" className="px-4 py-3 text-muted"><ScopeBadges feature={f} /></td>
                   <td data-label="Status" className="px-4 py-3">
                     {isKetua ? (
-                      <button onClick={() => toggle(f)} aria-pressed={f.is_active} className={`badge relative transition after:absolute after:-inset-3 after:content-[''] hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 ${f.is_active ? "badge-pass" : "badge-neutral"}`}>
+                      <button onClick={() => toggle(f)} aria-pressed={f.is_active} className={`badge relative transition after:absolute after:-inset-3 after:content-[''] hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${f.is_active ? "badge-pass" : "badge-neutral"}`}>
                         {f.is_active ? "Aktif" : "Nonaktif"}
                       </button>
                     ) : (
@@ -308,17 +311,17 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
                       <span className="badge badge-outline" title={`Diusulkan oleh ${f.creator_name ?? "?"}`}>Usulan baru</span>
                     )}
                   </td>
-                  <td data-label="Uji" className="px-4 py-3 text-neutral-600">{f.test_count}</td>
+                  <td data-label="Uji" className="px-4 py-3 text-muted">{f.test_count}</td>
                   <td data-label="Aksi" className="action-cell px-4 py-3 text-right">
                     <span className="inline-flex flex-wrap justify-end gap-1">
-                      <Link href={`/fitur/${f.id}`} className="action-link text-neutral-950">Detail</Link>
+                      <Link href={`/fitur/${f.id}`} className="action-link text-ink">Detail</Link>
                       {isKetua && (
                         <>
                           {!f.verified && (
-                            <button onClick={() => verify(f)} className="action-link text-neutral-950">Verifikasi</button>
+                            <button onClick={() => verify(f)} className="action-link text-ink">Verifikasi</button>
                           )}
-                          <button onClick={() => { setEditing(f); setName(f.name); setUniversal(f.is_universal); setProjectIds(f.project_ids ?? []); }} className="action-link text-neutral-950">Edit</button>
-                          <button onClick={() => remove(f)} className="action-link text-neutral-950">Hapus</button>
+                          <button onClick={() => { setEditing(f); setName(f.name); setUniversal(f.is_universal); setProjectIds(f.project_ids ?? []); }} className="action-link text-ink">Edit</button>
+                          <button onClick={() => remove(f)} className="action-link text-ink">Hapus</button>
                         </>
                       )}
                     </span>

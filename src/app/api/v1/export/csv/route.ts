@@ -1,5 +1,6 @@
 import { err, needUser } from "@/lib/api";
 import { getSessions, parseSessionFilters } from "@/lib/history";
+import { resultLabel, severityLabel } from "@/lib/labels";
 
 function csvCell(v: unknown): string {
   let s = v === null || v === undefined ? "" : String(v);
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
   );
 
   const lines = [
-    ["Tanggal", "Tester", "Peran", "Siklus", "Fitur", "Hasil", "Severity", "Lingkungan", "Pengujian Ulang", "Catatan"].map(csvCell).join(","),
+    ["Tanggal", "Tester", "Peran", "Siklus", "Fitur", "Hasil", "Urgensi", "Lingkungan", "Pengujian Ulang", "Catatan"].map(csvCell).join(","),
   ];
   for (const r of rows) {
     lines.push(
@@ -33,8 +34,8 @@ export async function GET(request: Request) {
         csvCell(r.tested_as_role),
         csvCell(r.test_cycle ?? ""),
         csvCell(r.feature_name),
-        csvCell(r.result.toUpperCase()),
-        csvCell((r.severity ?? "").toUpperCase()),
+        csvCell(resultLabel(r.result)),
+        csvCell(r.severity ? severityLabel(r.severity) : ""),
         csvCell(r.environment ?? ""),
         csvCell(r.is_retest ? "Ya" : "Tidak"),
         csvCell(r.notes ?? ""),

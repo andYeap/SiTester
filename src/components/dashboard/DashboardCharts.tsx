@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -30,6 +31,16 @@ export default function DashboardCharts({
   loading: boolean;
   onChangeRange: (range: 7 | 30) => void;
 }) {
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduceMotion(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       <div className="card p-5 lg:col-span-2">
@@ -62,7 +73,7 @@ export default function DashboardCharts({
               <XAxis dataKey="label" fontSize={10} interval={2} stroke="#5e6d62" />
               <YAxis allowDecimals={false} stroke="#5e6d62" />
               <Tooltip contentStyle={{ borderRadius: 12, borderColor: "#4f6b4f", background: "#ffffff", color: "#22302a" }} />
-              <Bar dataKey="total" fill="#658864" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="total" fill="#658864" radius={[4, 4, 0, 0]} isAnimationActive={!reduceMotion} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -79,6 +90,7 @@ export default function DashboardCharts({
                 nameKey="name"
                 innerRadius={55}
                 outerRadius={90}
+                isAnimationActive={!reduceMotion}
               >
                 {pieData.map((d) => (
                   <Cell key={d.name} fill={d.color} />

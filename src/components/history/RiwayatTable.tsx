@@ -5,8 +5,10 @@
 import Link from "next/link";
 import { Fragment, useEffect, useState } from "react";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import type { SessionRow } from "@/lib/history";
 import { resultLabel, severityLabel } from "@/lib/labels";
+import { addDays, todayString } from "@/lib/time";
 
 import DownloadPdfButton from "./DownloadPdfButton";
 
@@ -22,6 +24,7 @@ function evidenceHref(path: string | null): string | null {
 
 export default function RiwayatTable({
   isKetua,
+  userId,
   initialSessions,
   initialTotal,
   features,
@@ -29,6 +32,7 @@ export default function RiwayatTable({
   projects,
 }: {
   isKetua: boolean;
+  userId: string;
   initialSessions: SessionRow[];
   initialTotal: number;
   features: Feature[];
@@ -36,6 +40,7 @@ export default function RiwayatTable({
   projects: string[];
 }) {
   const PAGE_SIZE = 50;
+  const { confirm, confirmDialog } = useConfirm();
   const [sessions, setSessions] = useState<SessionRow[]>(initialSessions);
   const [total, setTotal] = useState(initialTotal);
   const [page, setPage] = useState(0);
@@ -69,23 +74,48 @@ export default function RiwayatTable({
   const from = total === 0 ? 0 : page * PAGE_SIZE + 1;
   const to = Math.min(total, (page + 1) * PAGE_SIZE);
 
+  type FilterValues = {
+    dari: string;
+    sampai: string;
+    featureId: string;
+    result: string;
+    q: string;
+    cycle: string;
+    project: string;
+    ai: string;
+    aiCategory: string;
+    sort: string;
+  };
+
   async function apply(
     nextPage = 0,
-    overrides: Partial<{ dari: string; sampai: string }> = {},
+    overrides: Partial<FilterValues> = {},
   ) {
     setStatus("Memuat…");
-    const v = { dari, sampai, ...overrides };
+    const v: FilterValues = {
+      dari,
+      sampai,
+      featureId,
+      result,
+      q,
+      cycle,
+      project,
+      ai,
+      aiCategory,
+      sort,
+      ...overrides,
+    };
     const sp = new URLSearchParams();
     if (v.dari) sp.set("dari", v.dari);
     if (v.sampai) sp.set("sampai", v.sampai);
-    if (featureId) sp.set("feature_id", featureId);
-    if (result) sp.set("result", result);
-    if (q) sp.set("q", q);
-    if (cycle) sp.set("cycle", cycle);
-    if (project) sp.set("project", project);
-    if (ai) sp.set("ai", ai);
-    if (ai === "ai" && aiCategory) sp.set("ai_category", aiCategory);
-    if (sort) sp.set("sort", sort);
+    if (v.featureId) sp.set("feature_id", v.featureId);
+    if (v.result) sp.set("result", v.result);
+    if (v.q) sp.set("q", v.q);
+    if (v.cycle) sp.set("cycle", v.cycle);
+    if (v.project) sp.set("project", v.project);
+    if (v.ai) sp.set("ai", v.ai);
+    if (v.ai === "ai" && v.aiCategory) sp.set("ai_category", v.aiCategory);
+    if (v.sort) sp.set("sort", v.sort);
     sp.set("limit", String(PAGE_SIZE));
     sp.set("offset", String(nextPage * PAGE_SIZE));
     try {
@@ -121,48 +151,61 @@ export default function RiwayatTable({
     setSavedNotice(null);
   }
 
-  function preset(days: number) {    const end = new Date();
-    const start = new Date();
-    start.setDate(start.getDate() - (days - 1));
-    const iso = (d: Date) => d.toISOString().slice(0, 10);
-    setDari(iso(start));
-    setSampai(iso(end));
-    void apply(0, { dari: iso(start), sampai: iso(end) });
+  function preset(days: number) {
+    const end = todayString();
+    const start = addDays(end, -(days - 1));
+    setDari(start);
+    setSampai(end);
+    void apply(0, { dari: start, sampai: end });
   }
 
-  const FILTER_KEY = "sitester:riwayat-filters";
+  const filterKey = `sitester:riwayat-filters:${userId}`;
 
   useEffect(() => {
-    const raw = localStorage.getItem(FILTER_KEY);
+    const raw = localStorage.getItem(filterKey);
     if (!raw) return;
     try {
-      const f = JSON.parse(raw) as Record<string, string>;
-      setDari(f.dari ?? "");
-      setSampai(f.sampai ?? "");
-      setFeatureId(f.featureId ?? "");
-      setResult(f.result ?? "");
-      setQ(f.q ?? "");
-      setCycle(f.cycle ?? "");
-      setProject(f.project ?? "");
-      setAi(f.ai ?? "");
-      setAiCategory(f.aiCategory ?? "");
-      setSort(f.sort ?? "date_desc");
+      const f = JSON.parse(raw) as Partial<FilterValues>;
+      const restored: FilterValues = {
+        dari: f.dari ?? "",
+        sampai: f.sampai ?? "",
+        featureId: f.featureId ?? "",
+        result: f.result ?? "",
+        q: f.q ?? "",
+        cycle: f.cycle ?? "",
+        project: f.project ?? "",
+        ai: f.ai ?? "",
+        aiCategory: f.aiCategory ?? "",
+        sort: f.sort ?? "date_desc",
+      };
+      setDari(restored.dari);
+      setSampai(restored.sampai);
+      setFeatureId(restored.featureId);
+      setResult(restored.result);
+      setQ(restored.q);
+      setCycle(restored.cycle);
+      setProject(restored.project);
+      setAi(restored.ai);
+      setAiCategory(restored.aiCategory);
+      setSort(restored.sort);
       setSavedNotice("Filter tersimpan dipulihkan.");
+      void apply(0, restored);
     } catch {
-      localStorage.removeItem(FILTER_KEY);
+      localStorage.removeItem(filterKey);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey]);
 
   function saveFilters() {
     localStorage.setItem(
-      FILTER_KEY,
+      filterKey,
       JSON.stringify({ dari, sampai, featureId, result, q, cycle, project, ai, aiCategory, sort }),
     );
     setSavedNotice("Filter disimpan di perangkat ini.");
   }
 
   function clearSaved() {
-    localStorage.removeItem(FILTER_KEY);
+    localStorage.removeItem(filterKey);
     setSavedNotice("Filter tersimpan dihapus.");
   }
 
@@ -220,14 +263,13 @@ export default function RiwayatTable({
 
   async function removeSession(s: SessionRow) {
     const tanggal = new Date(s.tested_at).toLocaleDateString("id-ID");
-    if (
-      !window.confirm(
-        `Hapus HANYA riwayat "${s.feature_name}" (${tanggal})?\n\n` +
-          "Riwayat lain, temuan, dan AI run tidak ikut terhapus.",
-      )
-    ) {
-      return;
-    }
+    const firstOk = await confirm({
+      title: `Hapus riwayat "${s.feature_name}"?`,
+      message: `Hapus HANYA riwayat pada ${tanggal}?\n\nRiwayat lain, temuan, dan AI Test tidak ikut terhapus.`,
+      confirmLabel: "Hapus riwayat",
+      tone: "danger",
+    });
+    if (!firstOk) return;
     setBusyId(s.id);
     setActionError(null);
     try {
@@ -236,13 +278,13 @@ export default function RiwayatTable({
       });
       let data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (res.status === 409) {
-        if (
-          !window.confirm(
-            `${data?.error ?? "Riwayat ini tertaut data lain."}\n\nTetap hapus satu riwayat ini?`,
-          )
-        ) {
-          return;
-        }
+        const forceOk = await confirm({
+          title: "Riwayat tertaut data lain",
+          message: `${data?.error ?? "Riwayat ini tertaut data lain."}\n\nTetap hapus satu riwayat ini?`,
+          confirmLabel: "Tetap hapus",
+          tone: "danger",
+        });
+        if (!forceOk) return;
         res = await fetch(`/api/v1/test-sessions/${s.id}?force=1`, {
           method: "DELETE",
         });
@@ -260,12 +302,13 @@ export default function RiwayatTable({
 
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           <h1 className="page-title">Riwayat Pengujian</h1>
           <p className="page-subtitle">Semua hasil yang tercatat. Ketua tim dapat mengoreksi atau menghapus; setiap perubahan masuk log aktivitas.</p>
         </div>
-        <Link href="/pengujian-baru" className="btn-dark">
+        <Link href="/pengujian-baru" className="btn-primary sm:hidden">
           + Pengujian Baru
         </Link>
       </div>
@@ -273,11 +316,11 @@ export default function RiwayatTable({
       {status && <div className="alert-warn" role="status" aria-live="polite">{status}</div>}
       {actionError && <div className="alert-err" role="alert">{actionError}</div>}
 
-      <div className="card p-5 print:hidden">
+      <div className="card space-y-4 p-5 print:hidden">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-2">
-            <label htmlFor="riw-q" className="label text-xs">Cari (catatan / fitur / tester)</label>
-            <input id="riw-q" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void apply(0); }} placeholder="cth: login, gagal checkout..." className="input" />
+            <label htmlFor="riw-q" className="label text-xs">Cari pengujian</label>
+            <input id="riw-q" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void apply(0); }} placeholder="Cari nama fitur, catatan, atau nama tester…" className="input" />
           </div>
           <div>
             <label htmlFor="riw-dari" className="label text-xs">Dari tanggal</label>
@@ -355,19 +398,21 @@ export default function RiwayatTable({
               <option value="severity_asc">Urgensi terendah</option>
             </select>
           </div>
-          <div className="flex flex-wrap items-end gap-3">
-            <button onClick={() => void apply(0)} className="btn-dark" disabled={isLoading}>Filter</button>
-            <button onClick={reset} className="action-link">Atur ulang</button>
-            <button onClick={saveFilters} className="action-link">Simpan filter</button>
-            <button onClick={clearSaved} className="action-link">Hapus tersimpan</button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={() => void apply(0)} className="btn-primary" disabled={isLoading}>Terapkan filter</button>
+            <button onClick={reset} className="btn-soft">Atur ulang</button>
+            <button onClick={saveFilters} className="action-link text-xs">Simpan filter</button>
+            <button onClick={clearSaved} className="action-link text-xs text-muted">Hapus tersimpan</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-xs font-medium text-muted">Rentang cepat:</span>
+            <button onClick={() => preset(7)} className="btn-soft min-h-9 px-3 py-1 text-xs">7 hari</button>
+            <button onClick={() => preset(30)} className="btn-soft min-h-9 px-3 py-1 text-xs">30 hari</button>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-neutral-500">Preset:</span>
-          <button onClick={() => preset(7)} className="btn-soft min-h-9 px-3 py-1">7 hari</button>
-          <button onClick={() => preset(30)} className="btn-soft min-h-9 px-3 py-1">30 hari</button>
-          {savedNotice && <span className="text-xs text-neutral-500">{savedNotice}</span>}
-        </div>
+        {savedNotice && <p className="text-xs text-muted" role="status">{savedNotice}</p>}
       </div>
 
       <div className="flex flex-wrap gap-3 print:hidden">
@@ -379,7 +424,7 @@ export default function RiwayatTable({
         {editRow && (
           <div className="space-y-3 border-b border-border bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold text-neutral-800">
+              <h2 className="font-semibold text-ink">
                 Koreksi riwayat #{editRow.id} — {editRow.feature_name}
               </h2>
               <button
@@ -419,32 +464,35 @@ export default function RiwayatTable({
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="koreksi-catatan" className="label text-xs">Catatan</label>
+                <label htmlFor="koreksi-catatan" className="label text-xs">Catatan pengujian</label>
                 <textarea
                   id="koreksi-catatan"
                   className="input"
                   rows={2}
                   value={editForm.notes}
+                  placeholder="Ringkasan langkah dan hasil yang ditemukan…"
                   onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
                 />
               </div>
               <div>
-                <label htmlFor="koreksi-harapan" className="label text-xs">Hasil diharapkan</label>
+                <label htmlFor="koreksi-harapan" className="label text-xs">Hasil yang diharapkan</label>
                 <textarea
                   id="koreksi-harapan"
                   className="input"
                   rows={2}
                   value={editForm.expected}
+                  placeholder="Perilaku sistem yang seharusnya terjadi…"
                   onChange={(e) => setEditForm({ ...editForm, expected: e.target.value })}
                 />
               </div>
               <div>
-                <label htmlFor="koreksi-kenyataan" className="label text-xs">Hasil sebenarnya</label>
+                <label htmlFor="koreksi-kenyataan" className="label text-xs">Hasil yang terjadi</label>
                 <textarea
                   id="koreksi-kenyataan"
                   className="input"
                   rows={2}
                   value={editForm.actual}
+                  placeholder="Perilaku aktual yang muncul di aplikasi…"
                   onChange={(e) => setEditForm({ ...editForm, actual: e.target.value })}
                 />
               </div>
@@ -454,7 +502,7 @@ export default function RiwayatTable({
                 type="button"
                 onClick={() => void saveEdit()}
                 disabled={busyId !== null}
-                className="btn-dark"
+                className="btn-primary"
               >
                 {busyId === editRow.id ? "Menyimpan…" : "Simpan koreksi"}
               </button>
@@ -492,7 +540,7 @@ export default function RiwayatTable({
                   <tr className="transition hover:bg-soft/60">
                     <td className="whitespace-nowrap px-4 py-3 tabular-nums">{new Date(s.tested_at).toLocaleDateString("id-ID")}</td>
                     {isKetua && <td className="px-4 py-3">{s.user_name}</td>}
-                    <td className="px-4 py-3 font-medium text-neutral-900">{s.feature_name}</td>
+                    <td className="px-4 py-3 font-medium text-ink">{s.feature_name}</td>
                     <td className="px-4 py-3">
                       <span className={`badge ${badge(s.result)}`}>{resultLabel(s.result)}</span>
                     </td>
@@ -500,7 +548,7 @@ export default function RiwayatTable({
                       {s.severity ? (
                         <span className="badge badge-outline">{severityLabel(s.severity)}</span>
                       ) : (
-                        <span className="text-neutral-400">—</span>
+                        <span className="text-muted">—</span>
                       )}
                     </td>
                     <td className="action-cell px-4 py-3 text-right">
@@ -508,7 +556,7 @@ export default function RiwayatTable({
                         <button
                           type="button"
                           onClick={() => setDetailId(detailId === s.id ? null : s.id)}
-                          className="action-link min-h-9 px-1 text-xs text-neutral-950"
+                          className="action-link min-h-9 px-1 text-xs text-ink"
                           aria-expanded={detailId === s.id}
                         >
                           {detailId === s.id ? "Tutup" : "Detail"}
@@ -518,7 +566,7 @@ export default function RiwayatTable({
                             <button
                               type="button"
                               onClick={() => openEdit(s)}
-                              className="action-link min-h-9 px-1 text-xs text-neutral-950"
+                              className="action-link min-h-9 px-1 text-xs text-ink"
                             >
                               Koreksi
                             </button>
@@ -526,7 +574,7 @@ export default function RiwayatTable({
                               type="button"
                               onClick={() => void removeSession(s)}
                               disabled={busyId === s.id}
-                              className="action-link min-h-9 px-1 text-xs text-neutral-600 disabled:opacity-50"
+                              className="action-link min-h-9 px-1 text-xs text-muted disabled:opacity-50"
                             >
                               Hapus
                             </button>
@@ -540,39 +588,39 @@ export default function RiwayatTable({
                       <td colSpan={isKetua ? 6 : 5} className="px-4 py-4">
                         <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Peran</p>
-                            <p className="mt-0.5 text-neutral-800">{s.tested_as_role}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Peran</p>
+                            <p className="mt-0.5 text-ink">{s.tested_as_role}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Siklus</p>
-                            <p className="mt-0.5 text-neutral-800">{s.test_cycle ?? "—"}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Siklus</p>
+                            <p className="mt-0.5 text-ink">{s.test_cycle ?? "—"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Uji ulang</p>
-                            <p className="mt-0.5 text-neutral-800">{s.is_retest ? "Ya" : "Tidak"}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Uji ulang</p>
+                            <p className="mt-0.5 text-ink">{s.is_retest ? "Ya" : "Tidak"}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Disetujui oleh</p>
-                            <p className="mt-0.5 text-neutral-800">{s.approver_name ?? "—"}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Disetujui oleh</p>
+                            <p className="mt-0.5 text-ink">{s.approver_name ?? "—"}</p>
                           </div>
                           <div className="sm:col-span-2 lg:col-span-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Catatan</p>
-                            <p className="mt-0.5 whitespace-pre-wrap break-words text-neutral-800">{s.notes ?? "—"}</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Catatan</p>
+                            <p className="mt-0.5 whitespace-pre-wrap break-words text-ink">{s.notes ?? "—"}</p>
                           </div>
                           <div className="sm:col-span-2 lg:col-span-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Bukti</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Bukti</p>
                             <div className="mt-0.5 flex flex-wrap gap-3">
                               {(() => {
                                 const href = evidenceHref(s.evidence_path);
                                 return (
                                   <>
                                     {href && (
-                                      <a href={href} target="_blank" rel="noreferrer" className="action-link min-h-9 px-1 text-xs text-neutral-950">Lihat bukti</a>
+                                      <a href={href} target="_blank" rel="noreferrer" className="action-link min-h-9 px-1 text-xs text-ink">Lihat bukti</a>
                                     )}
                                     {s.evidence_url && (
-                                      <a href={s.evidence_url} target="_blank" rel="noreferrer" className="action-link min-h-9 px-1 text-xs text-neutral-950">Buka tautan</a>
+                                      <a href={s.evidence_url} target="_blank" rel="noreferrer" className="action-link min-h-9 px-1 text-xs text-ink">Buka tautan</a>
                                     )}
-                                    {!href && !s.evidence_url && <span className="text-neutral-400">—</span>}
+                                    {!href && !s.evidence_url && <span className="text-muted">—</span>}
                                   </>
                                 );
                               })()}
@@ -595,10 +643,10 @@ export default function RiwayatTable({
               sessions.map((s) => (
                 <div key={s.id} className="space-y-1 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-neutral-900">{s.feature_name}</span>
+                    <span className="font-medium text-ink">{s.feature_name}</span>
                     <span className={`badge ${badge(s.result)}`}>{resultLabel(s.result)}</span>
                   </div>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-muted">
                     {new Date(s.tested_at).toLocaleDateString("id-ID")}
                     {isKetua ? ` · ${s.user_name}` : ""}
                     {` · ${s.tested_as_role}`}
@@ -607,30 +655,30 @@ export default function RiwayatTable({
                   <div className="flex flex-wrap gap-2 text-xs">
                     {s.severity && <span className="badge badge-outline">{severityLabel(s.severity)}</span>}
                     {s.is_retest && <span className="badge badge-neutral">Ulang</span>}
-                    {s.approver_name && <span className="text-neutral-500">Disetujui: {s.approver_name}</span>}
+                    {s.approver_name && <span className="text-muted">Disetujui: {s.approver_name}</span>}
                     {s.evidence_path && (
                       <a
                         href={evidenceHref(s.evidence_path) ?? "#"}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-11 items-center text-neutral-700 underline underline-offset-2"
+                        className="inline-flex min-h-11 items-center text-ink underline underline-offset-2"
                       >
                         Bukti
                       </a>
                     )}
                     {s.evidence_url && (
-                      <a href={s.evidence_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-neutral-700 underline underline-offset-2">
+                      <a href={s.evidence_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-ink underline underline-offset-2">
                         Tautan
                       </a>
                     )}
                   </div>
-                  {s.notes && <p className="line-clamp-3 text-sm text-neutral-600">{s.notes}</p>}
+                  {s.notes && <p className="line-clamp-3 text-sm text-muted">{s.notes}</p>}
                   {isKetua && (
                     <div className="flex gap-3 pt-1 text-xs">
                       <button
                         type="button"
                         onClick={() => openEdit(s)}
-                        className="inline-flex min-h-11 items-center text-neutral-950 underline underline-offset-2"
+                        className="inline-flex min-h-11 items-center text-ink underline underline-offset-2"
                       >
                         Koreksi
                       </button>
@@ -638,7 +686,7 @@ export default function RiwayatTable({
                         type="button"
                         onClick={() => void removeSession(s)}
                         disabled={busyId === s.id}
-                        className="inline-flex min-h-11 items-center text-neutral-600 underline underline-offset-2 disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center text-muted underline underline-offset-2 disabled:opacity-50"
                       >
                         Hapus
                       </button>
@@ -649,7 +697,7 @@ export default function RiwayatTable({
             )}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-4 text-sm print:hidden">
-            <p className="text-neutral-500" role="status">
+            <p className="text-muted" role="status">
               Menampilkan {from}–{to} dari {total} hasil
             </p>
             <div className="flex items-center gap-2">
@@ -661,7 +709,7 @@ export default function RiwayatTable({
               >
                 ← Sebelumnya
               </button>
-              <span className="text-neutral-500" aria-live="polite">
+              <span className="text-muted" aria-live="polite">
                 Halaman {page + 1} dari {pageCount}
               </span>
               <button

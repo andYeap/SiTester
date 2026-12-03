@@ -7,5 +7,5 @@ export default async function AiAntreanPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  return <AiRunsView mode="queue" />;
+  return <AiRunsView mode="queue" isKetua={user.role === "ketua_tim"} />;
 }

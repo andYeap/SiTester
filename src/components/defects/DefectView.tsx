@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { severityLabel, statusLabel } from "@/lib/labels";
 
 type Defect = {
@@ -52,10 +53,19 @@ function defectTitle(d: Defect) {
   return raw || "—";
 }
 
-export default function DefectView({ isKetua, userId }: { isKetua: boolean; userId: string }) {
+export default function DefectView({
+  isKetua,
+  userId,
+  initialFeatureId = "",
+}: {
+  isKetua: boolean;
+  userId: string;
+  initialFeatureId?: string;
+}) {
+  const { confirm, confirmDialog } = useConfirm();
   const [defects, setDefects] = useState<Defect[]>([]);
   const [status, setStatus] = useState("");
-  const [featureId, setFeatureId] = useState("");
+  const [featureId, setFeatureId] = useState(initialFeatureId);
   const [project, setProject] = useState("");
   const [cycle, setCycle] = useState("");
   const [severity, setSeverity] = useState("");
@@ -170,13 +180,13 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
   }
 
   async function remove(d: Defect) {
-    if (
-      !window.confirm(
-        `Hapus HANYA temuan "${d.title}"?\n\nRiwayat pengujian tidak ikut terhapus.`,
-      )
-    ) {
-      return;
-    }
+    const firstOk = await confirm({
+      title: `Hapus temuan "${d.title}"?`,
+      message: "Hanya temuan ini yang dihapus. Riwayat pengujian tidak ikut terhapus.",
+      confirmLabel: "Hapus temuan",
+      tone: "danger",
+    });
+    if (!firstOk) return;
     setError(null);
     setInfo(null);
     setLoading(true);
@@ -184,13 +194,13 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
       let res = await fetch(`/api/v1/defects/${d.id}`, { method: "DELETE" });
       let data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (res.status === 409) {
-        if (
-          !window.confirm(
-            `${data?.error ?? "Temuan ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus temuan ini?`,
-          )
-        ) {
-          return;
-        }
+        const forceOk = await confirm({
+          title: "Tetap hapus temuan?",
+          message: `${data?.error ?? "Temuan ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus temuan ini?`,
+          confirmLabel: "Tetap hapus",
+          tone: "danger",
+        });
+        if (!forceOk) return;
         res = await fetch(`/api/v1/defects/${d.id}?force=1`, { method: "DELETE" });
         data = (await res.json().catch(() => null)) as { error?: string } | null;
       }
@@ -206,12 +216,18 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">Temuan</h1>
-        <p className="page-subtitle">
-          Setiap hasil Gagal otomatis tercatat sebagai temuan. Alur status: Terbuka → Diperbaiki → Terverifikasi → Selesai.
-          {isKetua ? " Hanya ketua tim yang dapat memverifikasi." : ""}
-        </p>
+      {confirmDialog}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="page-title">Temuan</h1>
+          <p className="page-subtitle">
+            Setiap hasil Gagal otomatis tercatat sebagai temuan. Alur status: Terbuka → Diperbaiki → Terverifikasi → Selesai.
+            {isKetua ? " Hanya ketua tim yang dapat memverifikasi." : ""}
+          </p>
+        </div>
+        <button onClick={() => { setLoading(true); void load(); }} className="btn-soft shrink-0">
+          Muat ulang
+        </button>
       </div>
 
       {error && <div className="alert-err" role="alert">{error}</div>}
@@ -263,20 +279,19 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
             onSubmit={(e) => { e.preventDefault(); setAppliedQ(q.trim()); }}
           >
             <label htmlFor="defect-q" className="label text-xs">Cari temuan</label>
-            <div className="flex gap-2">
+            <div className="mt-1 flex items-center gap-2">
               <input
                 id="defect-q"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Judul, fitur, atau PIC"
+                placeholder="Ketik judul temuan, nama fitur, atau PIC…"
                 maxLength={100}
-                className="input"
+                className="input mt-0"
               />
-              <button type="submit" className="btn-soft">Cari</button>
+              <button type="submit" className="btn-primary shrink-0">Cari</button>
             </div>
           </form>
         </div>
-        <button onClick={() => { setLoading(true); void load(); }} className="btn-soft">Muat ulang</button>
       </div>
 
       <div className="card overflow-hidden">
@@ -297,24 +312,24 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
               {loading ? (
                 <tr><td colSpan={6} className="px-4 py-3"><div className="skeleton h-6" /></td></tr>
               ) : defects.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-6 text-center text-neutral-500">Tidak ada temuan pada filter ini.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-muted">Tidak ada temuan pada filter ini.</td></tr>
               ) : (
                 defects.map((d) => (
                   <Fragment key={d.id}>
                     <tr className="align-top transition hover:bg-soft/60">
                       <td data-label="Fitur" className="px-4 py-3">
-                        <Link href={`/fitur/${d.feature_id}`} className="font-medium text-neutral-900 underline-offset-2 hover:underline">
+                        <Link href={`/fitur/${d.feature_id}`} className="font-medium text-ink underline-offset-2 hover:underline">
                           {d.feature_name}
                         </Link>
-                        <div className="text-xs text-neutral-500">
+                        <div className="text-xs text-muted">
                           {d.project_name ?? "Tanpa proyek"}
                           {d.test_cycle ? ` · ${d.test_cycle}` : ""}
                         </div>
-                        <div className="text-xs text-neutral-500">{new Date(d.created_at).toLocaleDateString("id-ID")}</div>
+                        <div className="text-xs text-muted">{new Date(d.created_at).toLocaleDateString("id-ID")}</div>
                       </td>
-                      <td data-label="Temuan" className="px-4 py-3 text-neutral-700">
+                      <td data-label="Temuan" className="px-4 py-3 text-ink">
                         {defectTitle(d)}
-                        {d.fix_reference && <div className="text-xs text-neutral-500">Perbaikan: {d.fix_reference}</div>}
+                        {d.fix_reference && <div className="text-xs text-muted">Perbaikan: {d.fix_reference}</div>}
                       </td>
                       <td data-label="Urgensi" className="px-4 py-3">
                         {d.severity ? <span className="badge badge-outline">{severityLabel(d.severity)}</span> : "—"}
@@ -329,33 +344,33 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                             const next = e.target.value;
                             if (next !== d.status) void update(d, next);
                           }}
-                          className="input mt-0 w-auto max-w-full text-xs"
+                          className="input mt-0 w-44 max-w-full text-xs"
                         >
-                          {STATUSES.map((s) => {
-                            const allowed = s === d.status || allowedNext(d.status).includes(s);
+                          {STATUSES.filter((s) => s === d.status || allowedNext(d.status).includes(s)).map((s) => {
+                            const ketuaOnly = s === "verified" && !isKetua;
                             return (
                               <option
                                 key={s}
                                 value={s}
-                                disabled={!allowed || (s === "verified" && !isKetua)}
+                                disabled={ketuaOnly}
                               >
                                 {statusLabel(s)}
-                                {!allowed ? " (tidak diizinkan)" : ""}
+                                {ketuaOnly ? " (khusus ketua)" : ""}
                               </option>
                             );
                           })}
                         </select>
                         {d.verifier_name && (
-                          <div className="mt-1 text-xs text-neutral-500">oleh {d.verifier_name}</div>
+                          <div className="mt-1 text-xs text-muted">oleh {d.verifier_name}</div>
                         )}
                       </td>
-                      <td data-label="Pelapor" className="px-4 py-3 text-neutral-600">{d.creator_name ?? "—"}</td>
-                      <td data-label="Aksi" className="action-cell px-4 py-3 text-right">
-                        <span className="inline-flex flex-wrap justify-end gap-1">
+                      <td data-label="Pelapor" className="whitespace-nowrap px-4 py-3 text-muted">{d.creator_name ?? "—"}</td>
+                      <td data-label="Aksi" className="action-cell whitespace-nowrap px-4 py-3 text-right">
+                        <span className="inline-flex items-center justify-end gap-1">
                           <button
                             type="button"
                             onClick={() => (detail?.id === d.id ? setDetail(null) : openDetail(d))}
-                            className="action-link min-h-11 px-1 text-xs text-neutral-950"
+                            className="action-link min-h-9 px-2 text-xs text-ink"
                           >
                             {detail?.id === d.id ? "Tutup" : "Detail"}
                           </button>
@@ -363,7 +378,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                             <button
                               type="button"
                               onClick={() => void remove(d)}
-                              className="action-link min-h-11 px-1 text-xs text-neutral-600"
+                              className="action-link min-h-9 px-2 text-xs text-muted"
                             >
                               Hapus
                             </button>
@@ -376,11 +391,12 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                         <td colSpan={6} className="px-4 py-4">
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div>
-                              <label htmlFor={`defect-assignee-${d.id}`} className="label text-xs">PIC</label>
+                              <label htmlFor={`defect-assignee-${d.id}`} className="label text-xs">Penanggung jawab (PIC)</label>
                               <input
                                 id={`defect-assignee-${d.id}`}
                                 value={detail.assignee}
                                 onChange={(e) => setDetail((prev) => (prev ? { ...prev, assignee: e.target.value } : prev))}
+                                placeholder="Mis. Tim Frontend atau nama developer"
                                 maxLength={255}
                                 disabled={!canManage(d)}
                                 className="input"
@@ -392,17 +408,19 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                                 id={`defect-fix-${d.id}`}
                                 value={detail.fix_reference}
                                 onChange={(e) => setDetail((prev) => (prev ? { ...prev, fix_reference: e.target.value } : prev))}
+                                placeholder="Mis. Build 1.4.2, nomor PR, atau commit"
                                 maxLength={1000}
                                 disabled={!canManage(d)}
                                 className="input"
                               />
                             </div>
                             <div className="sm:col-span-2">
-                              <label htmlFor={`defect-note-${d.id}`} className="label text-xs">Catatan</label>
+                              <label htmlFor={`defect-note-${d.id}`} className="label text-xs">Catatan tindak lanjut</label>
                               <textarea
                                 id={`defect-note-${d.id}`}
                                 value={detail.note}
                                 onChange={(e) => setDetail((prev) => (prev ? { ...prev, note: e.target.value } : prev))}
+                                placeholder="Tambahkan konteks perbaikan atau hasil pengecekan ulang…"
                                 rows={2}
                                 maxLength={2000}
                                 disabled={!canManage(d)}
@@ -417,7 +435,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                                   type="button"
                                   onClick={() => void saveDetail()}
                                   disabled={detailBusy}
-                                  className="btn-dark disabled:opacity-50"
+                                  className="btn-primary disabled:opacity-50"
                                 >
                                   {detailBusy ? "Menyimpan…" : "Simpan detail"}
                                 </button>
@@ -426,7 +444,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                                 </button>
                               </>
                             ) : (
-                              <p className="text-xs text-neutral-500">
+                              <p className="text-xs text-muted">
                                 Hanya pelapor temuan atau ketua tim yang dapat mengubah detail ini.
                               </p>
                             )}

@@ -22,7 +22,10 @@ export default function proxy(request: NextRequest) {
     pathname.startsWith("/notifikasi") ||
     pathname.startsWith("/defect") ||
     pathname.startsWith("/impor") ||
-    pathname.startsWith("/ai-test");
+    pathname.startsWith("/ai-test") ||
+    pathname.startsWith("/ai-antrean") ||
+    pathname.startsWith("/ai-hasil") ||
+    pathname.startsWith("/panduan");
 
   if (isAppRoute && !request.cookies.has("testlab_session")) {
     const login = new URL("/login", request.url);
@@ -44,6 +47,9 @@ export const config = {
     "/fitur/:path*",
     "/defect/:path*",
     "/ai-test/:path*",
+    "/ai-antrean/:path*",
+    "/ai-hasil/:path*",
+    "/panduan/:path*",
     "/proyek/:path*",
     "/permohonan/:path*",
     "/pengguna/:path*",

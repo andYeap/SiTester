@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Menutup drawer mobile dengan Esc dan menjaga fokus tetap di dalamnya.
@@ -8,6 +9,17 @@ import { useEffect } from "react";
  * komponen klien.
  */
 export default function SidebarController() {
+  const pathname = usePathname();
+
+  // Tutup drawer mobile otomatis saat berpindah halaman.
+  useEffect(() => {
+    const toggle = document.getElementById("sidebar-toggle") as HTMLInputElement | null;
+    if (toggle?.checked) {
+      toggle.checked = false;
+      toggle.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }, [pathname]);
+
   useEffect(() => {
     const toggle = document.getElementById("sidebar-toggle") as HTMLInputElement | null;
     const aside = document.getElementById("sidebar") as HTMLElement | null;

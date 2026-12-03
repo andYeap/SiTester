@@ -2,6 +2,8 @@
 
 import { useCallback, useState } from "react";
 
+import { fetchJson } from "@/lib/client-api";
+
 type Req = {
   id: number;
   reason: string | null;
@@ -16,16 +18,6 @@ type Req = {
   reviewer_name?: string | null;
 };
 
-async function api(path: string, init?: RequestInit) {
-  const res = await fetch(path, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (!res.ok) throw new Error(data.error ?? `Gagal (${res.status})`);
-  return data;
-}
-
 export default function PermohonanView({ initialPending, initialReviewed }: { initialPending: Req[]; initialReviewed: Req[] }) {
   const [pending, setPending] = useState<Req[]>(initialPending);
   const [reviewed, setReviewed] = useState<Req[]>(initialReviewed);
@@ -36,10 +28,10 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
   const [tab, setTab] = useState<"pending" | "history">("pending");
 
   const load = useCallback(async () => {
-    const data = (await api("/api/v1/retest-requests")) as {
+    const data = await fetchJson<{
       pending: Req[];
       reviewed: Req[];
-    };
+    }>("/api/v1/retest-requests");
     setPending(data.pending);
     setReviewed(data.reviewed);
   }, []);
@@ -53,7 +45,7 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
         action === "reject"
           ? { rejection_reason: rejectReason[id] ?? "" }
           : { note: approveNote[id] ?? "" };
-      await api(`/api/v1/retest-requests/${id}/${action}`, {
+      await fetchJson(`/api/v1/retest-requests/${id}/${action}`, {
         method: "PATCH",
         body: body ? JSON.stringify(body) : undefined,
       });
@@ -79,7 +71,7 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
           type="button"
           aria-selected={tab === "pending"}
           onClick={() => setTab("pending")}
-          className={tab === "pending" ? "btn-dark" : "btn-soft"}
+          className={tab === "pending" ? "btn-primary" : "btn-soft"}
         >
           Menunggu ({pending.length})
         </button>
@@ -88,7 +80,7 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
           type="button"
           aria-selected={tab === "history"}
           onClick={() => setTab("history")}
-          className={tab === "history" ? "btn-dark" : "btn-soft"}
+          className={tab === "history" ? "btn-primary" : "btn-soft"}
         >
           Riwayat permohonan ({reviewed.length})
         </button>
@@ -97,7 +89,7 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
       {tab === "pending" && (
       <div className="card overflow-hidden">
         <div className="border-b border-border p-5">
-          <h2 className="font-semibold text-neutral-700">Menunggu Persetujuan ({pending.length})</h2>
+          <h2 className="font-semibold text-ink">Menunggu Persetujuan ({pending.length})</h2>
         </div>
         <div className="divide-y divide-border">
           {pending.length === 0 && (
@@ -108,35 +100,37 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
             </div>
           )}
           {pending.map((r) => (
-            <div key={r.id} className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
-              <div className="space-y-1">
-                <div className="font-semibold text-neutral-900">{r.feature_name}</div>
-                <div className="text-sm text-neutral-600">
+            <div key={r.id} className="flex flex-col gap-4 p-5 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="font-semibold text-ink">{r.feature_name}</div>
+                <div className="text-sm text-muted">
                   Diminta oleh {r.user_name} · peran {r.tested_as_role}{r.test_cycle ? ` · siklus ${r.test_cycle}` : ""} · {r.created_at ? new Date(r.created_at).toLocaleString("id-ID") : ""}
                 </div>
-                {r.reason && <div className="text-sm text-neutral-600">Alasan: {r.reason}</div>}
+                {r.reason && <div className="text-sm text-muted">Alasan: {r.reason}</div>}
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                <input
-                  aria-label={`Catatan persetujuan untuk ${r.feature_name}`}
-                  value={approveNote[r.id] ?? ""}
-                  onChange={(e) => setApproveNote({ ...approveNote, [r.id]: e.target.value })}
-                  placeholder="Catatan persetujuan (opsional)"
-                  className="input mt-0 sm:w-52"
-                />
-                <button onClick={() => act(r.id, "approve")} className="btn-success-solid">
-                  Setujui
-                </button>
-                <div className="flex min-w-0 flex-1 items-center gap-2 sm:min-w-52">
+              <div className="w-full shrink-0 space-y-2 lg:w-96">
+                <div className="flex items-center gap-2">
+                  <input
+                    aria-label={`Catatan persetujuan untuk ${r.feature_name}`}
+                    value={approveNote[r.id] ?? ""}
+                    onChange={(e) => setApproveNote({ ...approveNote, [r.id]: e.target.value })}
+                    placeholder="Catatan persetujuan (opsional)"
+                    className="input mt-0 flex-1"
+                  />
+                  <button onClick={() => act(r.id, "approve")} className="btn-success-solid w-24 shrink-0">
+                    Setujui
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
                   <label htmlFor={`tolak-${r.id}`} className="sr-only">Alasan penolakan untuk {r.feature_name}</label>
                   <input
                     id={`tolak-${r.id}`}
                     value={rejectReason[r.id] ?? ""}
                     onChange={(e) => setRejectReason({ ...rejectReason, [r.id]: e.target.value })}
-                    placeholder="Alasan penolakan"
-                    className="input mt-0"
+                    placeholder="Alasan penolakan (wajib jika ditolak)"
+                    className="input mt-0 flex-1"
                   />
-                  <button onClick={() => act(r.id, "reject")} className="btn-danger-soft shrink-0">
+                  <button onClick={() => act(r.id, "reject")} className="btn-danger-soft w-24 shrink-0">
                     Tolak
                   </button>
                 </div>
@@ -150,7 +144,7 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
       {tab === "history" && (
       <div className="card overflow-hidden">
         <div className="border-b border-border p-5">
-          <h2 className="font-semibold text-neutral-700">Riwayat Permohonan</h2>
+          <h2 className="font-semibold text-ink">Riwayat Permohonan</h2>
         </div>
         <div className="divide-y divide-border">
           {reviewed.length === 0 && (
@@ -163,15 +157,15 @@ export default function PermohonanView({ initialPending, initialReviewed }: { in
           {reviewed.map((r) => (
             <div key={r.id} className="flex flex-col gap-2 p-5 text-sm md:flex-row md:items-center md:justify-between">
               <div>
-                <span className="font-semibold text-neutral-900">{r.feature_name}</span>
-                <span className="text-neutral-500"> · {r.user_name} · {r.tested_as_role}{r.test_cycle ? ` · ${r.test_cycle}` : ""}</span>
-                {r.rejection_reason && <div className="mt-1 text-neutral-500">Alasan ditolak: {r.rejection_reason}</div>}
+                <span className="font-semibold text-ink">{r.feature_name}</span>
+                <span className="text-muted"> · {r.user_name} · {r.tested_as_role}{r.test_cycle ? ` · ${r.test_cycle}` : ""}</span>
+                {r.rejection_reason && <div className="mt-1 text-muted">Alasan ditolak: {r.rejection_reason}</div>}
               </div>
               <div className="flex items-center gap-3 text-xs">
                 <span className={`badge ${r.status === "approved" ? "badge-pass" : "badge-fail"}`}>
                   {r.status === "approved" ? "Disetujui" : "Ditolak"}
                 </span>
-                <span className="text-neutral-500">{r.reviewed_at ? new Date(r.reviewed_at).toLocaleString("id-ID") : ""}</span>
+                <span className="text-muted">{r.reviewed_at ? new Date(r.reviewed_at).toLocaleString("id-ID") : ""}</span>
               </div>
             </div>
           ))}

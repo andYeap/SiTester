@@ -61,6 +61,7 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@contoh.id"
             className="input"
             autoComplete="email"
           />
@@ -73,6 +74,7 @@ function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            placeholder="Masukkan kata sandi"
             className="input"
             autoComplete="current-password"
           />
@@ -101,6 +103,9 @@ function LoginForm() {
           <Link href="/lupa-password" className="underline underline-offset-2">
             Lupa kata sandi?
           </Link>
+        </p>
+        <p className="text-center text-xs text-muted">
+          Satu akun hanya aktif di satu perangkat. Masuk di sini akan mencabut sesi di perangkat lain.
         </p>
       </form>
     </div>

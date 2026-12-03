@@ -26,6 +26,7 @@ export default async function RiwayatPage() {
   return (
     <RiwayatTable
       isKetua={isKetua}
+      userId={user.id}
       initialSessions={initial.rows}
       initialTotal={initial.total}
       features={features}

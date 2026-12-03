@@ -26,6 +26,7 @@ export type DashboardStats = {
     readyApprovals: number;
     openDefects: {
       id: number;
+      feature_id: number;
       feature_name: string;
       status: string;
       severity: string | null;
@@ -40,7 +41,7 @@ export type DashboardStats = {
   };
   daily: { labels: string[]; values: number[] };
   distribution: { pass: number; fail: number };
-  perFeature: { name: string; count: string; last_result: string | null }[];
+  perFeature: { id: number; name: string; count: string; last_result: string | null }[];
 };
 
 export type Stats = DashboardStats;
@@ -204,8 +205,8 @@ export async function getDashboardStats(
   );
 
   const perFeaturePromise = cycle
-    ? query<{ name: string; count: string; last_result: string | null }>(
-        `SELECT f.name,
+    ? query<{ id: number; name: string; count: string; last_result: string | null }>(
+        `SELECT f.id, f.name,
                 (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1 ${
                   project
                     ? "AND s.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $2)"
@@ -225,8 +226,8 @@ export async function getDashboardStats(
            LIMIT 10`,
         project ? [cycle, project] : [cycle],
       )
-    : query<{ name: string; count: string; last_result: string | null }>(
-        `SELECT f.name,
+    : query<{ id: number; name: string; count: string; last_result: string | null }>(
+        `SELECT f.id, f.name,
                 (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id ${
                   project
                     ? "AND s.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $1)"
@@ -315,11 +316,12 @@ export async function getDashboardStats(
   }
   const openDefectsPromise = query<{
     id: number;
+    feature_id: number;
     feature_name: string;
     status: string;
     severity: string | null;
   }>(
-    `SELECT d.id, f.name AS feature_name, d.status, d.severity
+    `SELECT d.id, d.feature_id, f.name AS feature_name, d.status, d.severity
        FROM defects d JOIN features f ON f.id = d.feature_id
       WHERE d.status IN ('open','reopened','fixed') ${defectScope}
       ORDER BY CASE d.severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END,

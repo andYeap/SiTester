@@ -69,7 +69,7 @@ export default function FeatureCombobox({ id, label, features, value, project, o
 
   return (
     <div ref={rootRef} className="relative">
-      <label className="label" htmlFor={id}>{label} <span className="text-neutral-500" aria-hidden>*</span></label>
+      <label className="label" htmlFor={id}>{label} <span className="text-muted" aria-hidden>*</span></label>
       <div className="relative">
         <input
           ref={inputRef}
@@ -102,12 +102,12 @@ export default function FeatureCombobox({ id, label, features, value, project, o
                 setQuery("");
                 inputRef.current?.focus();
               }}
-              className="rounded p-1 text-sm text-neutral-400 hover:text-neutral-900"
+              className="rounded p-1 text-sm text-muted hover:text-ink"
             >
               ✕
             </button>
           )}
-          <span aria-hidden className="pointer-events-none text-sm text-neutral-400">▾</span>
+          <span aria-hidden className="pointer-events-none text-sm text-muted">▾</span>
         </div>
       </div>
       {open && (

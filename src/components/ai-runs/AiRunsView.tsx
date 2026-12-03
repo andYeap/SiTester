@@ -2,7 +2,11 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { aiStatusLabel } from "@/lib/labels";
 
 type Run = {
   id: number;
@@ -41,9 +45,12 @@ type Cycle = { name: string };
 
 export default function AiRunsView({
   mode = "form",
+  isKetua = false,
 }: {
   mode?: "form" | "queue" | "results";
+  isKetua?: boolean;
 }) {
+  const { confirm, confirmDialog } = useConfirm();
   const [runs, setRuns] = useState<Run[]>([]);
   const [features, setFeatures] = useState<Feature[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -82,26 +89,32 @@ export default function AiRunsView({
   }, []);
 
   useEffect(() => {
+    if (mode === "form") {
+      Promise.all([
+        fetch("/api/v1/features?active=1").then((r) => r.json()),
+        fetch("/api/v1/testing-roles").then((r) => r.json()),
+        fetch("/api/v1/test-cycles").then((r) => r.json()),
+      ])
+        .then(([f, r, c]) => {
+          setFeatures((f as { features?: Feature[] }).features ?? []);
+          setRoles((r as { roles?: Role[] }).roles ?? []);
+          setCycles((c as { cycles?: Cycle[] }).cycles ?? []);
+        })
+        .catch(() => undefined);
+      return;
+    }
     void loadRuns();
-    Promise.all([
-      fetch("/api/v1/features?active=1").then((r) => r.json()),
-      fetch("/api/v1/testing-roles").then((r) => r.json()),
-      fetch("/api/v1/test-cycles").then((r) => r.json()),
-    ])
-      .then(([f, r, c]) => {
-        setFeatures((f as { features?: Feature[] }).features ?? []);
-        setRoles((r as { roles?: Role[] }).roles ?? []);
-        setCycles((c as { cycles?: Cycle[] }).cycles ?? []);
-      })
-      .catch(() => undefined);
-  }, [loadRuns]);
+  }, [mode, loadRuns]);
 
   useEffect(() => {
+    if (mode === "form") return;
     const hasActive = runs.some((r) => r.status === "queued" || r.status === "running");
     if (!hasActive) return;
-    const timer = setInterval(() => void loadRuns(), 4000);
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void loadRuns();
+    }, 4000);
     return () => clearInterval(timer);
-  }, [runs, loadRuns]);
+  }, [mode, runs, loadRuns]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -136,14 +149,11 @@ export default function AiRunsView({
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? "Gagal membuat AI test.");
-      setInfo(
-        "AI test masuk antrean. Pantau di halaman Antrean AI.",
-      );
+      setInfo("AI Test masuk antrean. Pantau progresnya di halaman Antrean AI.");
       setGoal("");
       setCriteria("");
       setLoginEmail("");
       setLoginPassword("");
-      await loadRuns();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal membuat AI test.");
     } finally {
@@ -197,13 +207,13 @@ export default function AiRunsView({
   }
 
   async function rejectRun(id: number) {
-    if (
-      !window.confirm(
-        "Tolak hasil AI ini? Hasil tidak akan disimpan sebagai riwayat.",
-      )
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: "Tolak hasil AI ini?",
+      message: "Hasil ini akan ditandai ditolak dan tidak disimpan sebagai riwayat pengujian.",
+      confirmLabel: "Tolak hasil",
+      tone: "danger",
+    });
+    if (!ok) return;
     setError(null);
     setInfo(null);
     setActingId(id);
@@ -228,7 +238,13 @@ export default function AiRunsView({
     const akibat = confirmed
       ? "Riwayat yang sudah dikonfirmasi tidak ikut terhapus."
       : "Antrean dan hasil lain tidak terpengaruh.";
-    if (!window.confirm(`Hapus HANYA run #${id}? ${akibat}`)) return;
+    const firstOk = await confirm({
+      title: `Hapus AI Test #${id}?`,
+      message: `Hanya data pengujian AI #${id} yang akan dihapus. ${akibat}`,
+      confirmLabel: "Hapus",
+      tone: "danger",
+    });
+    if (!firstOk) return;
 
     setError(null);
     setInfo(null);
@@ -237,21 +253,21 @@ export default function AiRunsView({
       let res = await fetch(`/api/v1/ai-runs/${id}`, { method: "DELETE" });
       let data = (await res.json().catch(() => null)) as { error?: string } | null;
       if (res.status === 409) {
-        if (
-          !window.confirm(
-            `${data?.error ?? "Run ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus run ini?`,
-          )
-        ) {
-          return;
-        }
+        const forceOk = await confirm({
+          title: "Tetap hapus AI Test?",
+          message: `${data?.error ?? "Pengujian ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus data ini?`,
+          confirmLabel: "Tetap hapus",
+          tone: "danger",
+        });
+        if (!forceOk) return;
         res = await fetch(`/api/v1/ai-runs/${id}?force=1`, { method: "DELETE" });
         data = (await res.json().catch(() => null)) as { error?: string } | null;
       }
-      if (!res.ok) throw new Error(data?.error ?? "Gagal menghapus run.");
-      setInfo("AI run dihapus.");
+      if (!res.ok) throw new Error(data?.error ?? "Gagal menghapus pengujian AI.");
+      setInfo("Data AI Test dihapus.");
       await loadRuns();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menghapus run.");
+      setError(e instanceof Error ? e.message : "Gagal menghapus pengujian AI.");
     } finally {
       setActingId(null);
     }
@@ -265,16 +281,17 @@ export default function AiRunsView({
 
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <div>
         <h1 className="page-title">
           {mode === "form" ? "AI Test" : mode === "queue" ? "Antrean AI" : "Hasil AI"}
         </h1>
         <p className="page-subtitle">
           {mode === "form"
-            ? "Ajukan pengujian otomatis dengan agent AI. Hasilnya masuk ke halaman Hasil AI untuk dikonfirmasi."
+            ? "Ajukan pengujian otomatis dengan agen AI. Hasilnya masuk ke halaman Hasil AI untuk dikonfirmasi."
             : mode === "queue"
-              ? "Run yang menunggu atau sedang dijalankan runner. Hasil akhirnya ada di halaman Hasil AI."
-              : "Hasil run AI yang siap dikonfirmasi, ditolak, atau dihapus. Antrean aktif ada di halaman Antrean AI."}
+              ? "Pengujian yang menunggu atau sedang dijalankan runner. Hasil akhirnya akan tampil di halaman Hasil AI."
+              : "Hasil pengujian AI yang siap dikonfirmasi, ditolak, atau dihapus. Antrean aktif ada di halaman Antrean AI."}
         </p>
       </div>
 
@@ -284,17 +301,17 @@ export default function AiRunsView({
       {mode === "form" && (
         <form onSubmit={submit} className="card-pad space-y-6">
           <section className="space-y-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Target dan tujuan</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Target dan tujuan</h2>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div className="lg:col-span-2">
-                <label htmlFor="ai-target" className="label">URL target</label>
+                <label htmlFor="ai-target" className="label">URL target <span className="text-muted" aria-hidden>*</span></label>
                 <input
                   id="ai-target"
                   type="url"
                   required
                   value={targetUrl}
                   onChange={(e) => setTargetUrl(e.target.value)}
-                  placeholder="https://staging.aplikasi.test atau http://localhost:3000"
+                  placeholder="https://staging.aplikasi.id"
                   className="input"
                 />
               </div>
@@ -306,17 +323,17 @@ export default function AiRunsView({
                   onChange={(e) => setCategory(e.target.value)}
                   className="input"
                 >
-                  <option value="fungsional">Fungsional (agent e2e)</option>
+                  <option value="fungsional">Fungsional (agen e2e)</option>
                   <option value="ketahanan">Ketahanan (endurance)</option>
                   <option value="stress">Stress testing</option>
                   <option value="keamanan">Keamanan dasar</option>
                 </select>
                 <p className="hint">
-                  Selain fungsional, runner melakukan probe HTTP deterministik ke URL target.
+                  Selain fungsional, runner melakukan pemeriksaan HTTP deterministik ke URL target.
                 </p>
               </div>
               <div className="lg:col-span-2">
-                <label htmlFor="ai-goal" className="label">Tujuan pengujian (bahasa natural)</label>
+                <label htmlFor="ai-goal" className="label">Skenario &amp; tujuan pengujian <span className="text-muted" aria-hidden>*</span></label>
                 <textarea
                   id="ai-goal"
                   required
@@ -325,28 +342,28 @@ export default function AiRunsView({
                   rows={3}
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  placeholder="cth: buka halaman login, masuk sebagai admin, lalu buka menu Pengguna"
+                  placeholder="Mis. Buka halaman login, masuk sebagai admin, lalu buka menu Pengguna"
                   className="input"
                 />
               </div>
               <div className="lg:col-span-2">
-                <label htmlFor="ai-criteria" className="label">Kriteria berhasil</label>
+                <label htmlFor="ai-criteria" className="label">Kriteria berhasil <span className="font-normal text-muted">(opsional)</span></label>
                 <textarea
                   id="ai-criteria"
                   rows={2}
                   maxLength={2000}
                   value={criteria}
                   onChange={(e) => setCriteria(e.target.value)}
-                  placeholder="cth: tabel pengguna tampil dan berisi minimal satu akun"
+                  placeholder="Mis. Tabel pengguna tampil dan menampilkan minimal satu akun"
                   className="input"
                 />
-                <p className="hint">Dipakai agent untuk menentukan Berhasil/Gagal.</p>
+                <p className="hint">Digunakan agen untuk memutuskan hasil Berhasil atau Gagal.</p>
               </div>
             </div>
           </section>
 
           <section className="space-y-4 border-t border-border pt-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Login ke target</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Login ke target</h2>
             <div className="rounded-lg border border-border p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
@@ -356,8 +373,8 @@ export default function AiRunsView({
                   className="mt-1"
                 />
                 <span>
-                  <span className="font-medium text-neutral-800">Perlu login ke target</span>
-                  <span className="mt-1 block text-xs text-neutral-500">
+                  <span className="font-medium text-ink">Perlu login ke target</span>
+                  <span className="mt-1 block text-xs text-muted">
                     Agen login dulu sebelum menjalankan tujuan pengujian. Kredensial
                     opsional; jika kosong, runner memakai AI_TARGET_EMAIL/PASSWORD.
                     Kredensial disimpan terenkripsi dan dihapus setelah run selesai.
@@ -380,41 +397,41 @@ export default function AiRunsView({
                     <p className="hint">Kosongkan jika login dilakukan di URL target.</p>
                   </div>
                   <div>
-                    <label htmlFor="ai-login-email" className="label">Email/Username</label>
+                    <label htmlFor="ai-login-email" className="label">Email atau username target</label>
                     <input
                       id="ai-login-email"
                       type="text"
                       autoComplete="off"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="akun-tester@contoh.test"
+                      placeholder="akun-tester@aplikasi.id"
                       className="input"
                     />
                   </div>
                   <div>
-                    <label htmlFor="ai-login-password" className="label">Kata sandi</label>
+                    <label htmlFor="ai-login-password" className="label">Kata sandi target</label>
                     <input
                       id="ai-login-password"
                       type="password"
                       autoComplete="new-password"
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="••••••••"
+                      placeholder="Masukkan kata sandi akun uji"
                       className="input"
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label htmlFor="ai-login-goal" className="label">Instruksi login (opsional)</label>
+                    <label htmlFor="ai-login-goal" className="label">Instruksi login <span className="font-normal text-muted">(opsional)</span></label>
                     <input
                       id="ai-login-goal"
                       type="text"
                       maxLength={1000}
                       value={loginGoal}
                       onChange={(e) => setLoginGoal(e.target.value)}
-                      placeholder="login dengan email {email} dan kata sandi {password} lalu klik Masuk"
+                      placeholder="Mis. Isi email {email} dan kata sandi {password}, lalu klik Masuk"
                       className="input"
                     />
-                    <p className="hint">Dipakai jika label di bawah tidak lengkap.</p>
+                    <p className="hint">Dipakai bila ketiga label kolom di bawah tidak lengkap.</p>
                   </div>
                   <div>
                     <label htmlFor="ai-login-email-label" className="label">Label kolom email</label>
@@ -465,10 +482,10 @@ export default function AiRunsView({
           </section>
 
           <section className="space-y-4 border-t border-border pt-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Pencatatan</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Pencatatan</h2>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               <div>
-                <label htmlFor="ai-feature" className="label">Fitur di SITester</label>
+                <label htmlFor="ai-feature" className="label">Fitur di SITester <span className="text-muted" aria-hidden>*</span></label>
                 <select id="ai-feature" required value={featureId} onChange={(e) => setFeatureId(e.target.value)} className="input">
                   <option value="">— Pilih fitur —</option>
                   {features.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
@@ -491,7 +508,7 @@ export default function AiRunsView({
           </section>
 
           <div className="flex justify-end border-t border-border pt-5">
-            <button disabled={busy} className="btn-dark">
+            <button disabled={busy} className="btn-primary">
               {busy ? "Mengantrekan…" : "Antrekan AI Test"}
             </button>
           </div>
@@ -502,15 +519,15 @@ export default function AiRunsView({
         <div ref={logRef} className="card-pad space-y-3">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="font-semibold text-neutral-700">
+              <h2 className="font-semibold text-ink">
                 Log runner — run #{logRun.id}
               </h2>
-              <p className="mt-1 text-xs text-neutral-500">{logRun.goal}</p>
+              <p className="mt-1 text-xs text-muted">{logRun.goal}</p>
             </div>
             <button
               type="button"
               onClick={() => setLogRun(null)}
-              className="text-sm text-neutral-500 underline underline-offset-2"
+              className="text-sm text-muted underline underline-offset-2"
             >
               Tutup
             </button>
@@ -524,7 +541,7 @@ export default function AiRunsView({
             <div className="space-y-4">
               {logRun.evidence_gallery.map((shot, i) => (
                 <figure key={`${shot.path}-${i}`} className="space-y-2">
-                  <figcaption className="text-xs font-medium text-neutral-500">
+                  <figcaption className="text-xs font-medium text-muted">
                     {shot.label}
                   </figcaption>
                   <a
@@ -545,7 +562,7 @@ export default function AiRunsView({
             </div>
           ) : (
             <figure className="space-y-2">
-              <figcaption className="text-xs font-medium text-neutral-500">
+              <figcaption className="text-xs font-medium text-muted">
                 Screenshot hasil run
               </figcaption>
               {logRun.evidence_path ? (
@@ -563,7 +580,7 @@ export default function AiRunsView({
                   />
                 </a>
               ) : (
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted">
                   Screenshot tidak tersedia untuk run ini. Jalankan ulang AI Test
                   untuk menghasilkan bukti baru.
                 </p>
@@ -579,7 +596,7 @@ export default function AiRunsView({
       {mode !== "form" && (
       <div className="card overflow-hidden">
         <div className="border-b border-border p-5">
-          <h2 className="font-semibold text-neutral-700">
+          <h2 className="font-semibold text-ink">
             {mode === "queue" ? "Antrean" : "Hasil & Riwayat"}
           </h2>
         </div>
@@ -601,24 +618,24 @@ export default function AiRunsView({
             <tbody className="divide-y divide-border">
               {visibleRuns.map((r) => (
                   <tr key={r.id} className="align-top transition hover:bg-soft/60">
-                    <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-neutral-600">
+                    <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-muted">
                       {new Date(r.created_at).toLocaleString("id-ID")}
                     </td>
-                    <td data-label="Fitur" className="px-4 py-2 font-medium text-neutral-900">{r.feature_name}</td>
-                    <td data-label="Kategori" className="px-4 py-2 text-neutral-600">{r.category}</td>
-                    <td data-label="Target" className="px-4 py-2 text-neutral-600 sm:max-w-56 sm:truncate" title={r.target_url}>
+                    <td data-label="Fitur" className="px-4 py-2 font-medium text-ink">{r.feature_name}</td>
+                    <td data-label="Kategori" className="px-4 py-2 text-muted">{r.category}</td>
+                    <td data-label="Target" className="px-4 py-2 text-muted sm:max-w-56 sm:truncate" title={r.target_url}>
                       <a href={r.target_url} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 sm:break-normal">
                         {r.target_url}
                       </a>
                     </td>
-                    <td data-label="Tujuan" className="max-w-72 px-4 py-2 text-neutral-700">
+                    <td data-label="Tujuan" className="max-w-72 px-4 py-2 text-ink">
                       <div className="line-clamp-3">{r.goal}</div>
-                      {r.success_criteria && <div className="mt-1 line-clamp-2 text-xs text-neutral-500">Kriteria: {r.success_criteria}</div>}
-                      {r.error && <div className="mt-1 text-xs text-neutral-800">Error: {r.error}</div>}
+                      {r.success_criteria && <div className="mt-1 line-clamp-2 text-xs text-muted">Kriteria: {r.success_criteria}</div>}
+                      {r.error && <div className="mt-1 text-xs text-ink">Error: {r.error}</div>}
                     </td>
                     <td data-label="Status" className="px-4 py-2">
                       <span className={`badge ${r.status === "completed" ? "badge-pass" : r.status === "failed" || r.status === "error" ? "badge-fail" : "badge-neutral"}`}>
-                        {r.status === "error" ? "error (provider)" : r.status === "rejected" ? "ditolak" : r.status}
+                        {aiStatusLabel(r.status)}
                       </span>
                     </td>
                     <td data-label="Hasil" className="px-4 py-2">
@@ -640,7 +657,7 @@ export default function AiRunsView({
                             type="button"
                             disabled={actingId === r.id}
                             onClick={() => void cancelRun(r.id)}
-                            className="action-link text-neutral-950 disabled:opacity-50"
+                            className="action-link text-ink disabled:opacity-50"
                           >
                             Batalkan
                           </button>
@@ -650,7 +667,7 @@ export default function AiRunsView({
                             type="button"
                             disabled={logBusy}
                             onClick={() => void openLog(r.id)}
-                            className="action-link text-neutral-950"
+                            className="action-link text-ink"
                           >
                             Log
                           </button>
@@ -659,34 +676,34 @@ export default function AiRunsView({
                             type="button"
                             disabled
                             title="Log tidak tersedia untuk run lama"
-                            className="action-link cursor-not-allowed text-neutral-400"
+                            className="action-link cursor-not-allowed text-muted"
                           >
                             Log
                           </button>
                         )}
                         {r.status === "completed" && !r.confirmed_session_id ? (
                           <>
-                            <a href={`/pengujian-baru?ai_run=${r.id}`} className="action-link text-neutral-950">
+                            <Link href={`/pengujian-baru?ai_run=${r.id}`} className="action-link text-ink">
                               Konfirmasi
-                            </a>
+                            </Link>
                             <button
                               type="button"
                               disabled={actingId === r.id}
                               onClick={() => void rejectRun(r.id)}
-                              className="action-link text-neutral-950 disabled:opacity-50"
+                              className="action-link text-ink disabled:opacity-50"
                             >
                               Tolak
                             </button>
                           </>
                         ) : r.confirmed_session_id ? (
-                          <span className="text-xs text-neutral-500">Tersimpan</span>
+                          <span className="text-xs text-muted">Tersimpan</span>
                         ) : null}
                         {r.status !== "running" && (
                           <button
                             type="button"
                             disabled={actingId === r.id}
                             onClick={() => void removeRun(r.id, r.confirmed_session_id !== null)}
-                            className="action-link text-neutral-950 disabled:opacity-50"
+                            className="action-link text-ink disabled:opacity-50"
                           >
                             Hapus
                           </button>
@@ -699,12 +716,18 @@ export default function AiRunsView({
           </table>
           {visibleRuns.length === 0 && (
             <div className="empty-state border-t border-border">
-              <span className="empty-icon" aria-hidden>{mode === "queue" ? "🗂️" : "🤖"}</span>
+              <span className="empty-icon" aria-hidden>
+                {mode === "queue" ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3 6h.01M3 12h.01M3 18h.01" /></svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+                )}
+              </span>
               <p className="empty-title">{mode === "queue" ? "Antrean kosong" : "Belum ada hasil AI"}</p>
               <p className="empty-hint">
                 {mode === "queue"
-                  ? "Jalankan runner untuk mengambil antrean."
-                  : "Hasil akan muncul setelah runner menyelesaikan pengujian."}
+                  ? "Ajukan pengujian di halaman AI Test agar muncul di antrean ini."
+                  : "Hasil pengujian otomatis akan muncul di sini setelah selesai dijalankan."}
               </p>
             </div>
           )}
@@ -712,11 +735,13 @@ export default function AiRunsView({
       </div>
       )}
 
-      <div className="alert-info text-sm">
-        Runner tidak berjalan di Vercel. Untuk online 24 jam gratis, jalankan{" "}
-        <code className="font-mono">npm run ai-runner</code> di VPS gratis (mis. Oracle
-        Cloud Always Free) atau biarkan GitHub Actions terjadwal mengambil antrean.
-      </div>
+      {isKetua && (
+        <div className="alert-info text-sm">
+          Catatan operasional (Ketua Tim): runner AI berjalan terpisah dari Vercel. Jalankan{" "}
+          <code className="font-mono">npm run ai-runner</code> di server/VPS atau gunakan
+          GitHub Actions terjadwal untuk memproses antrean.
+        </div>
+      )}
     </div>
   );
 }

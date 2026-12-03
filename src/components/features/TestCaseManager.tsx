@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { useConfirm } from "@/components/ui/ConfirmDialog";
+import { fetchJson } from "@/lib/client-api";
+
 type TestCase = {
   id: number;
   title: string;
@@ -22,6 +25,7 @@ export default function TestCaseManager({
   isKetua: boolean;
   initialCases: TestCase[];
 }) {
+  const { confirm, confirmDialog } = useConfirm();
   const [cases, setCases] = useState<TestCase[]>(initialCases);
   const [title, setTitle] = useState("");
   const [steps, setSteps] = useState("");
@@ -71,12 +75,16 @@ export default function TestCaseManager({
   }
 
   async function remove(c: TestCase) {
-    if (!confirm(`Hapus skenario uji "${c.title}"?`)) return;
+    const ok = await confirm({
+      title: `Hapus skenario uji "${c.title}"?`,
+      message: "Skenario uji ini akan dihapus dari daftar fitur.",
+      confirmLabel: "Hapus skenario",
+      tone: "danger",
+    });
+    if (!ok) return;
     setError(null);
     try {
-      const res = await fetch(`/api/v1/test-cases/${c.id}`, { method: "DELETE" });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal menghapus skenario uji.");
+      await fetchJson(`/api/v1/test-cases/${c.id}`, { method: "DELETE" });
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal menghapus.");
@@ -115,8 +123,9 @@ export default function TestCaseManager({
 
   return (
     <div className="card-pad space-y-4">
+      {confirmDialog}
       <div>
-        <h2 className="font-semibold text-neutral-900">Skenario Uji</h2>
+        <h2 className="font-semibold text-ink">Skenario Uji</h2>
         <p className="hint">Skenario uji untuk fitur ini. Opsional saat mencatat hasil.</p>
       </div>
 
@@ -125,19 +134,19 @@ export default function TestCaseManager({
 
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="tc-title" className="label text-xs">Judul</label>
-          <input id="tc-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} className="input" placeholder="cth: Login dengan kata sandi benar" />
+          <label htmlFor="tc-title" className="label text-xs">Judul skenario</label>
+          <input id="tc-title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={255} className="input" placeholder="Mis. Login berhasil dengan email dan kata sandi valid" />
         </div>
         <div>
-          <label htmlFor="tc-steps" className="label text-xs">Langkah</label>
-          <textarea id="tc-steps" value={steps} onChange={(e) => setSteps(e.target.value)} rows={3} className="input" />
+          <label htmlFor="tc-steps" className="label text-xs">Langkah pengujian</label>
+          <textarea id="tc-steps" value={steps} onChange={(e) => setSteps(e.target.value)} rows={3} placeholder="1. Buka halaman login&#10;2. Isi email dan kata sandi&#10;3. Klik tombol Masuk" className="input" />
         </div>
         <div>
           <label htmlFor="tc-expected" className="label text-xs">Hasil yang diharapkan</label>
-          <textarea id="tc-expected" value={expected} onChange={(e) => setExpected(e.target.value)} rows={3} className="input" />
+          <textarea id="tc-expected" value={expected} onChange={(e) => setExpected(e.target.value)} rows={3} placeholder="Mis. Pengguna masuk ke Dashboard dan nama akun tampil di sidebar" className="input" />
         </div>
         <div className="flex items-center gap-3 sm:col-span-2">
-          <button className="btn-dark">{editing ? "Simpan" : "+ Tambah skenario uji"}</button>
+          <button className="btn-primary">{editing ? "Simpan" : "+ Tambah skenario uji"}</button>
           {editing && (
             <button
               type="button"
@@ -152,16 +161,16 @@ export default function TestCaseManager({
 
       <ul className="divide-y divide-border">
         {cases.length === 0 ? (
-          <li className="py-4 text-sm text-neutral-500">Belum ada skenario uji.</li>
+          <li className="py-4 text-sm text-muted">Belum ada skenario uji.</li>
         ) : (
           cases.map((c) => (
             <li key={c.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <p className="text-sm font-medium text-neutral-900">
+                <p className="text-sm font-medium text-ink">
                   {c.title} {!c.is_active && <span className="badge badge-neutral ml-1">Nonaktif</span>}
                 </p>
-                {c.steps && <p className="mt-1 whitespace-pre-wrap text-xs text-neutral-600">{c.steps}</p>}
-                {c.expected && <p className="mt-1 text-xs text-neutral-500">Diharapkan: {c.expected}</p>}
+                {c.steps && <p className="mt-1 whitespace-pre-wrap text-xs text-muted">{c.steps}</p>}
+                {c.expected && <p className="mt-1 text-xs text-muted">Diharapkan: {c.expected}</p>}
               </div>
               {canManage(c) && (
                 <div className="flex shrink-0 gap-1">
