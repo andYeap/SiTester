@@ -140,7 +140,7 @@ export async function DELETE(
     const { defect_count: defectCount, from_ai: fromAi } = outcome.session;
     const sebab = [
       defectCount > 0
-        ? `${defectCount} defect akan kehilangan tautan ke riwayat ini`
+        ? `${defectCount} temuan akan kehilangan tautan ke riwayat ini`
         : null,
       fromAi ? "riwayat ini sudah dikonfirmasi dari AI Test" : null,
     ]
@@ -148,7 +148,7 @@ export async function DELETE(
       .join(" dan ");
     return err(
       `Riwayat ini sebaiknya tidak dihapus langsung: ${sebab}. ` +
-        "Defect dan AI run tidak ikut terhapus. Ulangi dengan ?force=1 bila tetap ingin menghapus satu riwayat ini.",
+        "Temuan dan AI run tidak ikut terhapus. Ulangi dengan ?force=1 bila tetap ingin menghapus satu riwayat ini.",
       409,
     );
   }

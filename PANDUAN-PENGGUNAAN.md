@@ -1,15 +1,16 @@
 # Panduan Penggunaan SITester
 
 **Aplikasi:** SITester — Pencatatan Pengujian Tim  
-**URL produksi:** https://sitester-one.vercel.app  
-**Versi dokumen:** 1.3 · 2 Desember 2026  
+**URL aplikasi:** https://sitester-one.vercel.app  
+**Versi dokumen:** 1.4 · 3 Desember 2026  
 **Untuk:** Tester dan Ketua Tim
 
 Dokumen ini menjelaskan cara memakai SITester sehari-hari: mencatat hasil uji,
-mengelola uji ulang, menangani defect, impor data lama, memakai AI Test, sampai
+mengelola uji ulang, menangani temuan, impor data lama, memakai AI Test, sampai
 membaca log ketika pengujian gagal. Gambar di panduan ini memakai data contoh,
-bukan data produksi. Klik gambar untuk membuka ukuran penuh. Untuk urusan
-teknis, hubungi administrator aplikasi.
+bukan data produksi. Klik gambar untuk membuka ukuran penuh. Detail teknis dan
+konfigurasi server ada di `README.md`; untuk urusan operasional, hubungi
+administrator aplikasi.
 
 ---
 
@@ -23,7 +24,7 @@ Manfaat utama:
 
 - Riwayat pengujian tersimpan rapi dan bisa difilter.
 - Pengujian ulang (setelah hasil Berhasil maupun Gagal) dikendalikan lewat persetujuan Ketua Tim.
-- Hasil Gagal otomatis membuat defect yang bisa dilacak sampai Terverifikasi.
+- Hasil Gagal otomatis membuat temuan yang bisa dilacak sampai Terverifikasi.
 - Dashboard menampilkan kondisi pengujian dan tugas yang belum selesai.
 - Data Excel lama bisa diimpor.
 - AI Test dapat menjalankan pengujian fungsional maupun non-fungsional (ketahanan,
@@ -36,8 +37,8 @@ Manfaat utama:
 
 | Peran | Hak utama |
 |---|---|
-| **Tester** | Mencatat hasil uji, mengajukan uji ulang, mengusulkan fitur, mengelola skenario uji/defect yang dibuatnya, melihat data sendiri dan agregat tim |
-| **Ketua Tim** | Semua hak Tester + menyetujui/menolak uji ulang, melihat semua data, mengelola master, memverifikasi fitur/defect, impor, mengelola pengguna dan tautan reset |
+| **Tester** | Mencatat hasil uji, mengajukan uji ulang, mengusulkan fitur, mengelola skenario uji/temuan yang dibuatnya, melihat data sendiri dan agregat tim |
+| **Ketua Tim** | Semua hak Tester + menyetujui/menolak uji ulang, melihat semua data, mengelola master, memverifikasi fitur/temuan, impor, mengelola pengguna dan tautan reset |
 
 Hanya **Ketua Tim** yang melihat menu **Manajemen**: Proyek, Uji Ulang,
 Pengguna, Peran Uji, Siklus, Impor, dan Aktivitas.
@@ -51,7 +52,7 @@ otomatis tidak berlaku.
 
 ### 3.1 Login
 
-1. Buka https://sitester-one.vercel.app
+1. Buka alamat SITester yang diberikan administrator.
 2. Masukkan **Email** dan **Kata sandi**.
 3. (Opsional) centang **Ingat saya di perangkat ini**.
 4. Klik **Masuk**.
@@ -68,11 +69,12 @@ Anda perlu menunggu 15 menit.
 
 1. Klik **Lupa kata sandi?** di halaman login.
 2. Masukkan email akun.
-3. Jika akun terdaftar, tautan reset dikirim ke email.
+3. Jika akun terdaftar dan SMTP aktif, tautan reset dikirim ke email.
 4. Buka tautan, buat kata sandi baru.
 5. Semua sesi lama otomatis dicabut; login ulang dengan kata sandi baru.
 
-Tautan reset berlaku **24 jam** dan hanya bisa dipakai sekali.
+Tautan reset berlaku **24 jam** dan hanya bisa dipakai sekali. Jika email reset
+tidak diterima, minta Ketua Tim membuat **Tautan reset** dari menu **Pengguna**.
 
 ### 3.3 Tautan Reset oleh Ketua Tim
 
@@ -96,8 +98,8 @@ cookie di browser.
 | **Dashboard** | Ringkasan hasil uji, grafik, dan Tugas Saya |
 | **Pengujian Baru** | Form pencatatan hasil uji |
 | **Riwayat** | Cari, filter (proyek/AI), sort, ekspor CSV/PDF |
-| **Fitur** | Daftar fitur, usulan fitur, detail fitur/skenario uji/defect |
-| **Defect** | Daftar temuan Gagal dan siklus hidupnya |
+| **Fitur** | Daftar fitur, usulan fitur, detail fitur/skenario uji/temuan |
+| **Temuan** | Daftar temuan Gagal dan siklus hidupnya |
 | **AI Test** | Form pengajuan pengujian otomatis |
 | **Antrean AI** | Run yang menunggu/sedang dijalankan |
 | **Hasil AI** | Konfirmasi, tolak, hapus, log, dan galeri hasil AI |
@@ -107,7 +109,7 @@ cookie di browser.
 
 | Menu | Fungsi |
 |---|---|
-| **Proyek** | Master proyek tempat fitur bernaung |
+| **Proyek** | Master proyek; fitur dapat berlaku di semua proyek atau proyek tertentu |
 | **Uji Ulang** | Setujui/tolak permohonan uji ulang (tab Menunggu/Riwayat) |
 | **Pengguna** | Kelola akun, peran, dan tautan reset |
 | **Peran Uji** | Master peran yang dipakai saat pengujian |
@@ -129,8 +131,8 @@ Dashboard menampilkan:
 
 - kartu bulan ini: jumlah pengujian, Berhasil, Gagal (Tester melihat data sendiri;
   Ketua Tim melihat data seluruh tim) dan **Fitur Belum Diuji** (belum diuji siapa pun),
-- filter **Siklus** dan grafik harian 7/30 hari, diagram donat hasil, serta 10 fitur
-  paling sering diuji,
+- filter **Proyek** dan **Siklus**, grafik harian 7/30 hari, diagram donat hasil,
+  serta 10 fitur paling sering diuji,
 - untuk siklus yang dipilih: instruksi siklus dan progres cakupan "X dari Y
   fitur teruji",
 - **Tugas Saya** (tiga kartu):
@@ -138,7 +140,7 @@ Dashboard menampilkan:
     bila dipilih),
   - **Permintaan uji ulang** — permohonan uji ulang yang menunggu (ada penanda
     "Kedaluwarsa") dan jumlah persetujuan yang siap dipakai,
-  - **Defect terbuka** — defect yang belum selesai (Terbuka, Dibuka kembali,
+  - **Temuan terbuka** — temuan yang belum selesai (Terbuka, Dibuka kembali,
     atau Diperbaiki),
 - khusus Ketua Tim: banner bila ada permohonan uji ulang yang menunggu persetujuan.
 
@@ -180,7 +182,7 @@ mencatat hasil berikutnya.
 Jika dua tester menyimpan fitur/peran/siklus yang sama pada saat bersamaan,
 hanya satu hasil yang tersimpan. Yang lain melihat pesan untuk memuat ulang
 dan memeriksa hasil terakhir. Pengujian Gagal secara berurutan tetap boleh
-tanpa persetujuan (siklus perbaikan bug).
+tanpa persetujuan (siklus perbaikan temuan).
 
 **Draft otomatis:** isian disimpan di browser (per akun). Jika form dibuka
 kembali, muncul pilihan **Pulihkan** atau **Hapus**.
@@ -201,7 +203,7 @@ Ruang lingkup uji ulang adalah kombinasi **fitur + peran + siklus**.
 | Kondisi kombinasi fitur + peran + siklus | Pilihan | Akibat |
 |---|---|---|
 | Belum punya hasil | Tidak | Langsung bisa disimpan. |
-| Hasil terakhir Gagal | Tidak | Boleh sebagai siklus perbaikan bug; muncul peringatan. |
+| Hasil terakhir Gagal | Tidak | Boleh sebagai siklus perbaikan temuan; muncul peringatan. |
 | Hasil terakhir Gagal | Ya | Perlu persetujuan Ketua Tim. |
 | Hasil terakhir Berhasil | Tidak | Tidak bisa; pilih Ya dan ajukan persetujuan. |
 | Hasil terakhir Berhasil | Ya | Perlu persetujuan Ketua Tim. |
@@ -237,7 +239,7 @@ Menu **Riwayat** mendukung:
 
 Tester hanya melihat riwayat miliknya; Ketua Tim melihat riwayat seluruh tim.
 Hanya Ketua Tim yang dapat mengoreksi atau menghapus satu riwayat lewat tombol aksi;
-setiap perubahan masuk audit. Menghapus riwayat tertaut defect/AI meminta konfirmasi
+setiap perubahan masuk audit. Menghapus riwayat tertaut temuan/AI meminta konfirmasi
 tambahan dan hanya menghapus baris itu.
 
 PDF memuat seluruh hasil terfilter, bukan hanya halaman yang sedang terlihat.
@@ -247,15 +249,19 @@ Batas ekspor adalah 5.000 baris per file.
 
 ### 5.5 Fitur, Skenario Uji, dan Detail Fitur
 
-Halaman **Fitur** menampilkan daftar fitur dan statusnya.
+Halaman **Fitur** menampilkan daftar fitur dan statusnya. Gunakan filter
+**Proyek**, **Status**, **Verifikasi**, dan pencarian untuk menyaring daftar.
+Kolom **Berlaku untuk** menunjukkan apakah fitur berlaku di semua proyek atau
+hanya di proyek tertentu.
 
 - Tester dapat menambahkan usulan fitur. Usulan berstatus **Usulan baru** dan
   belum bisa dipakai untuk pengujian sampai Ketua Tim memverifikasinya.
 - Ketua Tim memverifikasi, mengedit, dan mengaktifkan/menonaktifkan fitur. Fitur
+  dapat berlaku di semua proyek atau dibatasi ke satu/beberapa proyek. Fitur
   yang sudah punya riwayat tidak bisa dihapus; nonaktifkan saja.
 - Buka detail fitur untuk melihat:
   - skenario uji,
-  - defect terkait,
+  - temuan terkait,
   - timeline semua sesi pengujian.
 
 Skenario uji berisi judul, langkah, hasil yang diharapkan, dan status aktif. Siapa pun
@@ -264,31 +270,32 @@ menghapusnya hanya bisa dilakukan pembuatnya atau Ketua Tim. Tombol
 **Nonaktifkan**/**Aktifkan** hanya tersedia untuk Ketua Tim dan tidak mengubah isi
 skenario uji.
 
-![Detail fitur](public/panduan/detail-fitur.webp "Detail fitur: ringkasan, skenario uji, defect, dan timeline.")
+![Detail fitur](public/panduan/detail-fitur.webp "Detail fitur: ringkasan, skenario uji, temuan, dan timeline.")
 
-### 5.6 Defect
+### 5.6 Temuan
 
-Hasil **Gagal** otomatis membuat satu defect berstatus **Terbuka** (`open`).
+Hasil **Gagal** otomatis membuat satu temuan berstatus **Terbuka** (`open`).
 
 Alur status:
 
 | Status | Arti | Bisa berubah ke |
 |---|---|---|
-| **Terbuka** (`open`) | Defect baru dari hasil Gagal. | Diperbaiki |
+| **Terbuka** (`open`) | Temuan baru dari hasil Gagal. | Diperbaiki |
 | **Diperbaiki** (`fixed`) | Perbaikan sudah dilakukan. | Terverifikasi, Dibuka kembali |
 | **Terverifikasi** (`verified`) | Perbaikan sudah dicek; hanya Ketua Tim yang dapat memverifikasi. | Selesai, Dibuka kembali |
-| **Selesai** (`closed`) | Defect selesai. | Dibuka kembali |
+| **Selesai** (`closed`) | Temuan selesai. | Dibuka kembali |
 | **Dibuka kembali** (`reopened`) | Masalah muncul lagi. | Diperbaiki |
 
-Semua pengguna dapat melihat semua defect, tetapi **status dan detail hanya
-dapat diubah oleh pembuat defect atau Ketua Tim**. Tombol **Detail** membuka isian
+Semua pengguna dapat melihat semua temuan, tetapi **status dan detail hanya
+dapat diubah oleh pembuat temuan atau Ketua Tim**. Tombol **Detail** membuka isian
 PIC, referensi perbaikan, dan catatan; mengosongkan isian akan menghapus
-nilainya. Perpindahan status dibatasi sesuai tabel di atas; misalnya, defect tidak bisa
+nilainya. Perpindahan status dibatasi sesuai tabel di atas; misalnya, temuan tidak bisa
 langsung dari Terbuka ke Selesai. Halaman ini mencatat siapa yang memverifikasi.
 
-Filter defect berdasarkan status dan fitur.
+Filter temuan berdasarkan **proyek**, **siklus**, **status**, **urgensi**,
+**fitur**, dan **pencarian**.
 
-![Daftar defect](public/panduan/defect.webp "Daftar defect dengan status, tingkat urgensi, dan aksi.")
+![Daftar temuan](public/panduan/defect.webp "Daftar temuan dengan status, tingkat urgensi, dan aksi.")
 
 ### 5.7 Notifikasi
 
@@ -299,15 +306,18 @@ Notifikasi yang dikirim:
 - permohonan uji ulang baru → semua Ketua Tim,
 - uji ulang disetujui atau ditolak (beserta alasan) → tester pemohon.
 
-Perubahan status defect dan impor **tidak** mengirim notifikasi.
+Perubahan status temuan dan impor **tidak** mengirim notifikasi.
 
 Jika dikonfigurasi administrator, notifikasi juga dikirim lewat email (ke
-penerima) dan Telegram (khusus Ketua Tim). Notifikasi in-app tetap menjadi sumber
-utama; Anda dapat menandai satu atau semua notifikasi sebagai dibaca.
+penerima). Notifikasi in-app tetap menjadi sumber utama; Anda dapat menandai satu atau semua notifikasi sebagai dibaca.
 
 ---
 
 ## 6. AI Test
+
+> AI Test memakai runner terpisah dari aplikasi. Jika run lama tertahan di
+> **Antrean AI**, runner mungkin belum dijalankan atau API key model belum diisi.
+> Hubungi administrator; pengujian manual tetap berjalan penuh.
 
 AI Test menjalankan pengujian otomatis terhadap **website target** memakai
 browser Chromium di runner eksternal. Hasilnya berupa **draft** yang harus Anda
@@ -457,8 +467,8 @@ yang memakai penyimpanan bukti (lihat bagian 11.1).
 
 ### 7.1 Proyek
 
-Buat dan kelola proyek. Fitur dihubungkan ke proyek; proyek yang masih dipakai
-tidak bisa dihapus.
+Buat dan kelola proyek. Fitur dapat berlaku untuk semua proyek atau dibatasi
+ke proyek tertentu; proyek yang masih dipakai tidak bisa dihapus.
 
 ### 7.2 Pengguna
 
@@ -479,12 +489,17 @@ untuk pengujian baru, tetapi data lama tetap tersimpan.
 ### 7.4 Siklus
 
 Buat siklus pengujian, pilih **proyek** (opsional), dan tentukan fitur yang
-termasuk di dalamnya. Jika proyek dipilih, daftar fitur untuk lingkup otomatis
-tersaring ke proyek itu.
+termasuk di dalamnya. Jika proyek dipilih, daftar fitur untuk lingkup menyaring
+ke fitur universal dan fitur yang berlaku untuk proyek itu.
 
 - Jika siklus memiliki daftar fitur, form hanya menampilkan fitur dalam lingkup.
+- Jika daftar fitur siklus dikosongkan, semua fitur aktif boleh diuji. Pilih fitur
+  secara eksplisit untuk membatasi siklus.
+- Satu fitur yang sama (mis. Login) dapat dipakai di beberapa siklus; tidak perlu
+  membuat fitur baru per siklus.
 - Memilih siklus di form pengujian juga menyaring daftar fitur ke proyek siklus.
 - Uji ulang dan Tugas Saya mengikuti kombinasi fitur + peran + siklus.
+- Gunakan filter **pencarian**, **status**, dan **proyek** di halaman Siklus.
 
 ### 7.5 Uji Ulang
 
@@ -505,7 +520,7 @@ konsisten agar riwayat tetap bermakna.
 
 Buka **Impor** dan ikuti langkah:
 
-1. Unduh template **CSV** atau **XLSX**.
+1. Unduh template **CSV** atau **XLSX** lewat tombol di halaman Impor.
 2. Pilih file `.xlsx` atau `.csv` (maks **2MB**, **5.000 baris**).
 3. Pilih **sheet** dan baris header.
 4. Periksa mapping kolom otomatis; ubah manual jika perlu.
@@ -517,16 +532,16 @@ Buka **Impor** dan ikuti langkah:
 Kolom yang didukung:
 
 `Tanggal`, `Email Tester`, `Fitur`, `Hasil`, `Peran`, `Siklus`, `Test Case`,
-`Severity` (tingkat urgensi), `Lingkungan`, `Diharapkan`, `Terjadi`, `Catatan`, `Bukti URL`,
+`Urgensi`, `Lingkungan`, `Diharapkan`, `Terjadi`, `Catatan`, `Bukti URL`,
 `Ulang`.
 
 Catatan:
 
 - Baris duplikat (baris yang sama) otomatis dilewati.
 - Impor yang sama tidak menggandakan data.
-- Hasil Gagal membuat defect dengan pembuat = tester pada baris tersebut.
+- Hasil Gagal membuat temuan dengan pembuat = tester pada baris tersebut.
   Nilai hasil yang diterima: `pass`/`fail` (Berhasil/Gagal). `critical` pada
-  kolom Severity otomatis dilebur menjadi `high`.
+  kolom Urgensi otomatis dilebur menjadi `high`.
 - Impor tidak mengirim notifikasi.
 - Riwayat impor tersedia untuk audit.
 
@@ -534,7 +549,7 @@ Catatan:
 
 Halaman **Aktivitas** menampilkan audit perubahan penting: master (fitur,
 proyek, peran uji, siklus, pengguna, skenario uji), pembuatan tautan reset,
-perubahan status defect, dan impor. Login dan keputusan persetujuan tidak
+perubahan status temuan, dan impor. Login dan keputusan persetujuan tidak
 dicatat di sini (keputusan persetujuan terlihat di halaman **Uji Ulang**).
 Gunakan pencarian dan filter aksi untuk menyaring.
 
@@ -568,7 +583,7 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 | Form uji ulang tidak bisa disimpan | Persetujuan belum ada/kedaluwarsa | Cek Uji Ulang; ajukan ulang |
 | Unggah bukti gagal | Penyimpanan bukti belum aktif / file bukan gambar / lebih dari 2MB | Hubungi administrator; gunakan PNG/JPEG/WebP/GIF maksimal 2MB |
 | Impor gagal | File lebih dari 2MB, lebih dari 5.000 baris, atau baris tidak valid | Pecah file, perbaiki error CSV |
-| AI Test lama `queued` | Runner tidak aktif | Hubungi administrator; runner mungkin belum berjalan |
+| AI Test lama `queued` | Runner tidak aktif / API key belum diisi | Hubungi administrator; runner mungkin belum berjalan |
 | AI Test Gagal `high demand` | Model gratis sedang sibuk | Ulangi atau ganti model |
 | AI Test langsung `error` target diblokir | Target metadata cloud/IP privat | Hubungi administrator; target internal hanya bisa diuji jika runner mengizinkannya |
 | AI Test timeout | Tujuan terlalu kompleks / model lambat | Sederhanakan tujuan, pakai login deterministik |
@@ -587,6 +602,8 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 - Satu akun hanya boleh memiliki satu sesi aktif.
 - Bukti gambar dibatasi 2MB per file.
 - AI Test tidak menjamin bisa menangani MFA/CAPTCHA/SSO.
+- AI Test membutuhkan runner terpisah dan API key model; tanpa itu antrean tidak
+  diproses.
 - Bukti disajikan lewat aplikasi (wajib login), tetapi bila Blob store tidak
   privat, file tetap memakai URL acak yang bisa dibuka siapa pun yang punya
   tautannya; hindari data sensitif.
@@ -608,3 +625,8 @@ internal tim.
   `EVIDENCE_ENCRYPTION_KEY` (minimal 20 karakter) untuk enkripsi bukti.
 - Target internal: `AI_RUNNER_ALLOW_PRIVATE_TARGETS=1` di runner; metadata cloud
   tetap ditolak.
+
+### 11.2 Referensi
+
+- `README.md` — konfigurasi server, deploy, dan operasional untuk administrator.
+- `PANDUAN-RINGKAS.md` — ringkasan alur harian.

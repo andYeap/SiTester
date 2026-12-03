@@ -223,7 +223,7 @@ export default function RiwayatTable({
     if (
       !window.confirm(
         `Hapus HANYA riwayat "${s.feature_name}" (${tanggal})?\n\n` +
-          "Riwayat lain, defect, dan AI run tidak ikut terhapus.",
+          "Riwayat lain, temuan, dan AI run tidak ikut terhapus.",
       )
     ) {
       return;

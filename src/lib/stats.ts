@@ -12,6 +12,7 @@ export type CycleScope = {
 export type DashboardStats = {
   range: StatsRange;
   cycle: string | null;
+  project: string | null;
   brief: string | null;
   scope: CycleScope | null;
   myTasks: {
@@ -44,7 +45,10 @@ export type DashboardStats = {
 
 export type Stats = DashboardStats;
 
-async function cycleScope(cycle: string | null): Promise<{ featureIds: number[]; brief: string | null }> {
+async function cycleScope(
+  cycle: string | null,
+  project: string | null,
+): Promise<{ featureIds: number[]; brief: string | null }> {
   if (!cycle) return { featureIds: [], brief: null };
   const [briefRow, rows] = await Promise.all([
     queryOne<{ brief: string | null }>(
@@ -53,8 +57,10 @@ async function cycleScope(cycle: string | null): Promise<{ featureIds: number[];
     ),
     query<{ feature_id: number }>(
       `SELECT cf.feature_id FROM cycle_features cf
-        JOIN test_cycles c ON c.id = cf.cycle_id WHERE c.name = $1`,
-      [cycle],
+        JOIN test_cycles c ON c.id = cf.cycle_id
+        JOIN features f ON f.id = cf.feature_id
+       WHERE c.name = $1 ${project ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $2))" : ""}`,
+      project ? [cycle, project] : [cycle],
     ),
   ]);
   return { featureIds: rows.map((r) => r.feature_id), brief: briefRow?.brief ?? null };
@@ -67,6 +73,7 @@ function scoped(
   userId: string,
   cycle: string | null,
   startIndex: number,
+  project: string | null,
 ): { cond: string; vals: unknown[] } {
   const conds: string[] = [];
   const vals: unknown[] = [];
@@ -79,6 +86,12 @@ function scoped(
     conds.push(`${alias}.test_cycle = $${i++}`);
     vals.push(cycle);
   }
+  if (project) {
+    conds.push(
+      `${alias}.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $${i++})`,
+    );
+    vals.push(project);
+  }
   return { cond: conds.length > 0 ? `AND ${conds.join(" AND ")}` : "", vals };
 }
 
@@ -87,6 +100,7 @@ export async function getDashboardStats(
   isKetua: boolean,
   range: StatsRange,
   cycle: string | null,
+  project: string | null = null,
 ): Promise<DashboardStats> {
   const today = todayString();
   const month = today.slice(0, 7) + "-01";
@@ -100,13 +114,13 @@ export async function getDashboardStats(
       params,
     ).then((r) => Number(r?.n ?? 0));
 
-  const m = scoped("s", isKetua, userId, cycle, 2);
-  const p = scoped("s", isKetua, userId, cycle, 2);
-  const f = scoped("s", isKetua, userId, cycle, 2);
+  const m = scoped("s", isKetua, userId, cycle, 2, project);
+  const p = scoped("s", isKetua, userId, cycle, 2, project);
+  const f = scoped("s", isKetua, userId, cycle, 2, project);
 
   // Gelombang 1: semua independen, dijalankan paralel.
   const [scopeInfo, total, pass, failBug, pending] = await Promise.all([
-    cycleScope(cycle),
+    cycleScope(cycle, project),
     count(
       `AND date_trunc('month', s.tested_at) = date_trunc('month', $1::date) ${m.cond}`,
       month,
@@ -123,28 +137,40 @@ export async function getDashboardStats(
       ...f.vals,
     ),
     queryOne<{ n: string }>(
-      `SELECT count(*)::text AS n FROM retest_requests
-        WHERE status='pending' AND expires_at > now()`,
+      `SELECT count(*)::text AS n FROM retest_requests r
+        JOIN features f ON f.id = r.feature_id
+       WHERE r.status='pending' AND r.expires_at > now()
+         ${project ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $1))" : ""}`,
+      project ? [project] : [],
     ),
   ]);
 
   const scopeIds = scopeInfo.featureIds;
 
-  const untestedPromise = cycle
-    ? queryOne<{ n: string }>(
-        scopeIds.length > 0
-          ? `SELECT count(*)::text AS n FROM features f WHERE f.is_active = true
-               AND f.id = ANY($2)
-               AND NOT EXISTS (SELECT 1 FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1)`
-          : `SELECT count(*)::text AS n FROM features f WHERE f.is_active = true
-               AND NOT EXISTS (SELECT 1 FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1)`,
-        scopeIds.length > 0 ? [cycle, scopeIds] : [cycle],
-      )
-    : queryOne<{ n: string }>(
-        `SELECT count(*)::text AS n FROM features f WHERE f.is_active = true
-           AND NOT EXISTS (SELECT 1 FROM test_sessions s WHERE s.feature_id = f.id)`,
-        [],
-      );
+  const untestedVals: unknown[] = [];
+  let untestedWhere = "f.is_active = true";
+  if (project) {
+    untestedVals.push(project);
+    untestedWhere += ` AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $${untestedVals.length}))`;
+  }
+  if (cycle) {
+    untestedVals.push(cycle);
+    untestedWhere += ` AND NOT EXISTS (
+      SELECT 1 FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $${untestedVals.length}
+    )`;
+  } else {
+    untestedWhere += ` AND NOT EXISTS (
+      SELECT 1 FROM test_sessions s WHERE s.feature_id = f.id
+    )`;
+  }
+  if (cycle && scopeIds.length > 0) {
+    untestedVals.push(scopeIds);
+    untestedWhere += ` AND f.id = ANY($${untestedVals.length})`;
+  }
+  const untestedPromise = queryOne<{ n: string }>(
+    `SELECT count(*)::text AS n FROM features f WHERE ${untestedWhere}`,
+    untestedVals,
+  );
 
   const scopePromise: Promise<CycleScope | null> = !cycle
     ? Promise.resolve(null)
@@ -161,7 +187,7 @@ export async function getDashboardStats(
           return { total, tested: total - names.length, untested: names.map((r) => r.name) };
         })();
 
-  const d = scoped("s", isKetua, userId, cycle, 2);
+  const d = scoped("s", isKetua, userId, cycle, 2, project);
   const dailyPromise = query<{ day: string; n: string }>(
     `SELECT s.tested_at::text AS day, count(*)::text AS n FROM test_sessions s
       WHERE s.tested_at >= $1::date ${d.cond}
@@ -169,7 +195,7 @@ export async function getDashboardStats(
     [startDate, ...d.vals],
   );
 
-  const g = scoped("s", isKetua, userId, cycle, 2);
+  const g = scoped("s", isKetua, userId, cycle, 2, project);
   const distPromise = query<{ result: string; n: string }>(
     `SELECT s.result, count(*)::text AS n FROM test_sessions s
       WHERE date_trunc('month', s.tested_at) = date_trunc('month', $1::date) ${g.cond}
@@ -180,30 +206,60 @@ export async function getDashboardStats(
   const perFeaturePromise = cycle
     ? query<{ name: string; count: string; last_result: string | null }>(
         `SELECT f.name,
-                (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1) AS count,
-                (SELECT s2.result FROM test_sessions s2 WHERE s2.feature_id = f.id AND s2.test_cycle = $1 ORDER BY s2.tested_at DESC, s2.id DESC LIMIT 1) AS last_result
-           FROM features f WHERE f.is_active = true
+                (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1 ${
+                  project
+                    ? "AND s.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $2)"
+                    : ""
+                }) AS count,
+                (SELECT s2.result FROM test_sessions s2 WHERE s2.feature_id = f.id AND s2.test_cycle = $1 ${
+                  project
+                    ? "AND s2.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $2)"
+                    : ""
+                } ORDER BY s2.tested_at DESC, s2.id DESC LIMIT 1) AS last_result
+           FROM features f WHERE f.is_active = true ${
+             project
+               ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $2))"
+               : ""
+           }
            ORDER BY (SELECT count(*) FROM test_sessions s WHERE s.feature_id = f.id AND s.test_cycle = $1) DESC
            LIMIT 10`,
-        [cycle],
+        project ? [cycle, project] : [cycle],
       )
     : query<{ name: string; count: string; last_result: string | null }>(
         `SELECT f.name,
-                (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id) AS count,
-                (SELECT s2.result FROM test_sessions s2 WHERE s2.feature_id = f.id ORDER BY s2.tested_at DESC, s2.id DESC LIMIT 1) AS last_result
-           FROM features f WHERE f.is_active = true
+                (SELECT count(*)::text FROM test_sessions s WHERE s.feature_id = f.id ${
+                  project
+                    ? "AND s.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $1)"
+                    : ""
+                }) AS count,
+                (SELECT s2.result FROM test_sessions s2 WHERE s2.feature_id = f.id ${
+                  project
+                    ? "AND s2.test_cycle IN (SELECT name FROM test_cycles WHERE project_name = $1)"
+                    : ""
+                } ORDER BY s2.tested_at DESC, s2.id DESC LIMIT 1) AS last_result
+           FROM features f WHERE f.is_active = true ${
+             project
+               ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $1))"
+               : ""
+           }
            ORDER BY (SELECT count(*) FROM test_sessions s WHERE s.feature_id = f.id) DESC
            LIMIT 10`,
+        project ? [project] : [],
       );
 
   // ===== Tugas Saya =====
   const taskVals: unknown[] = [userId];
+  const taskParam = (value: unknown) => {
+    taskVals.push(value);
+    return `$${taskVals.length}`;
+  };
   let taskWhere = "";
+  if (project)
+    taskWhere += ` AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = ${taskParam(project)}))`;
   if (cycle) {
-    taskVals.push(cycle);
     taskWhere += ` AND NOT EXISTS (
       SELECT 1 FROM test_sessions s
-       WHERE s.feature_id = f.id AND s.user_id = $1 AND s.test_cycle = $2
+       WHERE s.feature_id = f.id AND s.user_id = $1 AND s.test_cycle = ${taskParam(cycle)}
     )`;
   } else {
     taskWhere += ` AND NOT EXISTS (
@@ -212,8 +268,7 @@ export async function getDashboardStats(
     )`;
   }
   if (cycle && scopeIds.length > 0) {
-    taskVals.push(scopeIds);
-    taskWhere += ` AND f.id = ANY($${taskVals.length})`;
+    taskWhere += ` AND f.id = ANY(${taskParam(scopeIds)})`;
   }
 
   const untestedFeaturesPromise = query<{ id: number; name: string }>(
@@ -234,22 +289,29 @@ export async function getDashboardStats(
        FROM retest_requests r
        JOIN features f ON f.id = r.feature_id
       WHERE r.user_id=$1 AND r.status='pending'
+        ${project ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $2))" : ""}
       ORDER BY r.created_at DESC LIMIT 10`,
-    [userId],
+    project ? [userId, project] : [userId],
   );
 
   const readyPromise = queryOne<{ n: string }>(
-    `SELECT count(*)::text AS n FROM retest_approvals
-      WHERE requested_by=$1 AND used_at IS NULL
-        AND (expires_at IS NULL OR expires_at > now())`,
-    [userId],
+    `SELECT count(*)::text AS n FROM retest_approvals ra
+       JOIN features f ON f.id = ra.feature_id
+      WHERE ra.requested_by=$1 AND ra.used_at IS NULL
+        AND (ra.expires_at IS NULL OR ra.expires_at > now())
+        ${project ? "AND (f.is_universal OR EXISTS (SELECT 1 FROM feature_projects fp JOIN projects p ON p.id = fp.project_id WHERE fp.feature_id = f.id AND p.name = $2))" : ""}`,
+    project ? [userId, project] : [userId],
   );
 
   const defectVals: unknown[] = [];
   let defectScope = "";
   if (cycle && scopeIds.length > 0) {
     defectVals.push(scopeIds);
-    defectScope = ` AND d.feature_id = ANY($${defectVals.length})`;
+    defectScope += ` AND d.feature_id = ANY($${defectVals.length})`;
+  }
+  if (project) {
+    defectVals.push(project);
+    defectScope += ` AND d.session_id IN (SELECT s2.id FROM test_sessions s2 JOIN test_cycles tc2 ON tc2.name = s2.test_cycle WHERE tc2.project_name = $${defectVals.length})`;
   }
   const openDefectsPromise = query<{
     id: number;
@@ -308,6 +370,7 @@ export async function getDashboardStats(
   return {
     range,
     cycle,
+    project,
     brief: scopeInfo.brief,
     scope,
     myTasks: {

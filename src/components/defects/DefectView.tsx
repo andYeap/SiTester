@@ -9,6 +9,8 @@ type Defect = {
   id: number;
   feature_id: number;
   feature_name: string;
+  project_name: string | null;
+  test_cycle: string | null;
   title: string;
   severity: string | null;
   status: string;
@@ -21,6 +23,14 @@ type Defect = {
   verified_at: string | null;
   created_at: string;
 };
+
+type FeatureOption = {
+  id: number;
+  name: string;
+  is_universal: boolean;
+  project_names: string[];
+};
+type CycleOption = { name: string; project_name: string | null };
 
 const STATUSES = ["open", "reopened", "fixed", "verified", "closed"];
 
@@ -46,7 +56,13 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
   const [defects, setDefects] = useState<Defect[]>([]);
   const [status, setStatus] = useState("");
   const [featureId, setFeatureId] = useState("");
-  const [features, setFeatures] = useState<{ id: number; name: string }[]>([]);
+  const [project, setProject] = useState("");
+  const [cycle, setCycle] = useState("");
+  const [severity, setSeverity] = useState("");
+  const [q, setQ] = useState("");
+  const [appliedQ, setAppliedQ] = useState("");
+  const [features, setFeatures] = useState<FeatureOption[]>([]);
+  const [cycles, setCycles] = useState<CycleOption[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,17 +80,21 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
       const sp = new URLSearchParams();
       if (status) sp.set("status", status);
       if (featureId) sp.set("feature_id", featureId);
+      if (project) sp.set("project", project);
+      if (cycle) sp.set("cycle", cycle);
+      if (severity) sp.set("severity", severity);
+      if (appliedQ) sp.set("q", appliedQ);
       const res = await fetch(`/api/v1/defects?${sp}`);
       const data = (await res.json()) as { defects?: Defect[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal memuat defect.");
+      if (!res.ok) throw new Error(data.error ?? "Gagal memuat temuan.");
       setDefects(data.defects ?? []);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memuat defect.");
+      setError(e instanceof Error ? e.message : "Gagal memuat temuan.");
     } finally {
       setLoading(false);
     }
-  }, [status, featureId]);
+  }, [status, featureId, project, cycle, severity, appliedQ]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -84,9 +104,11 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
   useEffect(() => {
     fetch("/api/v1/features")
       .then((r) => r.json())
-      .then((d: { features?: { id: number; name: string }[] }) =>
-        setFeatures(d.features ?? []),
-      )
+      .then((d: { features?: FeatureOption[] }) => setFeatures(d.features ?? []))
+      .catch(() => undefined);
+    fetch("/api/v1/test-cycles")
+      .then((r) => r.json())
+      .then((d: { cycles?: CycleOption[] }) => setCycles(d.cycles ?? []))
       .catch(() => undefined);
   }, []);
 
@@ -101,11 +123,11 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
         body: JSON.stringify({ status: next }),
       });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui defect.");
-      setInfo(`Defect "${d.title}" → ${statusLabel(next)}.`);
+      if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui temuan.");
+      setInfo(`Temuan "${d.title}" → ${statusLabel(next)}.`);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memperbarui defect.");
+      setError(e instanceof Error ? e.message : "Gagal memperbarui temuan.");
     }
   }
 
@@ -136,12 +158,12 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
         }),
       });
       const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui detail defect.");
-      setInfo("Detail defect diperbarui.");
+      if (!res.ok) throw new Error(data.error ?? "Gagal memperbarui detail temuan.");
+      setInfo("Detail temuan diperbarui.");
       setDetail(null);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal memperbarui detail defect.");
+      setError(e instanceof Error ? e.message : "Gagal memperbarui detail temuan.");
     } finally {
       setDetailBusy(false);
     }
@@ -150,7 +172,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
   async function remove(d: Defect) {
     if (
       !window.confirm(
-        `Hapus HANYA defect "${d.title}"?\n\nRiwayat pengujian tidak ikut terhapus.`,
+        `Hapus HANYA temuan "${d.title}"?\n\nRiwayat pengujian tidak ikut terhapus.`,
       )
     ) {
       return;
@@ -164,7 +186,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
       if (res.status === 409) {
         if (
           !window.confirm(
-            `${data?.error ?? "Defect ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus defect ini?`,
+            `${data?.error ?? "Temuan ini sebaiknya tidak dihapus langsung."}\n\nTetap hapus temuan ini?`,
           )
         ) {
           return;
@@ -172,11 +194,11 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
         res = await fetch(`/api/v1/defects/${d.id}?force=1`, { method: "DELETE" });
         data = (await res.json().catch(() => null)) as { error?: string } | null;
       }
-      if (!res.ok) throw new Error(data?.error ?? "Gagal menghapus defect.");
-      setInfo(`Defect "${d.title}" dihapus.`);
+      if (!res.ok) throw new Error(data?.error ?? "Gagal menghapus temuan.");
+      setInfo(`Temuan "${d.title}" dihapus.`);
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Gagal menghapus defect.");
+      setError(e instanceof Error ? e.message : "Gagal menghapus temuan.");
     } finally {
       setLoading(false);
     }
@@ -185,9 +207,9 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="page-title">Defect</h1>
+        <h1 className="page-title">Temuan</h1>
         <p className="page-subtitle">
-          Setiap hasil Gagal otomatis tercatat sebagai defect (bug). Alur status: Terbuka → Diperbaiki → Terverifikasi → Selesai.
+          Setiap hasil Gagal otomatis tercatat sebagai temuan. Alur status: Terbuka → Diperbaiki → Terverifikasi → Selesai.
           {isKetua ? " Hanya ketua tim yang dapat memverifikasi." : ""}
         </p>
       </div>
@@ -195,20 +217,64 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
       {error && <div className="alert-err" role="alert">{error}</div>}
       {info && <div className="alert-ok" role="status">{info}</div>}
 
-      <div className="card flex flex-wrap items-end gap-3 p-4">
-        <div>
-          <label htmlFor="defect-status" className="label text-xs">Status</label>
-          <select id="defect-status" value={status} onChange={(e) => setStatus(e.target.value)} className="input">
-            <option value="">Semua</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="defect-feature" className="label text-xs">Fitur</label>
-          <select id="defect-feature" value={featureId} onChange={(e) => setFeatureId(e.target.value)} className="input">
-            <option value="">Semua</option>
-            {features.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-          </select>
+      <div className="card space-y-3 p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="defect-project" className="label text-xs">Proyek</label>
+            <select id="defect-project" value={project} onChange={(e) => { setProject(e.target.value); setCycle(""); setFeatureId(""); }} className="input">
+              <option value="">Semua</option>
+              {[...new Set(cycles.map((c) => c.project_name).filter((p): p is string => Boolean(p)))].sort().map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="defect-cycle" className="label text-xs">Siklus</label>
+            <select id="defect-cycle" value={cycle} onChange={(e) => setCycle(e.target.value)} className="input">
+              <option value="">Semua</option>
+              {cycles
+                .filter((c) => !project || c.project_name === project)
+                .map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="defect-status" className="label text-xs">Status</label>
+            <select id="defect-status" value={status} onChange={(e) => setStatus(e.target.value)} className="input">
+              <option value="">Semua</option>
+              {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="defect-severity" className="label text-xs">Urgensi</label>
+            <select id="defect-severity" value={severity} onChange={(e) => setSeverity(e.target.value)} className="input">
+              <option value="">Semua</option>
+              {["high", "medium", "low"].map((s) => <option key={s} value={s}>{severityLabel(s)}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="defect-feature" className="label text-xs">Fitur</label>
+            <select id="defect-feature" value={featureId} onChange={(e) => setFeatureId(e.target.value)} className="input">
+              <option value="">Semua</option>
+              {features.filter((f) => !project || f.is_universal || f.project_names.includes(project)).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+          </div>
+          <form
+            className="sm:col-span-2 lg:col-span-3"
+            onSubmit={(e) => { e.preventDefault(); setAppliedQ(q.trim()); }}
+          >
+            <label htmlFor="defect-q" className="label text-xs">Cari temuan</label>
+            <div className="flex gap-2">
+              <input
+                id="defect-q"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Judul, fitur, atau PIC"
+                maxLength={100}
+                className="input"
+              />
+              <button type="submit" className="btn-soft">Cari</button>
+            </div>
+          </form>
         </div>
         <button onClick={() => { setLoading(true); void load(); }} className="btn-soft">Muat ulang</button>
       </div>
@@ -216,7 +282,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
       <div className="card overflow-hidden">
         <div className="table-scroll">
           <table className="w-full text-sm table-cards table-sticky-actions">
-            <caption className="sr-only">Daftar defect</caption>
+            <caption className="sr-only">Daftar temuan</caption>
             <thead className="table-head">
               <tr>
                 <th scope="col" className="table-th">Fitur</th>
@@ -231,7 +297,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
               {loading ? (
                 <tr><td colSpan={6} className="px-4 py-3"><div className="skeleton h-6" /></td></tr>
               ) : defects.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-6 text-center text-neutral-500">Tidak ada defect pada filter ini.</td></tr>
+                <tr><td colSpan={6} className="px-4 py-6 text-center text-neutral-500">Tidak ada temuan pada filter ini.</td></tr>
               ) : (
                 defects.map((d) => (
                   <Fragment key={d.id}>
@@ -240,6 +306,10 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                         <Link href={`/fitur/${d.feature_id}`} className="font-medium text-neutral-900 underline-offset-2 hover:underline">
                           {d.feature_name}
                         </Link>
+                        <div className="text-xs text-neutral-500">
+                          {d.project_name ?? "Tanpa proyek"}
+                          {d.test_cycle ? ` · ${d.test_cycle}` : ""}
+                        </div>
                         <div className="text-xs text-neutral-500">{new Date(d.created_at).toLocaleDateString("id-ID")}</div>
                       </td>
                       <td data-label="Temuan" className="px-4 py-3 text-neutral-700">
@@ -251,7 +321,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                       </td>
                       <td data-label="Ubah status" className="px-4 py-3">
                         <select
-                          aria-label={`Ubah status defect ${d.title}`}
+                          aria-label={`Ubah status temuan ${d.title}`}
                           value={d.status}
                           disabled={!canManage(d)}
                           title={!canManage(d) ? "Hanya pelapor atau ketua tim yang dapat mengubah status." : undefined}
@@ -357,7 +427,7 @@ export default function DefectView({ isKetua, userId }: { isKetua: boolean; user
                               </>
                             ) : (
                               <p className="text-xs text-neutral-500">
-                                Hanya pelapor defect atau ketua tim yang dapat mengubah detail ini.
+                                Hanya pelapor temuan atau ketua tim yang dapat mengubah detail ini.
                               </p>
                             )}
                           </div>

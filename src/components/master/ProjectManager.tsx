@@ -108,7 +108,7 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
       <form onSubmit={submit} className="card flex flex-wrap items-end gap-3 p-4">
         <div>
           <label htmlFor="proyek-nama" className="label text-xs">Nama proyek</label>
-          <input id="proyek-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="cth: Lensa-ASN" className="input" />
+          <input id="proyek-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} placeholder="cth: Aplikasi Utama" className="input" />
         </div>
         <button className="btn-dark">{editing ? "Simpan" : "+ Tambah"}</button>
         {editing && (

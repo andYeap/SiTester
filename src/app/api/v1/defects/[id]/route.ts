@@ -22,7 +22,7 @@ export async function PATCH(
   const user = await needUser();
   if (!user) return err("Unauthorized", 401);
   const id = parsePositiveInt((await params).id);
-  if (id === null) return err("Defect tidak ditemukan.", 404);
+  if (id === null) return err("Temuan tidak ditemukan.", 404);
 
   const existing = await queryOne<{
     id: number;
@@ -31,7 +31,7 @@ export async function PATCH(
     title: string;
     created_by: string;
   }>(`SELECT id, status, feature_id, title, created_by FROM defects WHERE id=$1`, [id]);
-  if (!existing) return err("Defect tidak ditemukan.", 404);
+  if (!existing) return err("Temuan tidak ditemukan.", 404);
   if (user.role !== "ketua_tim" && existing.created_by !== user.id) {
     return err("Forbidden", 403);
   }
@@ -46,7 +46,7 @@ export async function PATCH(
   const status =
     typeof body?.status === "string" ? body.status : existing.status;
   if (!STATUSES.includes(status)) {
-    return err("Status defect tidak valid.", 422);
+    return err("Status temuan tidak valid.", 422);
   }
   if (
     status !== existing.status &&
@@ -59,7 +59,7 @@ export async function PATCH(
   }
   const becameVerified = status === "verified" && existing.status !== "verified";
   if (becameVerified && user.role !== "ketua_tim") {
-    return err("Hanya ketua tim yang dapat memverifikasi defect.", 403);
+    return err("Hanya ketua tim yang dapat memverifikasi temuan.", 403);
   }
 
   const has = (key: "assignee" | "fix_reference" | "note") =>
@@ -128,21 +128,21 @@ export async function DELETE(
   const ketua = await needKetua();
   if (!ketua) return err("Forbidden", 403);
   const id = parsePositiveInt((await params).id);
-  if (id === null) return err("Defect tidak ditemukan.", 404);
+  if (id === null) return err("Temuan tidak ditemukan.", 404);
   const force = new URL(request.url).searchParams.get("force") === "1";
 
   const existing = await queryOne<{ id: number; title: string; status: string }>(
     `SELECT id, title, status FROM defects WHERE id=$1`,
     [id],
   );
-  if (!existing) return err("Defect tidak ditemukan.", 404);
+  if (!existing) return err("Temuan tidak ditemukan.", 404);
 
   // Defect yang sudah diverifikasi/ditutup adalah bukti hasil kerja;
   // jangan hapus diam-diam.
   if (!force && (existing.status === "verified" || existing.status === "closed")) {
     return err(
-      `Defect berstatus ${existing.status} sebaiknya tidak dihapus langsung. ` +
-        "Ulangi dengan ?force=1 bila tetap ingin menghapus defect ini saja.",
+      `Temuan berstatus ${existing.status} sebaiknya tidak dihapus langsung. ` +
+        "Ulangi dengan ?force=1 bila tetap ingin menghapus temuan ini saja.",
       409,
     );
   }
@@ -151,7 +151,7 @@ export async function DELETE(
     `DELETE FROM defects WHERE id=$1 RETURNING id, title, status`,
     [id],
   );
-  if (!removed) return err("Defect tidak ditemukan.", 404);
+  if (!removed) return err("Temuan tidak ditemukan.", 404);
 
   await audit({
     actorId: ketua.id,
