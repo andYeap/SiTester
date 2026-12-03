@@ -178,7 +178,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
           </div>
           <div className="space-y-4">
             <div>
-              <label htmlFor="siklus-proyek" className="label">Proyek <span className="font-normal text-neutral-500">(opsional)</span></label>
+              <label htmlFor="siklus-proyek" className="label">Proyek siklus <span className="font-normal text-neutral-500">(opsional)</span></label>
               <select id="siklus-proyek" value={projectName} onChange={(e) => {
                 const p = e.target.value;
                 setProjectName(p);
@@ -191,7 +191,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                   );
                 }
               }} className="input">
-                <option value="">Semua proyek</option>
+                <option value="">Tidak terikat proyek</option>
                 {projects.map((p) => (
                   <option key={p} value={p}>{p}</option>
                 ))}
@@ -270,7 +270,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
             <thead className="table-head">
               <tr>
                 <th scope="col" className="table-th">Nama</th>
-                <th scope="col" className="table-th">Proyek</th>
+                <th scope="col" className="table-th">Proyek siklus</th>
                 <th scope="col" className="table-th">Status</th>
                 <th scope="col" className="table-th">Jumlah Uji</th>
                 <th scope="col" className="table-th text-right">Aksi</th>
@@ -285,7 +285,7 @@ export default function CycleManager({ initialCycles, initialFeatures, projects 
                       {c.description ?? "Tanpa deskripsi"} · {c.scope_count > 0 ? `${c.scope_count} fitur` : "Semua fitur"}
                     </div>
                   </td>
-                  <td data-label="Proyek" className="px-4 py-3 text-neutral-600">{c.project_name ?? "Semua proyek"}</td>
+                  <td data-label="Proyek siklus" className="px-4 py-3 text-neutral-600">{c.project_name ?? "Tidak terikat proyek"}</td>
                   <td data-label="Status" className="px-4 py-3">
                     <button
                       onClick={() => toggle(c)}

@@ -106,7 +106,8 @@ catatan.
   lewat tombol unduh di halaman Impor. Pratinjau dan pemetaan kolom tersedia
   sebelum data disimpan. Impor tidak mengirim notifikasi.
 - **Master Fitur**: filter proyek, status, verifikasi, dan pencarian. Kolom
-  **Berlaku untuk** menunjukkan cakupan fitur: semua proyek atau proyek tertentu.
+  **Cakupan proyek** menunjukkan cakupan fitur: semua proyek atau proyek tertentu.
+  Fitur dengan cakupan **Semua proyek** tetap tampil saat filter proyek dipakai.
 - **Siklus**: filter pencarian, status, dan proyek. Fitur yang sama (mis. Login)
   dapat dipakai di beberapa siklus tanpa membuat fitur baru.
 
