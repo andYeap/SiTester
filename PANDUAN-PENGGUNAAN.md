@@ -251,13 +251,14 @@ Batas ekspor adalah 5.000 baris per file.
 
 Halaman **Fitur** menampilkan daftar fitur dan statusnya. Gunakan filter
 **Proyek**, **Status**, **Verifikasi**, dan pencarian untuk menyaring daftar.
-Kolom **Berlaku untuk** menunjukkan apakah fitur berlaku di semua proyek atau
-hanya di proyek tertentu.
+Kolom **Cakupan proyek** menunjukkan apakah fitur tersedia di semua proyek atau
+hanya di proyek tertentu. Saat filter proyek dipilih, fitur dengan cakupan
+**Semua proyek** tetap ditampilkan.
 
 - Tester dapat menambahkan usulan fitur. Usulan berstatus **Usulan baru** dan
   belum bisa dipakai untuk pengujian sampai Ketua Tim memverifikasinya.
 - Ketua Tim memverifikasi, mengedit, dan mengaktifkan/menonaktifkan fitur. Fitur
-  dapat berlaku di semua proyek atau dibatasi ke satu/beberapa proyek. Fitur
+  dapat tersedia di semua proyek atau dibatasi ke satu/beberapa proyek. Fitur
   yang sudah punya riwayat tidak bisa dihapus; nonaktifkan saja.
 - Buka detail fitur untuk melihat:
   - skenario uji,

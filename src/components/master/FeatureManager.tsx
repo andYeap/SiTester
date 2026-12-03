@@ -29,12 +29,28 @@ type Feature = {
   test_count: number;
 };
 
-const availability = (f: Feature) =>
-  f.is_universal
-    ? "Semua proyek"
-    : f.project_names.length > 0
-      ? f.project_names.join(", ")
-      : "Belum ada proyek";
+function ScopeBadges({ feature }: { feature: Feature }) {
+  if (feature.is_universal) {
+    return <span className="badge badge-outline">Semua proyek</span>;
+  }
+  if (feature.project_names.length === 0) {
+    return <span className="badge badge-bug">Belum dipilih</span>;
+  }
+  const shown = feature.project_names.slice(0, 2);
+  const rest = feature.project_names.length - shown.length;
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      {shown.map((name) => (
+        <span key={name} className="badge badge-neutral">{name}</span>
+      ))}
+      {rest > 0 && (
+        <span className="badge badge-neutral" title={feature.project_names.join(", ")}>
+          +{rest} proyek
+        </span>
+      )}
+    </span>
+  );
+}
 
 export default function FeatureManager({ isKetua, initialFeatures, initialProjects }: { isKetua: boolean; initialFeatures: Feature[]; initialProjects: { id: number; name: string }[] }) {
   const [features, setFeatures] = useState<Feature[]>(initialFeatures);
@@ -178,9 +194,9 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
           <input id="fitur-nama" value={name} onChange={(e) => setName(e.target.value)} required maxLength={255} placeholder="cth: Login admin" className="input" />
         </div>
         <div>
-          <label htmlFor="fitur-berlaku" className="label text-xs">Berlaku untuk</label>
+          <label htmlFor="fitur-cakupan" className="label text-xs">Cakupan proyek</label>
           <select
-            id="fitur-berlaku"
+            id="fitur-cakupan"
             value={universal ? "all" : "specific"}
             onChange={(e) => setUniversal(e.target.value === "all")}
             className="input"
@@ -188,6 +204,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             <option value="all">Semua proyek</option>
             <option value="specific">Proyek tertentu</option>
           </select>
+          {universal && <p className="hint mt-1">Fitur akan muncul di semua proyek.</p>}
         </div>
         {!universal && (
           <fieldset className="w-full">
@@ -248,6 +265,11 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             <option value="no">Usulan baru</option>
           </select>
         </div>
+        {filterProject && (
+          <p className="hint sm:col-span-2 lg:col-span-4">
+            Termasuk fitur dengan cakupan “Semua proyek”.
+          </p>
+        )}
       </div>
       <div className="card overflow-hidden">
         <div className="table-scroll">
@@ -256,7 +278,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
             <thead className="table-head">
               <tr>
                 <th scope="col" className="table-th">Nama</th>
-                <th scope="col" className="table-th">Berlaku untuk</th>
+                <th scope="col" className="table-th">Cakupan proyek</th>
                 <th scope="col" className="table-th">Status</th>
                 <th scope="col" className="table-th">Verifikasi</th>
                 <th scope="col" className="table-th">Uji</th>
@@ -267,7 +289,7 @@ export default function FeatureManager({ isKetua, initialFeatures, initialProjec
               {filteredFeatures.map((f) => (
                 <tr key={f.id} className="transition hover:bg-soft/60">
                   <td data-label="Nama" className="px-4 py-3 font-medium text-neutral-800">{f.name}</td>
-                  <td data-label="Berlaku untuk" className="px-4 py-3 text-neutral-600">{availability(f)}</td>
+                  <td data-label="Cakupan proyek" className="px-4 py-3 text-neutral-600"><ScopeBadges feature={f} /></td>
                   <td data-label="Status" className="px-4 py-3">
                     {isKetua ? (
                       <button onClick={() => toggle(f)} aria-pressed={f.is_active} className={`badge relative transition after:absolute after:-inset-3 after:content-[''] hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 ${f.is_active ? "badge-pass" : "badge-neutral"}`}>

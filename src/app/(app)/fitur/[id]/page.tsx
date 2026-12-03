@@ -125,10 +125,10 @@ export default async function FeatureDetailPage({
           <h1 className="page-title mt-1">{feature.name}</h1>
           <p className="page-subtitle">
             {feature.is_universal
-              ? "Semua proyek"
+              ? "Cakupan: Semua proyek"
               : feature.project_names.length > 0
-                ? feature.project_names.join(", ")
-                : "Belum ada proyek"}
+                ? `Cakupan: ${feature.project_names.join(", ")}`
+                : "Cakupan: Belum dipilih"}
             {feature.description ? ` · ${feature.description}` : ""}
           </p>
         </div>
