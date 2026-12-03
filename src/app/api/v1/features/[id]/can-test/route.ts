@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { err, needUser } from "@/lib/api";
 import { query, queryOne } from "@/lib/db";
+import { featureAvailableForCycle } from "@/lib/feature-scope";
 import { canTest } from "@/lib/retest";
 import { parsePositiveInt } from "@/lib/validation";
 
@@ -51,6 +52,17 @@ export async function GET(
       [cycle],
     );
     if (!cyc) return err("Siklus tidak valid.", 422);
+
+    if (!(await featureAvailableForCycle(featureId, cycle))) {
+      return NextResponse.json({
+        allowed: false,
+        requiresApproval: false,
+        warning: `Fitur ini hanya berlaku untuk proyek tertentu dan tidak tersedia di siklus "${cycle}".`,
+        lastResult: null,
+        hasPendingRequest: false,
+        duplicateWarning: null,
+      });
+    }
 
     const scoped = await queryOne<{ n: string }>(
       `SELECT count(*)::text AS n FROM cycle_features cf

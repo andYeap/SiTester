@@ -28,8 +28,8 @@ const pool = new Pool({
 
 const passwordHash = await hashPassword("password");
 
-// Proyek seed harus ada dulu: migrasi 0003 menegakkan FK
-// features.project_name -> projects(name).
+// Proyek seed harus ada dulu: fitur demo dibatasi ke Proyek Utama lewat
+// feature_projects.
 await pool.query(
   `INSERT INTO projects (name, is_active) VALUES ('Proyek Utama', true)
    ON CONFLICT (name) DO NOTHING`,
@@ -59,10 +59,21 @@ const features = [
 ];
 
 for (const [name, description, project] of features) {
+  let feature = await pool.query(`SELECT id FROM features WHERE name=$1 LIMIT 1`, [
+    name,
+  ]);
+  if (feature.rowCount === 0) {
+    feature = await pool.query(
+      `INSERT INTO features (name, description, is_universal, is_active, verified)
+       VALUES ($1,$2,false,true,true) RETURNING id`,
+      [name, description],
+    );
+  }
   await pool.query(
-    `INSERT INTO features (name, description, project_name, is_active, verified)
-     VALUES ($1,$2,$3,true,true) ON CONFLICT DO NOTHING`,
-    [name, description, project],
+    `INSERT INTO feature_projects (feature_id, project_id)
+     SELECT $1, id FROM projects WHERE name=$2
+     ON CONFLICT DO NOTHING`,
+    [feature.rows[0].id, project],
   );
 }
 

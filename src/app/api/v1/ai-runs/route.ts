@@ -7,6 +7,7 @@ import {
 } from "@/lib/ai-credentials";
 import { dispatchAiRunner } from "@/lib/ai-runner-dispatch";
 import { query, queryOne, withTransaction } from "@/lib/db";
+import { featureAvailableForCycle } from "@/lib/feature-scope";
 
 const MAX_PENDING = 3;
 
@@ -190,6 +191,9 @@ export async function POST(request: Request) {
   if (!feature) return err("Fitur tidak aktif/tidak ditemukan.", 422);
   if (!roleOk) return err("Peran pengujian tidak valid.", 422);
   if (cycle && !cycleOk) return err("Siklus tidak valid/nonaktif.", 422);
+  if (cycle && !(await featureAvailableForCycle(featureId, cycle))) {
+    return err(`Fitur ini hanya berlaku untuk proyek tertentu dan tidak tersedia di siklus "${cycle}".`, 422);
+  }
 
   if (cycle) {
     const [scopeCount, inScope] = await Promise.all([

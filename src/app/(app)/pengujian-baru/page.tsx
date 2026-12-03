@@ -15,8 +15,20 @@ export default async function PengujianBaruPage({
   const sp = await searchParams;
 
   const [features, roles, cycles, projects] = await Promise.all([
-    query<{ id: number; name: string; project_name: string | null; description: string | null }>(
-      `SELECT id, name, project_name, description FROM features WHERE is_active = true ORDER BY name`,
+    query<{
+      id: number;
+      name: string;
+      is_universal: boolean;
+      projects: string[];
+      description: string | null;
+    }>(
+      `SELECT f.id, f.name, f.is_universal, f.description,
+              coalesce((
+                SELECT array_agg(p.name ORDER BY p.name)
+                  FROM feature_projects fp JOIN projects p ON p.id = fp.project_id
+                 WHERE fp.feature_id = f.id
+              ), '{}') AS projects
+         FROM features f WHERE f.is_active = true ORDER BY f.name`,
     ),
     query<{ name: string; label: string }>(
       `SELECT name, label FROM testing_roles WHERE is_active = true ORDER BY label`,

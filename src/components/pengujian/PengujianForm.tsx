@@ -10,7 +10,13 @@ import { todayString } from "@/lib/time";
 import { draftKeyFor } from "@/lib/draft";
 import FeatureCombobox from "./FeatureCombobox";
 
-type Feature = { id: number; name: string; project_name: string | null; description: string | null };
+type Feature = {
+  id: number;
+  name: string;
+  is_universal: boolean;
+  projects: string[];
+  description: string | null;
+};
 type Role = { name: string; label: string };
 type Cycle = { name: string; project_name?: string | null };
 type TestCase = { id: number; title: string };
@@ -106,22 +112,28 @@ export default function PengujianForm({
   const [roles] = useState<Role[]>(initialRoles);
   const [cycles] = useState<Cycle[]>(initialCycles);
   const [projectFilter, setProjectFilter] = useState("");
+  const [cycleProject, setCycleProject] = useState("");
   const [cycleBrief, setCycleBrief] = useState<string | null>(null);
   const [scopeIds, setScopeIds] = useState<Array<number | string> | null>(null);
-  const projects = useMemo(() => {
-    const names = new Set(initialProjects.map((p) => p.name));
-    for (const f of features) {
-      if (f.project_name && f.project_name.trim() !== "") names.add(f.project_name);
-    }
-    return [...names].sort((a, b) => a.localeCompare(b, "id"));
-  }, [initialProjects, features]);
-  const scopedFeatures = useMemo(
+  const projects = useMemo(
     () =>
-      scopeIds === null
-        ? features
-        : features.filter((f) => scopeIds.some((id) => String(id) === String(f.id))),
-    [features, scopeIds],
+      [...new Set(initialProjects.map((p) => p.name))].sort((a, b) =>
+        a.localeCompare(b, "id"),
+      ),
+    [initialProjects],
   );
+  const scopedFeatures = useMemo(() => {
+    let list = features;
+    if (scopeIds !== null) {
+      list = list.filter((f) => scopeIds.some((id) => String(id) === String(f.id)));
+    }
+    if (cycleProject) {
+      list = list.filter(
+        (f) => f.is_universal || f.projects.includes(cycleProject),
+      );
+    }
+    return list;
+  }, [features, scopeIds, cycleProject]);
 
   const [testedAt, setTestedAt] = useState(today());
   const [isRetest, setIsRetest] = useState(false);
@@ -185,6 +197,7 @@ export default function PengujianForm({
   async function loadCycleInfo(name: string) {
     setCycleBrief(null);
     setScopeIds(null);
+    setCycleProject("");
     if (!name) return;
     try {
       const res = await fetch("/api/v1/test-cycles");
@@ -196,6 +209,7 @@ export default function PengujianForm({
       if (!found) return;
       setCycleBrief(found.brief);
       setProjectFilter(found.project_name ?? "");
+      setCycleProject(found.project_name ?? "");
       setScopeIds(found.feature_ids.length > 0 ? found.feature_ids : null);
     } catch {
       /* form tetap bisa dipakai tanpa lingkup */
@@ -676,7 +690,7 @@ export default function PengujianForm({
             const p = e.target.value;
             setProjectFilter(p);
             const cur = features.find((f) => String(f.id) === featureId);
-            if (p !== "" && (!cur || (cur.project_name ?? "") !== p)) {
+            if (p !== "" && (!cur || (!cur.is_universal && !cur.projects.includes(p)))) {
               setFeatureId("");
               checkNow("", isRetest, role, cycle);
             }
@@ -691,7 +705,13 @@ export default function PengujianForm({
         <FeatureCombobox
           id="uji-fitur"
           label="Fitur yang Diuji"
-          features={scopedFeatures.map((f) => ({ id: f.id, name: f.name, project: f.project_name, description: f.description }))}
+          features={scopedFeatures.map((f) => ({
+            id: f.id,
+            name: f.name,
+            project: f.is_universal ? null : f.projects.join(", "),
+            projects: f.projects,
+            description: f.description,
+          }))}
           value={featureId}
           project={projectFilter}
           onChange={(id) => {

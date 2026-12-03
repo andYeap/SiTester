@@ -145,7 +145,9 @@ export async function getSessions(
     vals.push(f.result);
   }
   if (f.project) {
-    conds.push(`f.project_name = $${i++}`);
+    conds.push(
+      `EXISTS (SELECT 1 FROM test_cycles tc WHERE tc.name = s.test_cycle AND tc.project_name = $${i++})`,
+    );
     vals.push(f.project);
   }
   if (f.ai === "ai") {
