@@ -240,14 +240,6 @@ export function ShellHeaderBar({
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        {pathname !== "/pengujian-baru" && (
-          <Link
-            href="/pengujian-baru"
-            className="hidden min-h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-surface shadow-sm transition hover:bg-primary-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:inline-flex"
-          >
-            + Pengujian Baru
-          </Link>
-        )}
         <Link
           href="/notifikasi"
           aria-current={notifActive ? "page" : undefined}
