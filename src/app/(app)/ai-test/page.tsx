@@ -7,5 +7,5 @@ export default async function AiTestPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login");
 
-  return <AiRunsView isKetua={user.role === "ketua_tim"} />;
+  return <AiRunsView />;
 }

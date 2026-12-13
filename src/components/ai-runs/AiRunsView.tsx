@@ -45,10 +45,8 @@ type Cycle = { name: string };
 
 export default function AiRunsView({
   mode = "form",
-  isKetua = false,
 }: {
   mode?: "form" | "queue" | "results";
-  isKetua?: boolean;
 }) {
   const { confirm, confirmDialog } = useConfirm();
   const [runs, setRuns] = useState<Run[]>([]);
@@ -736,13 +734,6 @@ export default function AiRunsView({
       </div>
       )}
 
-      {isKetua && (
-        <div className="alert-info text-sm">
-          Catatan operasional (Ketua Tim): runner AI berjalan terpisah dari Vercel. Jalankan{" "}
-          <code className="font-mono">npm run ai-runner</code> di server/VPS atau gunakan
-          GitHub Actions terjadwal untuk memproses antrean.
-        </div>
-      )}
     </div>
   );
 }
