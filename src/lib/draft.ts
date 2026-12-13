@@ -26,3 +26,39 @@ export function clearAllDrafts(): void {
     /* abaikan */
   }
 }
+
+export type DraftFields = {
+  featureId?: string;
+  isRetest?: boolean;
+  testCaseId?: string;
+  result?: string;
+  severity?: string;
+  expected?: string;
+  actual?: string;
+  notes?: string;
+  evidenceUrl?: string;
+};
+
+/**
+ * True bila ada isian yang benar-benar diketik/dipilih pengguna. Tanggal, peran,
+ * siklus, dan lingkungan punya nilai bawaan sehingga tidak dihitung.
+ */
+export function hasDraftContent(d: DraftFields, presetFeatureId = ""): boolean {
+  return Boolean(
+    d.isRetest ||
+      (d.featureId && d.featureId !== presetFeatureId) ||
+      d.testCaseId || d.result || d.severity ||
+      d.expected || d.actual || d.notes || d.evidenceUrl,
+  );
+}
+
+/** Draft tersimpan yang layak ditawarkan untuk dipulihkan, atau null. */
+export function readDraft(raw: string | null, presetFeatureId = ""): DraftFields | null {
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw) as DraftFields | null;
+    return d && hasDraftContent(d, presetFeatureId) ? d : null;
+  } catch {
+    return null;
+  }
+}

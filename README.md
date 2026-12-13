@@ -75,6 +75,7 @@ Buka `http://localhost:3000`. Seed membuat `ketua@testlab.test` dan `tester1@tes
 | `E2E_PROVIDER`, `E2E_MODEL`, `E2E_MODELS` | runner, e2e | Provider model (`openrouter`/`google`) dan model; `E2E_MODELS` = daftar fallback |
 | `OPENROUTER_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | runner, e2e | Kunci provider model |
 | `AI_TARGET_EMAIL`, `AI_TARGET_PASSWORD` | runner | Fallback kredensial login target |
+| `AI_TARGET_ORIGINS` | runner | Origin yang boleh menerima kredensial fallback (pisah koma); kosong = fallback mati |
 | `AI_RUNNER_ID` | runner | Penanda runner di log/heartbeat |
 | `AI_RUNNER_ALLOW_PRIVATE_TARGETS` | runner | `1` = izinkan target IP privat/localhost |
 | `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_APP_URL` | e2e agentic | Akun dan URL untuk tes agentic |
@@ -126,7 +127,7 @@ Provider dipilih lewat `E2E_PROVIDER`; bila tidak diisi, kode memakai `openroute
 - Centang **Perlu login ke target** lalu isi URL login (opsional), email/password target, instruksi login, dan label field (`Email`, `Kata sandi`, `Masuk`).
 - **Ketiga label lengkap** → login deterministik (`getByLabel`/`getByRole`), kredensial tidak masuk ke model. **Label tidak lengkap** → agent AI login sendiri dan **password ikut dikirim ke provider model**.
 - Kredensial disimpan terenkripsi AES-256-GCM (`login_credentials_enc`), hanya didekripsi saat run diklaim, dan dihapus saat hasil dikirim. Kunci: `AI_CREDENTIALS_KEY` (wajib di produksi; fallback ke `AI_RUNNER_TOKEN` hanya di dev). Merotasi token runner tanpa kunci khusus membuat kredensial lama tak terbaca.
-- Run yang meminta login tanpa kredensial per-run memakai `AI_TARGET_EMAIL`/`AI_TARGET_PASSWORD` pada runner.
+- Run yang meminta login tanpa kredensial per-run memakai `AI_TARGET_EMAIL`/`AI_TARGET_PASSWORD` pada runner, hanya bila origin URL target (dan URL login) terdaftar di `AI_TARGET_ORIGINS`.
 
 ### Menjalankan runner
 
@@ -150,7 +151,7 @@ AI_RUNNER_ALLOW_PRIVATE_TARGETS=   # 1 hanya untuk target internal
 - **24 jam**: `npm run ai-runner` di VPS/laptop yang selalu hidup (mis. systemd di Oracle Cloud Always Free).
 - **Tanpa VPS**: workflow `.github/workflows/ai-runner.yml` (Node 24) berjalan tiap 5 menit (jadwal GitHub bisa tertunda) dan dapat dijalankan manual. Dengan `GITHUB_DISPATCH_TOKEN`, setiap `POST /api/v1/ai-runs` memicu `repository_dispatch` (`ai-run`) sehingga runner mulai tanpa menunggu cron; cold start ±30–90 detik.
 - Workflow melakukan preflight ke `GET /api/v1/ai-runs/ping`; token yang belum diset/tidak cocok membuat runner dilewati dengan peringatan. Set `AI_RUNNER_TOKEN` + `AI_CREDENTIALS_KEY` di Vercel (semua environment) lalu redeploy.
-- Variabel workflow: Secrets `AI_RUNNER_TOKEN`, `OPENROUTER_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `AI_TARGET_EMAIL`, `AI_TARGET_PASSWORD`; Variables `SITESTER_URL`, `E2E_PROVIDER`, `E2E_MODEL`.
+- Variabel workflow: Secrets `AI_RUNNER_TOKEN`, `OPENROUTER_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `AI_TARGET_EMAIL`, `AI_TARGET_PASSWORD`; Variables `SITESTER_URL`, `E2E_PROVIDER`, `E2E_MODEL`, `AI_TARGET_ORIGINS`.
 - Run yang `running` tanpa heartbeat >15 menit dikembalikan ke antrean; runner mengirim heartbeat tiap 5 menit.
 - Token boleh berbeda per host lewat `AI_RUNNER_TOKENS`.
 - **Isolasi egress**: runner menolak endpoint metadata cloud dan host yang mengarah ke IP privat/loopback sebelum memakai model, lalu memeriksa ulang setiap request browser (termasuk redirect dan navigasi agen); run yang diblokir dicatat `error` tanpa biaya model.

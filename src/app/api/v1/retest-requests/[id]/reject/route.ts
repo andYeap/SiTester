@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { err, needKetua } from "@/lib/api";
+import { audit, clientIp } from "@/lib/audit";
 import { withTransaction } from "@/lib/db";
 import { notifyUser } from "@/lib/notify";
 import { parsePositiveInt } from "@/lib/validation";
@@ -60,6 +61,16 @@ export async function PATCH(
     }
     return err("Permohonan ini sudah diproses.", 422);
   }
+
+  await audit({
+    actorId: ketua.id,
+    actorName: ketua.name,
+    actorRole: ketua.role,
+    action: "retest.reject",
+    target: `retest_request#${requestId}`,
+    changes: { reason },
+    ip: clientIp(request),
+  });
 
   await notifyUser(outcome.userId, {
     type: "retest_decided",

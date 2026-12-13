@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   checkRunnerTarget,
+  fallbackLoginAllowed,
   installEgressGuard,
   ipIsPrivateOrReserved,
 } from "../../scripts/ai-target-guard.mjs";
@@ -125,5 +126,43 @@ describe("penjaga egress per-request di browser", () => {
     await installEgressGuard(fake.browser, { dnsLookup: priv, allowPrivate: true });
     expect(await fake.run("http://intranet.local/dashboard")).toBe("continue");
     expect(await fake.run("http://169.254.169.254/latest/meta-data/")).toBe("abort");
+  });
+});
+
+describe("regresi: alamat privat yang ditulis dalam bentuk IPv6", () => {
+  it("memblokir bentuk yang dinormalisasi URL parser", async () => {
+    for (const url of [
+      "http://[::ffff:127.0.0.1]/",
+      "http://[::ffff:10.0.0.1]/",
+      "http://[64:ff9b::7f00:1]/",
+      "http://[2002:7f00:1::]/",
+      "http://100.64.0.1/",
+      "http://metadata.google.internal./",
+    ]) {
+      expect((await checkRunnerTarget(url, { dnsLookup: loop })).ok, url).toBe(false);
+    }
+    expect((await checkRunnerTarget("http://[::ffff:8.8.8.8]/", { dnsLookup: pub })).ok).toBe(true);
+  });
+
+  it("metadata cloud tetap diblokir walau target privat diizinkan", async () => {
+    const r = await checkRunnerTarget("http://[::ffff:169.254.169.254]/", { allowPrivate: true });
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe("kredensial cadangan runner", () => {
+  const origins = "https://app.test, https://staging.app.test:8443";
+
+  it("hanya dipakai bila semua URL ada di daftar origin yang diizinkan", () => {
+    expect(fallbackLoginAllowed(["https://app.test/masuk", null], origins)).toBe(true);
+    expect(fallbackLoginAllowed(["https://staging.app.test:8443/x"], origins)).toBe(true);
+    expect(fallbackLoginAllowed(["https://app.test.evil.example/"], origins)).toBe(false);
+    expect(fallbackLoginAllowed(["https://app.test/", "https://evil.example/login"], origins)).toBe(false);
+    expect(fallbackLoginAllowed(["http://app.test/"], origins)).toBe(false);
+  });
+
+  it("mati bila daftar origin kosong", () => {
+    expect(fallbackLoginAllowed(["https://app.test/"], "")).toBe(false);
+    expect(fallbackLoginAllowed(["https://app.test/"], undefined)).toBe(false);
   });
 });

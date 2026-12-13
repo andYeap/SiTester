@@ -86,17 +86,14 @@ async function updateUser(request: Request, id: string) {
     await query(`DELETE FROM sessions WHERE user_id=$1`, [id]);
   }
   const safeChanges: Record<string, unknown> = { ...(body ?? {}) };
-    if ("password" in safeChanges) {
-      safeChanges.password_changed = safeChanges.password !== "";
-      delete safeChanges.password;
-    }
+  delete safeChanges.password;
   await audit({
     actorId: ketua.id,
     actorName: ketua.name,
     actorRole: ketua.role,
     action: "users.update",
     target: rows[0].email,
-    changes: { ...safeChanges, password_changed: "password" in (body ?? {}) },
+    changes: { ...safeChanges, password_changed: passwordChanged },
     ip: clientIp(request),
   });
   return NextResponse.json({ ok: true });

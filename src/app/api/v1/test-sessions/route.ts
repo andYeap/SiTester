@@ -51,7 +51,8 @@ export async function POST(request: Request) {
   const role = str("tested_as_role") || "tester";
   const cycle = str("test_cycle") || null;
   const result = str("result");
-  const severity = str("severity") || null;
+  // Urgensi hanya bermakna untuk hasil Gagal.
+  const severity = result === "fail" ? str("severity") || null : null;
   const environment = str("environment") || null;
   const expected = str("expected") || null;
   const actual = str("actual") || null;

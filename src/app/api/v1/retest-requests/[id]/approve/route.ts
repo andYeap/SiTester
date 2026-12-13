@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { err, needKetua } from "@/lib/api";
+import { err, needKetua, UserError } from "@/lib/api";
+import { audit, clientIp } from "@/lib/audit";
 import { withTransaction } from "@/lib/db";
 import { notifyUser } from "@/lib/notify";
 import { parsePositiveInt } from "@/lib/validation";
@@ -24,7 +25,7 @@ export async function PATCH(
       : null;
 
   try {
-    await withTransaction(async (client) => {
+    const approved = await withTransaction(async (client) => {
       const found = await client.query<{
         id: number;
         user_id: string;
@@ -38,14 +39,14 @@ export async function PATCH(
         [requestId],
       );
       if (found.rows.length === 0) {
-        throw Object.assign(new Error("Permohonan tidak ditemukan."), { status: 404 });
+        throw new UserError("Permohonan tidak ditemukan.", 404);
       }
       const req = found.rows[0];
       if (req.status !== "pending") {
-        throw Object.assign(new Error("Permohonan ini sudah diproses."), { status: 422 });
+        throw new UserError("Permohonan ini sudah diproses.");
       }
       if (new Date(req.expires_at).getTime() <= Date.now()) {
-        throw Object.assign(new Error("Permohonan ini sudah kedaluwarsa. Silakan ajukan permohonan baru."), { status: 410 });
+        throw new UserError("Permohonan ini sudah kedaluwarsa. Silakan ajukan permohonan baru.", 410);
       }
 
       await client.query(
@@ -58,17 +59,31 @@ export async function PATCH(
         [req.feature_id, req.user_id, ketua.id, req.tested_as_role, req.test_cycle, note],
       );
 
-      await notifyUser(req.user_id, {
-        type: "retest_decided",
-        title: "Permohonan pengujian ulang disetujui",
-        body: `Ketua tim menyetujui uji ulang untuk peran ${req.tested_as_role}.`,
-        link: "/pengujian-baru",
-      }).catch(() => undefined);
+      return req;
     });
+
+    await audit({
+      actorId: ketua.id,
+      actorName: ketua.name,
+      actorRole: ketua.role,
+      action: "retest.approve",
+      target: `retest_request#${approved.id}`,
+      changes: { feature_id: approved.feature_id, role: approved.tested_as_role, cycle: approved.test_cycle, note },
+      ip: clientIp(request),
+    });
+
+    // Di luar transaksi: pengiriman email tidak boleh menahan kunci baris.
+    await notifyUser(approved.user_id, {
+      type: "retest_decided",
+      title: "Permohonan pengujian ulang disetujui",
+      body: `Ketua tim menyetujui uji ulang untuk peran ${approved.tested_as_role}.`,
+      link: "/pengujian-baru",
+    }).catch(() => undefined);
 
     return NextResponse.json({ ok: true });
   } catch (e) {
-    const status = (e as { status?: number }).status ?? 422;
-    return err(e instanceof Error ? e.message : "Gagal.", status);
+    if (e instanceof UserError) return err(e.message, e.status);
+    console.error("retest approve gagal", e);
+    return err("Gagal memproses permohonan. Coba lagi atau hubungi administrator.", 500);
   }
 }

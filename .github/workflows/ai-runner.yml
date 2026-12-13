@@ -62,3 +62,4 @@ jobs:
           E2E_MODEL: ${{ vars.E2E_MODEL }}
           AI_TARGET_EMAIL: ${{ secrets.AI_TARGET_EMAIL }}
           AI_TARGET_PASSWORD: ${{ secrets.AI_TARGET_PASSWORD }}
+          AI_TARGET_ORIGINS: ${{ vars.AI_TARGET_ORIGINS }}

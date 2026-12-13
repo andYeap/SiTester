@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GET as canTest } from "@/app/api/v1/features/[id]/can-test/route";
 import { GET as dashboard } from "@/app/api/v1/dashboard/stats/route";
 import { POST as createCycle } from "@/app/api/v1/test-cycles/route";
+import { PUT as updateCycle } from "@/app/api/v1/test-cycles/[id]/route";
 import { POST as submit } from "@/app/api/v1/test-sessions/route";
 import { query } from "@/lib/db";
 
@@ -119,5 +120,33 @@ describe("lingkup siklus", () => {
     );
     expect(res.status).toBe(200);
     expect(((await res.json()) as { allowed: boolean }).allowed).toBe(false);
+  });
+});
+
+describe("ubah siklus yang lingkupnya berisi fitur nonaktif", () => {
+  beforeEach(async () => {
+    await resetDb();
+    await loginAs((await createUser(undefined, "ketua_tim")).email);
+  });
+
+  it("fitur lama yang sudah nonaktif boleh dipertahankan, tapi tidak bisa ditambahkan baru", async () => {
+    const tag = uid();
+    const make = async (name: string, active: boolean) =>
+      (await query<{ id: number }>(
+        `INSERT INTO features (name, is_active, verified) VALUES ($1,$2,true) RETURNING id`,
+        [`${name} ${tag}`, active],
+      ))[0].id;
+    const lama = await make("Lama", true);
+    const lain = await make("Lain", false);
+    const name = `R-Nonaktif-${tag}`;
+    expect((await createCycle(json({ name, feature_ids: [lama] }))).status).toBe(201);
+    const [{ id }] = await query<{ id: number }>(`SELECT id FROM test_cycles WHERE name=$1`, [name]);
+    await query(`UPDATE features SET is_active=false WHERE id=$1`, [lama]);
+
+    const params = { params: Promise.resolve({ id: String(id) }) };
+    const keep = await updateCycle(json({ name, is_active: false, feature_ids: [lama] }), params);
+    expect(keep.status).toBe(200);
+    const add = await updateCycle(json({ name, feature_ids: [lama, lain] }), params);
+    expect(add.status).toBe(422);
   });
 });

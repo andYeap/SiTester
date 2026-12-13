@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { POST as submitSession } from "@/app/api/v1/test-sessions/route";
 import { PATCH as approve } from "@/app/api/v1/retest-requests/[id]/approve/route";
+import { PATCH as reject } from "@/app/api/v1/retest-requests/[id]/reject/route";
 import { POST as requestRetest } from "@/app/api/v1/retest-requests/route";
 import { GET as canTest } from "@/app/api/v1/features/[id]/can-test/route";
 
@@ -142,5 +143,48 @@ describe("alur retest", () => {
     const data = (await res.json()) as { allowed: boolean; duplicateWarning: string | null };
     expect(data.allowed).toBe(true);
     expect(data.duplicateWarning).toBeTruthy();
+  });
+});
+
+describe("keputusan retest", () => {
+  let requestId = 0;
+  const call = (route: typeof approve, body: unknown) =>
+    route(json(body), { params: Promise.resolve({ id: String(requestId) }) });
+  const actions = () =>
+    query<{ action: string }>(
+      `SELECT action FROM audit_logs WHERE target=$1 ORDER BY id`,
+      [`retest_request#${requestId}`],
+    ).then((rows) => rows.map((r) => r.action));
+
+  beforeEach(async () => {
+    await resetDb();
+    const ketua = await createUser(undefined, "ketua_tim");
+    const tester = await createUser(undefined, "tester");
+    const fid = await featureId();
+    await loginAs(tester.email);
+    await submitSession(
+      fd({ tested_at: "2026-10-29", feature_id: String(fid), tested_as_role: "tester", result: "pass" }),
+    );
+    const res = await requestRetest(json({ feature_id: fid, tested_as_role: "tester" }));
+    requestId = ((await res.json()) as { id: number }).id;
+    await loginAs(ketua.email);
+  });
+
+  it("persetujuan tercatat di jejak audit", async () => {
+    expect((await call(approve, {})).status).toBe(200);
+    expect(await actions()).toEqual(["retest.approve"]);
+  });
+
+  it("penolakan tercatat di jejak audit", async () => {
+    expect((await call(reject, { rejection_reason: "Belum ada perbaikan." })).status).toBe(200);
+    expect(await actions()).toEqual(["retest.reject"]);
+  });
+
+  it("galat database saat menyetujui tidak membocorkan pesan internal", async () => {
+    const res = await call(approve, { note: "a\u0000b" });
+    expect(res.status).toBe(500);
+    expect(((await res.json()) as { error: string }).error).toBe(
+      "Gagal memproses permohonan. Coba lagi atau hubungi administrator.",
+    );
   });
 });

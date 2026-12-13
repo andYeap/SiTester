@@ -2,66 +2,80 @@
 // seharusnya dibuka browser runner (metadata cloud, jaringan privat) kecuali
 // operator mengizinkan target privat secara eksplisit.
 import { lookup as defaultLookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 
 // Endpoint metadata cloud yang selalu diblokir (AWS, GCP, Alibaba, dsb).
-const METADATA_HOSTS = new Set([
-  "169.254.169.254",
-  "169.254.169.253",
-  "metadata.google.internal",
-  "metadata.goog",
-  "100.100.100.200",
-  "fd00:ec2::254",
-]);
+const METADATA_NAMES = new Set(["metadata.google.internal", "metadata.goog"]);
 
-const METADATA_IPS = new Set([
-  "169.254.169.254",
-  "169.254.169.253",
-  "100.100.100.200",
-  "fd00:ec2::254",
-]);
-
-function ipv4Parts(ip) {
-  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip);
-  if (!m) return null;
-  const parts = m.slice(1).map(Number);
-  if (parts.some((n) => n > 255)) return null;
-  return parts;
+// BlockList juga mencocokkan aturan IPv4 pada bentuk IPv4-mapped, termasuk
+// yang dinormalisasi URL parser menjadi heksadesimal (::ffff:7f00:1).
+function blockList(subnets) {
+  const list = new BlockList();
+  for (const [address, prefix] of subnets) {
+    list.addSubnet(address, prefix, address.includes(":") ? "ipv6" : "ipv4");
+  }
+  return list;
 }
 
-function ipv6Lower(ip) {
-  let s = ip.toLowerCase();
-  if (s.startsWith("[") && s.endsWith("]")) s = s.slice(1, -1);
-  return s;
+const METADATA_IPS = blockList([
+  ["169.254.169.254", 32],
+  ["169.254.169.253", 32],
+  ["100.100.100.200", 32],
+  ["fd00:ec2::254", 128],
+]);
+
+const PRIVATE_IPS = blockList([
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10], // CGNAT, juga dipakai jaringan overlay
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.0.2.0", 24], // TEST-NET-1
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15], // benchmark
+  ["198.51.100.0", 24], // TEST-NET-2
+  ["203.0.113.0", 24], // TEST-NET-3
+  ["224.0.0.0", 3], // multicast + reserved
+  ["::", 128],
+  ["::1", 128],
+  ["64:ff9b::", 96], // NAT64: membungkus alamat IPv4
+  ["2002::", 16], // 6to4: membungkus alamat IPv4
+  ["2001:db8::", 32], // dokumentasi
+  ["fc00::", 7], // unique local
+  ["fe80::", 10], // link-local
+  ["ff00::", 8], // multicast
+]);
+
+function inList(list, ip) {
+  const family = isIP(ip);
+  return family !== 0 && list.check(ip, family === 6 ? "ipv6" : "ipv4");
 }
 
 /** True bila IP privat, loopback, link-local, atau reserved (v4/v6). */
 export function ipIsPrivateOrReserved(ip) {
-  const v4 = ipv4Parts(ip);
-  if (v4) {
-    const [a, b] = v4;
-    if (a === 10) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 127) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 0) return true;
-    if (a === 192 && (b === 0 || b === 2)) return true; // 192.0.0.0/24, TEST-NET-1
-    if (a === 198 && (b === 18 || b === 19)) return true; // benchmark
-    if (a === 198 && b === 51 && v4[2] === 100) return true; // TEST-NET-2
-    if (a === 203 && b === 0 && v4[2] === 113) return true; // TEST-NET-3
-    if (a >= 224) return true; // multicast + reserved
-    return false;
-  }
-  const s = ipv6Lower(ip);
-  // IPv4-mapped: nilai ditentukan alamat v4 di dalamnya.
-  const mapped = s.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return ipIsPrivateOrReserved(mapped[1]);
-  if (s === "::1" || s === "::") return true;
-  if (s.startsWith("fc") || s.startsWith("fd")) return true; // unique local
-  if (s.startsWith("fe8") || s.startsWith("fe9") || s.startsWith("fea") || s.startsWith("feb")) return true; // link-local
-  if (s.startsWith("ff")) return true; // multicast
-  if (s.startsWith("2001:db8")) return true; // dokumentasi
-  return false;
+  return inList(PRIVATE_IPS, ip);
+}
+
+/**
+ * Kredensial cadangan milik runner hanya boleh diketikkan ke origin yang
+ * didaftarkan operator di AI_TARGET_ORIGINS. Tanpa daftar, selalu ditolak:
+ * pembuat run bebas memilih URL, termasuk server miliknya sendiri.
+ * @param {(string | null | undefined)[]} urls
+ * @param {string | undefined} originsCsv
+ */
+export function fallbackLoginAllowed(urls, originsCsv) {
+  const originOf = (value) => {
+    try {
+      return new URL(value.trim()).origin;
+    } catch {
+      return null;
+    }
+  };
+  const allowed = new Set(String(originsCsv ?? "").split(",").map(originOf).filter(Boolean));
+  const targets = urls.filter(Boolean);
+  return targets.length > 0 && targets.every((url) => allowed.has(originOf(url)));
 }
 
 /**
@@ -86,21 +100,17 @@ export async function checkRunnerTarget(
     return { ok: false, reason: "URL target harus http(s)." };
   }
   // IPv6 literal di URL memakai kurung siku; lookup butuh bentuk tanpa kurung.
-  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (METADATA_HOSTS.has(host)) {
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (METADATA_NAMES.has(host) || inList(METADATA_IPS, host)) {
     return { ok: false, reason: `Target ${host} adalah endpoint metadata cloud; diblokir.` };
   }
   // Host berupa IP literal tidak perlu (dan tidak boleh) bergantung pada lookup.
-  const literal = ipv4Parts(host) ? host : host.includes(":") ? ipv6Lower(host) : null;
-  if (literal) {
-    if (METADATA_IPS.has(literal)) {
-      return { ok: false, reason: `Target ${host} adalah endpoint metadata cloud; diblokir.` };
-    }
-    if (!allowPrivate && ipIsPrivateOrReserved(literal)) {
+  if (isIP(host)) {
+    if (!allowPrivate && ipIsPrivateOrReserved(host)) {
       return {
         ok: false,
         reason:
-          `Target ${host} mengarah ke IP privat (${literal}). ` +
+          `Target ${host} mengarah ke IP privat (${host}). ` +
           `Set AI_RUNNER_ALLOW_PRIVATE_TARGETS=1 pada runner bila memang menguji target internal.`,
       };
     }
@@ -115,8 +125,8 @@ export async function checkRunnerTarget(
   const ips = (Array.isArray(records) ? records : [records]).map((r) =>
     typeof r === "string" ? r : r.address,
   );
-  const found = ips.map((ip) => ipv6Lower(String(ip)));
-  if (found.some((ip) => METADATA_IPS.has(ip))) {
+  const found = ips.map((ip) => String(ip).toLowerCase());
+  if (found.some((ip) => inList(METADATA_IPS, ip))) {
     return { ok: false, reason: `Target ${host} mengarah ke endpoint metadata cloud; diblokir.` };
   }
   const privateIps = found.filter(ipIsPrivateOrReserved);

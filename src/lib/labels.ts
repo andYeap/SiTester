@@ -28,6 +28,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   "features.create": "Tambah fitur",
   "features.update": "Ubah fitur",
   "features.verify": "Verifikasi fitur",
+  "retest.approve": "Setujui uji ulang",
+  "retest.reject": "Tolak uji ulang",
   "features.delete": "Hapus fitur",
   "projects.create": "Tambah proyek",
   "projects.update": "Ubah proyek",

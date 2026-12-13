@@ -72,7 +72,9 @@ export async function DELETE(
 
   const used = await query<{ n: string }>(
     `SELECT count(*)::text AS n FROM test_sessions WHERE tested_as_role=$1
-     UNION ALL SELECT count(*)::text FROM retest_requests WHERE tested_as_role=$1`,
+     UNION ALL SELECT count(*)::text FROM retest_requests WHERE tested_as_role=$1
+     UNION ALL SELECT count(*)::text FROM retest_approvals WHERE scope_role=$1
+     UNION ALL SELECT count(*)::text FROM ai_test_runs WHERE tested_as_role=$1`,
     [name],
   );
   if (used.some((r) => r.n !== "0")) {

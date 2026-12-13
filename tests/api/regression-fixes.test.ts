@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { GET as exportCsv } from "@/app/api/v1/export/csv/route";
+import { PATCH as correctSession } from "@/app/api/v1/test-sessions/[id]/route";
+import { DELETE as deleteCycle } from "@/app/api/v1/test-cycles/[id]/route";
+import { DELETE as deleteRole } from "@/app/api/v1/testing-roles/[name]/route";
 import { GET as canTest } from "@/app/api/v1/features/[id]/can-test/route";
 import { DELETE as deleteFeature } from "@/app/api/v1/features/[id]/route";
 import { POST as requestRetest } from "@/app/api/v1/retest-requests/route";
@@ -245,5 +248,134 @@ describe("regression: pending retest per peran", () => {
       { params: Promise.resolve({ id: String(fid) }) },
     );
     expect(((await other.json()) as { hasPendingRequest: boolean }).hasPendingRequest).toBe(false);
+  });
+});
+
+const idParam = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) });
+
+describe("regression: koreksi riwayat mengikuti aturan Gagal", () => {
+  let ketua = "";
+  let sessionId = 0;
+
+  beforeEach(async () => {
+    await resetDb();
+    ketua = (await createUser(undefined, "ketua_tim")).email;
+    const tester = await createUser(undefined, "tester");
+    await loginAs(tester.email);
+    const res = await submitSession(
+      fd({ tested_at: todayString(), feature_id: String(await featureId()), tested_as_role: "tester", result: "pass", severity: "high" }),
+    );
+    sessionId = ((await res.json()) as { sessionId: number }).sessionId;
+    await loginAs(ketua);
+  });
+
+  const defects = () =>
+    query<{ severity: string; status: string }>(
+      `SELECT severity, status FROM defects WHERE session_id=$1`,
+      [sessionId],
+    );
+
+  it("hasil Berhasil tidak menyimpan tingkat urgensi", async () => {
+    const rows = await query<{ severity: string | null }>(
+      `SELECT severity FROM test_sessions WHERE id=$1`,
+      [sessionId],
+    );
+    expect(rows[0].severity).toBeNull();
+  });
+
+  it("ubah ke Gagal tanpa urgensi atau catatan ditolak", async () => {
+    for (const body of [
+      { result: "fail", notes: "Tombol simpan tidak merespons." },
+      { result: "fail", severity: "high", notes: "singkat" },
+    ]) {
+      const res = await correctSession(json(body), idParam(sessionId));
+      expect(res.status, JSON.stringify(body)).toBe(422);
+    }
+    expect(await defects()).toHaveLength(0);
+  });
+
+  it("ubah ke Gagal membuat satu temuan, dan koreksi urgensi ikut ke temuan", async () => {
+    const notes = "Tombol simpan tidak merespons.";
+    expect((await correctSession(json({ result: "fail", severity: "low", notes }), idParam(sessionId))).status).toBe(200);
+    expect(await defects()).toEqual([{ severity: "low", status: "open" }]);
+
+    expect((await correctSession(json({ severity: "high" }), idParam(sessionId))).status).toBe(200);
+    expect(await defects()).toEqual([{ severity: "high", status: "open" }]);
+  });
+});
+
+describe("regression: hapus data master yang masih dirujuk tidak boleh 500", () => {
+  let testerId = "";
+  let fid = 0;
+  let cycle = "";
+  let cycleId = 0;
+  let role = "";
+
+  beforeEach(async () => {
+    await resetDb();
+    testerId = (await createUser(undefined, "tester")).id;
+    await loginAs((await createUser(undefined, "ketua_tim")).email);
+    fid = await featureId();
+    cycle = `Siklus ${uid()}`;
+    cycleId = (await query<{ id: number }>(`INSERT INTO test_cycles (name) VALUES ($1) RETURNING id`, [cycle]))[0].id;
+    role = `peran_${uid()}`;
+    await query(`INSERT INTO testing_roles (name, label) VALUES ($1,$1)`, [role]);
+    await query(
+      `INSERT INTO ai_test_runs (created_by, target_url, goal, feature_id, tested_as_role, test_cycle, status)
+       VALUES ($1,'https://example.test/','cek login',$2,$3,$4,'cancelled')`,
+      [testerId, fid, role, cycle],
+    );
+  });
+
+  const del = () => new Request("http://test/x", { method: "DELETE" });
+
+  it("fitur yang punya run AI ditolak 422", async () => {
+    expect((await deleteFeature(del(), idParam(fid))).status).toBe(422);
+  });
+
+  it("siklus yang dipakai run AI ditolak 422", async () => {
+    expect((await deleteCycle(del(), idParam(cycleId))).status).toBe(422);
+  });
+
+  it("peran yang dipakai run AI ditolak 422", async () => {
+    const res = await deleteRole(del(), { params: Promise.resolve({ name: role }) });
+    expect(res.status).toBe(422);
+  });
+});
+
+describe("regression: kebocoran error, audit, dan skema", () => {
+  beforeEach(async () => {
+    await resetDb();
+  });
+
+  it("id fitur di luar jangkauan ditolak tanpa membocorkan pesan database", async () => {
+    await loginAs((await createUser(undefined, "tester")).email);
+    const res = await requestRetest(json({ feature_id: 1e20, tested_as_role: "tester" }));
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: string }).error).toBe("Fitur tidak valid.");
+  });
+
+  it("kata sandi kosong saat ubah pengguna tidak dicatat sebagai ganti sandi", async () => {
+    const target = await createUser(undefined, "tester");
+    await loginAs((await createUser(undefined, "ketua_tim")).email);
+    await updateUser(json({ name: "Nama Baru", password: "" }), idParam(target.id));
+    const rows = await query<{ changes: { password_changed: boolean } }>(
+      `SELECT changes FROM audit_logs WHERE action='users.update' AND target=$1`,
+      [target.email],
+    );
+    expect(rows[0].changes.password_changed).toBe(false);
+  });
+
+  it("skema test sama ketatnya dengan migrasi: hasil bug dan urgensi critical ditolak", async () => {
+    const user = await createUser(undefined, "tester");
+    const fid = await featureId();
+    for (const [result, severity] of [["bug", "high"], ["fail", "critical"]]) {
+      await expect(
+        query(
+          `INSERT INTO test_sessions (user_id, feature_id, tested_at, result, severity) VALUES ($1,$2,current_date,$3,$4)`,
+          [user.id, fid, result, severity],
+        ),
+      ).rejects.toMatchObject({ code: "23514" });
+    }
   });
 });

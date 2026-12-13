@@ -1,16 +1,34 @@
 // Probe HTTP deterministik untuk kategori AI non-fungsional (tanpa model/browser).
 // Dipisah dari ai-runner.mjs agar bisa diuji tanpa kredensial runner.
+import { checkRunnerTarget } from "./ai-target-guard.mjs";
 
-export async function probeOnce(url, timeoutMs = 15000) {
+const MAX_REDIRECTS = 5;
+
+/** fetch yang memeriksa setiap tujuan redirect dengan penjaga egress. */
+async function guardedFetch(url, options, allowPrivate) {
+  let current = url;
+  for (let hop = 0; ; hop += 1) {
+    const res = await fetch(current, { ...options, redirect: "manual" });
+    const location = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !location) return res;
+    await res.body?.cancel().catch(() => undefined);
+    if (hop >= MAX_REDIRECTS) throw new Error("Terlalu banyak redirect.");
+    current = new URL(location, current).toString();
+    const gate = await checkRunnerTarget(current, { allowPrivate });
+    if (!gate.ok) throw new Error(`Redirect diblokir: ${gate.reason}`);
+  }
+}
+
+export async function probeOnce(url, { timeoutMs = 15000, allowPrivate = false } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const started = Date.now();
   try {
-    const res = await fetch(url, {
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "user-agent": "SITester-AI-Runner/1.0" },
-    });
+    const res = await guardedFetch(
+      url,
+      { signal: controller.signal, headers: { "user-agent": "SITester-AI-Runner/1.0" } },
+      allowPrivate,
+    );
     try {
       await res.body?.cancel();
     } catch {
@@ -52,14 +70,14 @@ export function summarizeProbe(results) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function runProbe(run) {
+export async function runProbe(run, { allowPrivate = false } = {}) {
   const category = run.category ?? "fungsional";
   const baseLog = `[run ${run.id}] kategori=${category}\ntarget=${run.target_url}\n`;
 
   if (category === "keamanan") {
     const url = new URL(run.target_url);
     const localHost = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-    const res = await probeOnce(run.target_url);
+    const res = await probeOnce(run.target_url, { allowPrivate });
     if (!res.ok) {
       return {
         outcome: "error",
@@ -119,7 +137,7 @@ export async function runProbe(run) {
     let consecutive = 0;
     let maxConsecutive = 0;
     for (let i = 0; i < total; i++) {
-      const r = await probeOnce(run.target_url);
+      const r = await probeOnce(run.target_url, { allowPrivate });
       results.push(r);
       const bad = !r.ok || r.status >= 500;
       consecutive = bad ? consecutive + 1 : 0;
@@ -152,7 +170,7 @@ export async function runProbe(run) {
     while (true) {
       const i = next++;
       if (i >= requests) return;
-      results.push(await probeOnce(run.target_url));
+      results.push(await probeOnce(run.target_url, { allowPrivate }));
     }
   }
   await Promise.all(Array.from({ length: concurrency }, () => worker()));

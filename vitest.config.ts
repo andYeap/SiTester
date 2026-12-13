@@ -13,5 +13,8 @@ export default defineConfig({
     globalSetup: ["./tests/api/global-setup.ts"],
     testTimeout: 30000,
     pool: "forks",
+    // Semua file berbagi satu database; antrean AI milik satu file bisa
+    // diklaim file lain bila berjalan bersamaan.
+    fileParallelism: false,
   },
 });

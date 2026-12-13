@@ -55,11 +55,19 @@ export async function PUT(
   }
 
   if (featureIds !== null && featureIds.length > 0) {
+    // Fitur yang sudah ada di lingkup boleh tetap walau kemudian dinonaktifkan;
+    // hanya tambahan baru yang wajib aktif.
+    const current = await query<{ feature_id: string }>(
+      `SELECT feature_id FROM cycle_features WHERE cycle_id=$1`,
+      [cycleId],
+    );
+    const kept = new Set(current.map((r) => Number(r.feature_id)));
+    const added = featureIds.filter((fid) => !kept.has(fid));
     const found = await query<{ n: string }>(
       `SELECT count(*)::text AS n FROM features WHERE id = ANY($1) AND is_active = true`,
-      [featureIds],
+      [added],
     );
-    if (Number(found[0].n) !== featureIds.length) {
+    if (Number(found[0].n) !== added.length) {
       return err("Ada fitur dalam lingkup yang tidak valid atau nonaktif.", 422);
     }
     const available = await query<{ n: string }>(
@@ -129,10 +137,13 @@ export async function DELETE(
   if (row.length === 0) return err("Siklus tidak ditemukan.", 404);
 
   const used = await query<{ n: string }>(
-    `SELECT count(*)::text AS n FROM test_sessions WHERE test_cycle=$1`,
+    `SELECT count(*)::text AS n FROM test_sessions WHERE test_cycle=$1
+     UNION ALL SELECT count(*)::text FROM retest_requests WHERE test_cycle=$1
+     UNION ALL SELECT count(*)::text FROM retest_approvals WHERE test_cycle=$1
+     UNION ALL SELECT count(*)::text FROM ai_test_runs WHERE test_cycle=$1`,
     [row[0].name],
   );
-  if (used[0].n !== "0") {
+  if (used.some((r) => r.n !== "0")) {
     return err(
       "Siklus tidak dapat dihapus karena sudah dipakai di riwayat pengujian. Nonaktifkan sebagai gantinya.",
       422,

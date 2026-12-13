@@ -376,7 +376,7 @@ export default function AiRunsView({
                   <span className="font-medium text-ink">Perlu login ke target</span>
                   <span className="mt-1 block text-xs text-muted">
                     Agen login dulu sebelum menjalankan tujuan pengujian. Kredensial
-                    opsional; jika kosong, runner memakai AI_TARGET_EMAIL/PASSWORD.
+                    opsional; jika kosong, runner memakai akun cadangannya (hanya untuk alamat yang didaftarkan administrator).
                     Kredensial disimpan terenkripsi dan dihapus setelah run selesai.
                   </span>
                 </span>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { err, needKetua, needUser } from "@/lib/api";
+import { err, needKetua, needUser, UserError } from "@/lib/api";
 import { query, queryOne, withTransaction } from "@/lib/db";
 import { notifyRole } from "@/lib/notify";
 import { getPendingRetestRequests } from "@/lib/retest-requests";
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       ? body.reason.trim().slice(0, 1000)
       : null;
 
-  if (!Number.isInteger(featureId)) return err("Fitur tidak valid.", 422);
+  if (!Number.isSafeInteger(featureId) || featureId <= 0) return err("Fitur tidak valid.", 422);
 
   const feature = await queryOne<{ id: number; name: string; is_active: boolean }>(
     `SELECT id, name, is_active FROM features WHERE id=$1`,
@@ -79,12 +79,7 @@ export async function POST(request: Request) {
         [featureId, role, cycle],
       );
       if (last.rows.length === 0) {
-        throw Object.assign(
-          new Error(
-            "Belum ada riwayat pengujian untuk fitur, peran, dan siklus ini. Lakukan pengujian pertama terlebih dahulu.",
-          ),
-          { status: 422 },
-        );
+        throw new UserError("Belum ada riwayat pengujian untuk fitur, peran, dan siklus ini. Lakukan pengujian pertama terlebih dahulu.");
       }
 
       const approval = await client.query<{ id: number }>(
@@ -96,10 +91,7 @@ export async function POST(request: Request) {
         [featureId, user.id, role, cycle],
       );
       if (approval.rows.length > 0) {
-        throw Object.assign(
-          new Error("Sudah ada persetujuan pengujian ulang yang masih berlaku."),
-          { status: 422 },
-        );
+        throw new UserError("Sudah ada persetujuan pengujian ulang yang masih berlaku.");
       }
 
       const dupInside = await client.query<{ n: string }>(
@@ -108,12 +100,7 @@ export async function POST(request: Request) {
         [featureId, role, cycle],
       );
       if (dupInside.rows[0].n !== "0") {
-        throw Object.assign(
-          new Error(
-            "Sudah ada permohonan pengujian ulang yang menunggu persetujuan untuk fitur dan peran ini.",
-          ),
-          { status: 422 },
-        );
+        throw new UserError("Sudah ada permohonan pengujian ulang yang menunggu persetujuan untuk fitur dan peran ini.");
       }
 
       const inserted = await client.query<{ id: number }>(
@@ -124,11 +111,9 @@ export async function POST(request: Request) {
       return Number(inserted.rows[0].id);
     });
   } catch (e) {
-    const status = (e as { status?: number }).status ?? 422;
-    return err(
-      e instanceof Error ? e.message : "Gagal menyimpan permohonan.",
-      status,
-    );
+    if (e instanceof UserError) return err(e.message, e.status);
+    console.error("retest-requests POST gagal", e);
+    return err("Gagal menyimpan permohonan. Coba lagi atau hubungi administrator.", 500);
   }
 
   await notifyRole("ketua_tim", {

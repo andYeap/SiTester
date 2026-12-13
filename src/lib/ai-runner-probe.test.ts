@@ -72,3 +72,36 @@ describe("runProbe", () => {
     }
   });
 });
+
+describe("runProbe dan redirect", () => {
+  it("tidak mengikuti redirect ke alamat internal kecuali target privat diizinkan", async () => {
+    let hits = 0;
+    const inner = createServer((_req, res) => {
+      hits += 1;
+      res.end("rahasia");
+    });
+    await new Promise<void>((resolve) => inner.listen(0, "127.0.0.1", resolve));
+    const location = `http://127.0.0.1:${(inner.address() as AddressInfo).port}/admin`;
+    const outer = createServer((_req, res) => {
+      res.writeHead(302, { location });
+      res.end();
+    });
+    await new Promise<void>((resolve) => outer.listen(0, "127.0.0.1", resolve));
+    const run = {
+      id: 4,
+      goal: "cek",
+      category: "keamanan",
+      target_url: `http://127.0.0.1:${(outer.address() as AddressInfo).port}/`,
+    };
+    try {
+      const blocked = await runProbe(run);
+      expect(blocked.outcome).toBe("error");
+      expect(hits).toBe(0);
+      await runProbe(run, { allowPrivate: true });
+      expect(hits).toBe(1);
+    } finally {
+      await new Promise<void>((resolve) => outer.close(() => resolve()));
+      await new Promise<void>((resolve) => inner.close(() => resolve()));
+    }
+  });
+});

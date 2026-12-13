@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { resultLabel, severityLabel } from "@/lib/labels";
 import { todayString } from "@/lib/time";
-import { draftKeyFor } from "@/lib/draft";
+import { draftKeyFor, hasDraftContent, readDraft } from "@/lib/draft";
 import FeatureCombobox from "./FeatureCombobox";
 
 type Feature = {
@@ -170,7 +170,9 @@ export default function PengujianForm({
 
   const [draftAvailable, setDraftAvailable] = useState(false);
   const mounted = useRef(false);
-  const skipDraftSave = useRef(false);
+  // Salinan draft lama: penyimpanan otomatis tidak boleh menghilangkannya
+  // sebelum pengguna memilih Pulihkan atau Hapus.
+  const pendingDraft = useRef<string | null>(null);
   const router = useRouter();
   const draftKey = useMemo(() => draftKeyFor(userId), [userId]);
   // Satu kunci per upaya simpan: retry/network memakai kunci sama, sukses me-reset.
@@ -266,7 +268,10 @@ export default function PengujianForm({
       void loadTestCases(startFeature);
     }
     const raw = localStorage.getItem(draftKey);
-    if (raw) setDraftAvailable(true);
+    if (!initialAiRun && readDraft(raw, initialFeatureId)) {
+      pendingDraft.current = raw;
+      setDraftAvailable(true);
+    }
     try {
       if (localStorage.getItem("sitester:draft-v3") !== null && draftKey !== "sitester:draft-v3") {
         localStorage.removeItem("sitester:draft-v3");
@@ -280,28 +285,32 @@ export default function PengujianForm({
 
   // Simpan draft otomatis setelah mount.
   useEffect(() => {
-    if (!mounted.current) return;
-    if (skipDraftSave.current) {
-      skipDraftSave.current = false;
-      return;
-    }
+    // Form berisi hasil AI bukan isian pengguna; jangan dijadikan draft.
+    if (!mounted.current || initialAiRun) return;
     const draft: Draft = {
       testedAt, isRetest, featureId, role, cycle, testCaseId, result, severity,
       environment, expected, actual, notes, evidenceUrl,
     };
-    localStorage.setItem(draftKey, JSON.stringify(draft));
+    if (hasDraftContent(draft, initialFeatureId)) {
+      localStorage.setItem(draftKey, JSON.stringify(draft));
+    } else if (!pendingDraft.current) {
+      localStorage.removeItem(draftKey);
+    }
   }, [
-    draftKey,
+    draftKey, initialAiRun, initialFeatureId,
     testedAt, isRetest, featureId, role, cycle, testCaseId, result, severity,
     environment, expected, actual, notes, evidenceUrl,
   ]);
 
   // Ganti pengguna: jangan bocorkan draft pengguna lama. Muat draft milik
-  // pengguna baru bila ada, sonst reset ke kosong.
+  // pengguna baru bila ada, kalau tidak reset ke kosong.
+  const loadedKey = useRef(draftKey);
   useEffect(() => {
-    if (!mounted.current) return;
+    if (loadedKey.current === draftKey) return;
+    loadedKey.current = draftKey;
     const raw = localStorage.getItem(draftKey);
-    if (raw) {
+    pendingDraft.current = readDraft(raw) ? raw : null;
+    if (pendingDraft.current) {
       setDraftAvailable(true);
       return;
     }
@@ -324,35 +333,33 @@ export default function PengujianForm({
   }, [draftKey]);
 
   function restoreDraft() {
-    const raw = localStorage.getItem(draftKey);
-    if (!raw) return;
-    try {
-      const d = JSON.parse(raw) as Partial<Draft>;
-      setTestedAt(d.testedAt ?? today());
-      setIsRetest(Boolean(d.isRetest));
-      setFeatureId(d.featureId ?? "");
-      setRole(d.role ?? role);
-      setCycle(d.cycle ?? "");
-      setTestCaseId(d.testCaseId ?? "");
-      setResult(d.result ?? "");
-      setSeverity(d.severity ?? "");
-      setEnvironment(d.environment ?? "");
-      setExpected(d.expected ?? "");
-      setActual(d.actual ?? "");
-      setNotes(d.notes ?? "");
-      setEvidenceUrl(d.evidenceUrl ?? "");
-      if (d.cycle) void loadCycleInfo(d.cycle);
-      if (d.featureId) {
-        void runCheckWith(d.featureId, Boolean(d.isRetest), d.role ?? role, d.cycle ?? "");
-        void loadTestCases(d.featureId);
-      }
-      setDraftAvailable(false);
-    } catch {
-      localStorage.removeItem(draftKey);
+    const d = readDraft(pendingDraft.current, initialFeatureId) as Partial<Draft> | null;
+    if (!d) return;
+    pendingDraft.current = null;
+    setTestedAt(d.testedAt ?? today());
+    setIsRetest(Boolean(d.isRetest));
+    setFeatureId(d.featureId ?? "");
+    setRole(d.role ?? role);
+    setCycle(d.cycle ?? "");
+    setResult(d.result ?? "");
+    setSeverity(d.severity ?? "");
+    setEnvironment(d.environment ?? "");
+    setExpected(d.expected ?? "");
+    setActual(d.actual ?? "");
+    setNotes(d.notes ?? "");
+    setEvidenceUrl(d.evidenceUrl ?? "");
+    if (d.cycle) void loadCycleInfo(d.cycle);
+    if (d.featureId) {
+      void runCheckWith(d.featureId, Boolean(d.isRetest), d.role ?? role, d.cycle ?? "");
+      void loadTestCases(d.featureId);
     }
+    // Sesudah loadTestCases: fungsi itu mengosongkan pilihan lebih dulu.
+    setTestCaseId(d.testCaseId ?? "");
+    setDraftAvailable(false);
   }
 
   function discardDraft() {
+    pendingDraft.current = null;
     localStorage.removeItem(draftKey);
     setDraftAvailable(false);
   }
@@ -374,7 +381,7 @@ export default function PengujianForm({
     role?: string;
     cycle?: string;
     environment?: string;
-  }) {
+  }, withDetail = true) {
     const fd = new FormData();
     fd.set("tested_at", row.testedAt ?? testedAt);
     fd.set("feature_id", row.featureId);
@@ -386,11 +393,13 @@ export default function PengujianForm({
     fd.set("result", row.result);
     if (row.severity) fd.set("severity", row.severity);
     if (row.environment ?? environment) fd.set("environment", row.environment ?? environment);
-    if (expected) fd.set("expected", expected);
-    if (actual) fd.set("actual", actual);
     if (row.notes) fd.set("notes", row.notes);
-    if (evidenceUrl) fd.set("evidence_url", evidenceUrl);
-    if (evidenceFile) fd.set("evidence", evidenceFile);
+    if (withDetail) {
+      if (expected) fd.set("expected", expected);
+      if (actual) fd.set("actual", actual);
+      if (evidenceUrl) fd.set("evidence_url", evidenceUrl);
+      if (evidenceFile) fd.set("evidence", evidenceFile);
+    }
     if (initialAiRun) fd.set("ai_run_id", String(initialAiRun.id));
     return fd;
   }
@@ -420,6 +429,7 @@ export default function PengujianForm({
       setOk("Hasil pengujian berhasil disimpan.");
       idemRef.current = null;
       if (data.warning) setWarn(data.warning);
+      pendingDraft.current = null;
       localStorage.removeItem(draftKey);
       setDraftAvailable(false);
       if (initialAiRun) {
@@ -427,7 +437,6 @@ export default function PengujianForm({
         router.refresh();
         return;
       }
-      skipDraftSave.current = true;
       setFeatureId("");
       setResult("");
       setSeverity("");
@@ -514,7 +523,7 @@ export default function PengujianForm({
         const res = await fetch("/api/v1/test-sessions", {
           method: "POST",
           headers: { "Idempotency-Key": row.idemKey },
-          body: buildFormData(row),
+          body: buildFormData(row, false),
         });
         if (!res.ok) {
           failed.push(row);
@@ -538,6 +547,7 @@ export default function PengujianForm({
     setSaving(false);
     if (success > 0) {
       setOk(`${success} hasil tersimpan${failed.length ? `, ${failed.length} gagal` : ""}.`);
+      pendingDraft.current = null;
       localStorage.removeItem(draftKey);
       setDraftAvailable(false);
     }

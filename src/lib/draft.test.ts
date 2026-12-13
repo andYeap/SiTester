@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { clearAllDrafts, draftKeyFor } from "@/lib/draft";
+import { clearAllDrafts, draftKeyFor, hasDraftContent, readDraft } from "@/lib/draft";
 
 function stubStorage() {
   const store = new Map<string, string>();
@@ -37,5 +37,23 @@ describe("draft per-pengguna", () => {
     clearAllDrafts();
     expect(localStorage.getItem("sitester:draft-v3")).toBeNull();
     expect(localStorage.getItem(draftKeyFor("u1"))).toBeNull();
+  });
+});
+
+describe("isi draft", () => {
+  const kosong = { testedAt: "2026-12-13", featureId: "", role: "tester", result: "", notes: "", environment: "staging" };
+
+  it("form yang belum diisi bukan draft", () => {
+    expect(hasDraftContent(kosong)).toBe(false);
+    expect(hasDraftContent({ ...kosong, featureId: "7" }, "7")).toBe(false);
+    expect(readDraft(JSON.stringify(kosong))).toBeNull();
+    expect(readDraft("bukan json")).toBeNull();
+    expect(readDraft(null)).toBeNull();
+  });
+
+  it("isian pengguna dianggap draft", () => {
+    expect(hasDraftContent({ ...kosong, notes: "Tombol mati" })).toBe(true);
+    expect(hasDraftContent({ ...kosong, featureId: "7" })).toBe(true);
+    expect(readDraft(JSON.stringify({ ...kosong, result: "fail" }))).toMatchObject({ result: "fail" });
   });
 });

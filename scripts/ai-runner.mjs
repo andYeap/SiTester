@@ -6,7 +6,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 
-import { checkRunnerTarget } from "./ai-target-guard.mjs";
+import { checkRunnerTarget, fallbackLoginAllowed } from "./ai-target-guard.mjs";
 import { runProbe } from "./ai-runner-probe.mjs";
 import {
   collectStepScreenshots,
@@ -91,8 +91,12 @@ function redactSecrets(text, secrets) {
 
 function buildLogin(run) {
   const useLogin = run.use_login === true;
-  const email = useLogin ? run.login_email || TARGET_EMAIL : "";
-  const password = useLogin ? run.login_password || TARGET_PASSWORD : "";
+  const fallback = fallbackLoginAllowed(
+    [run.target_url, run.login_url],
+    process.env.AI_TARGET_ORIGINS,
+  );
+  const email = useLogin ? run.login_email || (fallback ? TARGET_EMAIL : "") : "";
+  const password = useLogin ? run.login_password || (fallback ? TARGET_PASSWORD : "") : "";
   return {
     useLogin,
     email,
@@ -381,7 +385,7 @@ async function processRun(run) {
   if (run.category && run.category !== "fungsional") {
     let result;
     try {
-      result = await runProbe(run);
+      result = await runProbe(run, { allowPrivate });
     } catch (e) {
       result = {
         outcome: "error",
@@ -405,7 +409,7 @@ async function processRun(run) {
       outcome: "error",
       notes: `AI: ${run.goal}`,
       error:
-        "Login target diminta, tetapi kredensial target tidak tersedia. Isi email/password di form AI Test atau set AI_TARGET_EMAIL/AI_TARGET_PASSWORD pada runner.",
+        "Login target diminta, tetapi kredensial target tidak tersedia. Isi email/password di form AI Test atau set AI_TARGET_EMAIL/AI_TARGET_PASSWORD pada runner beserta AI_TARGET_ORIGINS yang memuat origin target.",
       log: `[run ${run.id}] login diminta tanpa kredensial\ntarget=${run.target_url}\nlogin_url=${run.login_url ?? "-"}`,
     }, null);
     console.log(`[run ${run.id}] ERROR dikirim (kredensial login kosong)`);

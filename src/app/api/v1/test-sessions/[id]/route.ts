@@ -10,6 +10,9 @@ const SEVERITIES = ["low", "medium", "high"];
 
 type Row = {
   id: number;
+  user_id: string;
+  feature_id: number;
+  feature_name: string;
   result: string;
   severity: string | null;
   environment: string | null;
@@ -31,8 +34,10 @@ export async function PATCH(
   if (id === null) return err("Riwayat tidak ditemukan.", 404);
 
   const existing = await queryOne<Row>(
-    `SELECT id, result, severity, environment, expected, actual, notes
-       FROM test_sessions WHERE id=$1`,
+    `SELECT s.id, s.user_id, s.feature_id, f.name AS feature_name, s.result,
+            s.severity, s.environment, s.expected, s.actual, s.notes
+       FROM test_sessions s JOIN features f ON f.id = s.feature_id
+      WHERE s.id=$1`,
     [id],
   );
   if (!existing) return err("Riwayat tidak ditemukan.", 404);
@@ -58,13 +63,39 @@ export async function PATCH(
     notes: body?.notes === undefined ? existing.notes : text(body.notes),
   };
 
-  await queryOne(
-    `UPDATE test_sessions
-        SET result=$1, severity=$2, environment=$3, expected=$4, actual=$5,
-            notes=$6, updated_at=now()
-      WHERE id=$7 RETURNING id`,
-    [next.result, next.severity, next.environment, next.expected, next.actual, next.notes, id],
-  );
+  // Aturan yang sama dengan pencatatan baru.
+  if (next.result === "fail" && (!next.notes || next.notes.length < 10)) {
+    return err("Catatan wajib diisi minimal 10 karakter untuk hasil Gagal.", 422);
+  }
+  if (next.result === "fail" && !next.severity) {
+    return err("Tingkat urgensi wajib dipilih untuk hasil Gagal.", 422);
+  }
+
+  await withTransaction(async (client) => {
+    await client.query(
+      `UPDATE test_sessions
+          SET result=$1, severity=$2, environment=$3, expected=$4, actual=$5,
+              notes=$6, updated_at=now()
+        WHERE id=$7`,
+      [next.result, next.severity, next.environment, next.expected, next.actual, next.notes, id],
+    );
+    if (next.result !== "fail") return;
+    if (existing.result !== "fail") {
+      // Berhasil → Gagal: buat temuan bila belum ada yang tertaut.
+      await client.query(
+        `INSERT INTO defects (feature_id, session_id, title, severity, status, created_by)
+         SELECT $1,$2,$3,$4,'open',$5
+          WHERE NOT EXISTS (SELECT 1 FROM defects WHERE session_id=$2)`,
+        [existing.feature_id, id, `Temuan: ${existing.feature_name}`, next.severity, existing.user_id],
+      );
+    }
+    if (next.severity !== existing.severity) {
+      await client.query(
+        `UPDATE defects SET severity=$1, updated_at=now() WHERE session_id=$2`,
+        [next.severity, id],
+      );
+    }
+  });
 
   await audit({
     actorId: ketua.id,
@@ -72,7 +103,17 @@ export async function PATCH(
     actorRole: ketua.role,
     action: "test_sessions.update",
     target: `test_session#${id}`,
-    changes: { from: existing, to: next },
+    changes: {
+      from: {
+        result: existing.result,
+        severity: existing.severity,
+        environment: existing.environment,
+        expected: existing.expected,
+        actual: existing.actual,
+        notes: existing.notes,
+      },
+      to: next,
+    },
     ip: clientIp(request),
   });
 
