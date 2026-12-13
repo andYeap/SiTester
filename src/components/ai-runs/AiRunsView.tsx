@@ -600,45 +600,46 @@ export default function AiRunsView({
             {mode === "queue" ? "Antrean" : "Hasil & Riwayat"}
           </h2>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm table-cards">
+        <div className="table-scroll">
+          <table className="w-full text-sm table-cards table-sticky-actions">
             <caption className="sr-only">Daftar AI test run</caption>
             <thead className="table-head">
               <tr>
                 <th scope="col" className="table-th">Waktu</th>
                 <th scope="col" className="table-th">Fitur</th>
-                <th scope="col" className="table-th">Kategori</th>
                 <th scope="col" className="table-th">Target</th>
                 <th scope="col" className="table-th">Tujuan</th>
                 <th scope="col" className="table-th">Status</th>
                 <th scope="col" className="table-th">Hasil</th>
-                <th scope="col" className="table-th">Aksi</th>
+                <th scope="col" className="table-th text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {visibleRuns.map((r) => (
                   <tr key={r.id} className="align-top transition hover:bg-soft/60">
-                    <td data-label="Waktu" className="whitespace-nowrap px-4 py-2 text-muted">
+                    <td data-label="Waktu" className="whitespace-nowrap px-3 py-3 text-xs tabular-nums text-muted">
                       {new Date(r.created_at).toLocaleString("id-ID")}
                     </td>
-                    <td data-label="Fitur" className="px-4 py-2 font-medium text-ink">{r.feature_name}</td>
-                    <td data-label="Kategori" className="px-4 py-2 text-muted">{r.category}</td>
-                    <td data-label="Target" className="px-4 py-2 text-muted sm:max-w-56 sm:truncate" title={r.target_url}>
+                    <td data-label="Fitur" className="px-3 py-3">
+                      <div className="font-medium text-ink">{r.feature_name}</div>
+                      <div className="mt-0.5 text-xs text-muted">{r.category}</div>
+                    </td>
+                    <td data-label="Target" className="px-3 py-3 text-xs text-muted sm:max-w-44 sm:truncate" title={r.target_url}>
                       <a href={r.target_url} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2 sm:break-normal">
                         {r.target_url}
                       </a>
                     </td>
-                    <td data-label="Tujuan" className="max-w-72 px-4 py-2 text-ink">
+                    <td data-label="Tujuan" className="max-w-64 px-3 py-3 text-ink">
                       <div className="line-clamp-3">{r.goal}</div>
                       {r.success_criteria && <div className="mt-1 line-clamp-2 text-xs text-muted">Kriteria: {r.success_criteria}</div>}
                       {r.error && <div className="mt-1 text-xs text-ink">Error: {r.error}</div>}
                     </td>
-                    <td data-label="Status" className="px-4 py-2">
+                    <td data-label="Status" className="px-3 py-3">
                       <span className={`badge ${r.status === "completed" ? "badge-pass" : r.status === "failed" || r.status === "error" ? "badge-fail" : "badge-neutral"}`}>
                         {aiStatusLabel(r.status)}
                       </span>
                     </td>
-                    <td data-label="Hasil" className="px-4 py-2">
+                    <td data-label="Hasil" className="px-3 py-3">
                       {r.result ? (
                         <span className={`badge ${r.result === "pass" ? "badge-pass" : "badge-fail"}`}>
                           {r.result === "pass" ? "BERHASIL" : "GAGAL"}
@@ -650,14 +651,14 @@ export default function AiRunsView({
                         </a>
                       )}
                     </td>
-                    <td data-label="Aksi" className="px-4 py-2">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <td data-label="Aksi" className="action-cell whitespace-nowrap px-3 py-3 text-right">
+                      <div className="inline-flex flex-wrap items-center justify-end gap-1">
                         {r.status === "queued" && (
                           <button
                             type="button"
                             disabled={actingId === r.id}
                             onClick={() => void cancelRun(r.id)}
-                            className="action-link text-ink disabled:opacity-50"
+                            className="action-link min-h-9 px-1.5 text-xs text-ink disabled:opacity-50"
                           >
                             Batalkan
                           </button>
@@ -667,7 +668,7 @@ export default function AiRunsView({
                             type="button"
                             disabled={logBusy}
                             onClick={() => void openLog(r.id)}
-                            className="action-link text-ink"
+                            className="action-link min-h-9 px-1.5 text-xs text-ink"
                           >
                             Log
                           </button>
@@ -676,34 +677,34 @@ export default function AiRunsView({
                             type="button"
                             disabled
                             title="Log tidak tersedia untuk run lama"
-                            className="action-link cursor-not-allowed text-muted"
+                            className="action-link min-h-9 cursor-not-allowed px-1.5 text-xs text-muted"
                           >
                             Log
                           </button>
                         )}
                         {r.status === "completed" && !r.confirmed_session_id ? (
                           <>
-                            <Link href={`/pengujian-baru?ai_run=${r.id}`} className="action-link text-ink">
+                            <Link href={`/pengujian-baru?ai_run=${r.id}`} className="action-link min-h-9 px-1.5 text-xs text-ink">
                               Konfirmasi
                             </Link>
                             <button
                               type="button"
                               disabled={actingId === r.id}
                               onClick={() => void rejectRun(r.id)}
-                              className="action-link text-ink disabled:opacity-50"
+                              className="action-link min-h-9 px-1.5 text-xs text-ink disabled:opacity-50"
                             >
                               Tolak
                             </button>
                           </>
                         ) : r.confirmed_session_id ? (
-                          <span className="text-xs text-muted">Tersimpan</span>
+                          <span className="px-1.5 text-xs text-muted">Tersimpan</span>
                         ) : null}
                         {r.status !== "running" && (
                           <button
                             type="button"
                             disabled={actingId === r.id}
                             onClick={() => void removeRun(r.id, r.confirmed_session_id !== null)}
-                            className="action-link text-ink disabled:opacity-50"
+                            className="action-link min-h-9 px-1.5 text-xs text-muted disabled:opacity-50"
                           >
                             Hapus
                           </button>
