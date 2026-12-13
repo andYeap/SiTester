@@ -2,7 +2,7 @@
 
 **Untuk:** Tester dan Ketua Tim  
 **URL aplikasi:** https://sitester-one.vercel.app  
-**Versi:** 1.1 · 3 Desember 2026
+**Versi:** 1.2 · 3 Desember 2026
 
 Panduan ini adalah versi singkat. Alur lengkap, tangkapan layar, dan catatan
 administrator ada di `PANDUAN-PENGGUNAAN.md`.
@@ -40,19 +40,22 @@ uji ulang yang disetujui, fitur yang belum diuji, dan fitur yang perlu diuji lag
 1. Buka **Pengujian Baru**.
 2. Pilih **Fitur**, **Peran uji**, dan **Siklus**.
 3. Pilih **Test case** bila tersedia, atau tulis tujuan pengujian.
-4. Isi **Hasil**: **Berhasil** atau **Gagal**.
-5. Untuk **Gagal**, isi **Tingkat Urgensi**, **Catatan** minimal 10 karakter, dan
+4. Isi **Status Hasil**: **Berhasil** atau **Gagal**.
+5. Untuk **Gagal**, isi **Tingkat Urgensi**, **Catatan pengujian** minimal 10 karakter, dan
    bukti bila ada.
-6. Klik **Simpan**. Form menyimpan draft otomatis; draft muncul lagi bila halaman
+6. Klik **Simpan Hasil Pengujian**. Form menyimpan draft otomatis per akun; draft muncul lagi bila halaman
    tertutup.
 
-**Mode cepat** memungkinkan beberapa test case dicatat sekaligus. Gunakan bila
-Anda menguji satu fitur dengan banyak skenario.
+**Mode cepat** memungkinkan beberapa hasil pengujian dicatat sekaligus. Gunakan bila
+Anda menguji beberapa fitur secara berurutan tanpa perlu detail tambahan.
 
 ### 2.3 Melihat dan mengekspor riwayat
 
 Buka **Riwayat** untuk mencari, memfilter, mengurutkan, dan mengekspor data.
-Ekspor tersedia dalam **CSV** dan **PDF** (maksimal 5.000 baris per ekspor).
+Filter yang disimpan otomatis diterapkan saat halaman dibuka kembali.
+Ekspor tersedia dalam **CSV** dan **PDF** berbahasa Indonesia dengan waktu WIB
+(maksimal 5.000 baris per ekspor). Notifikasi pribadi diakses melalui ikon lonceng
+di header kanan atas.
 
 ---
 
@@ -119,7 +122,7 @@ AI Test menjalankan pengujian otomatis di browser Chromium. Hasilnya adalah
 **draft**, bukan catatan resmi.
 
 1. Buka **AI Test**.
-2. Isi URL target, kategori, tujuan, kriteria berhasil, fitur, peran, dan siklus.
+2. Isi URL target, kategori, skenario & tujuan pengujian, kriteria berhasil (opsional), fitur, peran, dan siklus.
 3. Jika target perlu login, centang **Perlu login ke target** dan isi kredensial
    akun tester khusus.
 4. Klik **Antrekan**. Pantau di **Antrean AI**.
@@ -155,8 +158,8 @@ diisi. Hubungi administrator.
 | Form uji ulang tidak bisa disimpan | Pastikan persetujuan masih berlaku |
 | Unggah bukti gagal | Gunakan PNG/JPEG/WebP/GIF maksimal 2MB |
 | Impor gagal | Pastikan format benar, maksimal 2MB/5.000 baris |
-| AI Test lama `queued` | Hubungi administrator; runner belum berjalan |
-| AI Test `error` | Baca Log; sederhanakan tujuan atau ulangi saat model tersedia |
+| AI Test lama **Antre** | Hubungi administrator; runner belum berjalan |
+| AI Test **Gagal sistem** | Baca Log; sederhanakan tujuan atau ulangi saat model tersedia |
 | Halaman lambat | Coba lagi; hubungi administrator bila berlanjut |
 
 ---

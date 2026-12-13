@@ -2,7 +2,7 @@
 
 **Aplikasi:** SITester — Pencatatan Pengujian Tim  
 **URL aplikasi:** https://sitester-one.vercel.app  
-**Versi dokumen:** 1.4 · 3 Desember 2026  
+**Versi dokumen:** 1.5 · 3 Desember 2026  
 **Untuk:** Tester dan Ketua Tim
 
 Dokumen ini menjelaskan cara memakai SITester sehari-hari: mencatat hasil uji,
@@ -100,26 +100,30 @@ cookie di browser.
 | **Riwayat** | Cari, filter (proyek/AI), sort, ekspor CSV/PDF |
 | **Fitur** | Daftar fitur, usulan fitur, detail fitur/skenario uji/temuan |
 | **Temuan** | Daftar temuan Gagal dan siklus hidupnya |
+
+### Menu AI Test (semua peran)
+
+| Menu | Fungsi |
+|---|---|
 | **AI Test** | Form pengajuan pengujian otomatis |
-| **Antrean AI** | Run yang menunggu/sedang dijalankan |
+| **Antrean AI** | Pengujian AI yang menunggu/sedang dijalankan |
 | **Hasil AI** | Konfirmasi, tolak, hapus, log, dan galeri hasil AI |
-| **Notifikasi** | Kotak masuk pribadi; keputusan uji ulang ada di menu Uji Ulang |
 
 ### Menu Manajemen (Ketua Tim)
 
 | Menu | Fungsi |
 |---|---|
-| **Proyek** | Master proyek; fitur dapat berlaku di semua proyek atau proyek tertentu |
+| **Proyek** | Master proyek; fitur dapat tersedia di semua proyek atau proyek tertentu |
 | **Uji Ulang** | Setujui/tolak permohonan uji ulang (tab Menunggu/Riwayat) |
-| **Pengguna** | Kelola akun, peran, dan tautan reset |
+| **Pengguna** | Kelola akun, hak akses, dan tautan reset |
 | **Peran Uji** | Master peran yang dipakai saat pengujian |
 | **Siklus** | Master siklus, proyek, dan fitur yang termasuk lingkupnya |
 | **Impor** | Impor riwayat dari Excel/CSV |
-| **Aktivitas** | Audit aktivitas pengguna |
+| **Aktivitas** | Audit aktivitas sistem |
 
-Tautan **Panduan** di bagian bawah sidebar membuka halaman ini.
+Ikon lonceng **Notifikasi** dan tombol cepat **+ Pengujian Baru** berada di header kanan atas. Tautan **Panduan Penggunaan** berada di bagian bawah sidebar.
 
-Di layar kecil, sidebar dibuka lewat tombol menu di kiri atas.
+Di layar kecil, sidebar dibuka lewat tombol menu di kiri atas dan otomatis menutup setelah menu dipilih.
 
 ---
 
@@ -130,19 +134,20 @@ Di layar kecil, sidebar dibuka lewat tombol menu di kiri atas.
 Dashboard menampilkan:
 
 - kartu bulan ini: jumlah pengujian, Berhasil, Gagal (Tester melihat data sendiri;
-  Ketua Tim melihat data seluruh tim) dan **Fitur Belum Diuji** (belum diuji siapa pun),
+  Ketua Tim melihat data seluruh tim) dan **Fitur Belum Diuji** (cakupan seluruh tim),
 - filter **Proyek** dan **Siklus**, grafik harian 7/30 hari, diagram donat hasil,
-  serta 10 fitur paling sering diuji,
+  serta 10 fitur paling sering diuji (dapat diklik ke halaman detail fitur),
 - untuk siklus yang dipilih: instruksi siklus dan progres cakupan "X dari Y
   fitur teruji",
 - **Tugas Saya** (tiga kartu):
   - **Belum saya uji** — fitur yang belum pernah Anda uji (dalam lingkup siklus
     bila dipilih),
-  - **Permintaan uji ulang** — permohonan uji ulang yang menunggu (ada penanda
-    "Kedaluwarsa") dan jumlah persetujuan yang siap dipakai,
+  - **Permintaan uji ulang** (berlabel **Permohonan uji ulang saya** untuk Ketua Tim) —
+    permohonan uji ulang pribadi yang menunggu (ada penanda "Kedaluwarsa") dan
+    jumlah persetujuan yang siap dipakai,
   - **Temuan terbuka** — temuan yang belum selesai (Terbuka, Dibuka kembali,
-    atau Diperbaiki),
-- khusus Ketua Tim: banner bila ada permohonan uji ulang yang menunggu persetujuan.
+    atau Diperbaiki); klik nama fitur untuk langsung menyaring halaman Temuan,
+- khusus Ketua Tim: banner bila ada permohonan uji ulang dari tim yang menunggu persetujuan.
 
 Klik nama fitur pada **Belum saya uji** untuk membuka form dengan fitur dan
 siklus yang sudah terisi.
@@ -167,10 +172,10 @@ Buka **Pengujian Baru**, lalu isi:
 7. **Status Hasil** — Berhasil atau Gagal. Sistem langsung memeriksa apakah
    fitur boleh diuji dan menampilkan peringatannya.
 8. Jika hasil **Gagal**, pilih **Tingkat Urgensi** (Rendah/Sedang/Tinggi, wajib)
-   dan isi **Catatan** minimal 10 karakter.
-9. Bagian **Detail opsional** berisi lingkungan, yang diharapkan, dan yang
-   terjadi. Ketiganya ditandai **(opsional)** dan boleh dikosongkan, begitu juga
-   **bukti gambar** (maks 2MB) dan **tautan bukti**.
+   dan isi **Catatan pengujian** minimal 10 karakter.
+9. Bagian **Detail tambahan** berisi **Lingkungan uji**, **Hasil yang diharapkan**,
+   dan **Hasil yang terjadi**. Ketiganya ditandai **(opsional)** dan boleh dikosongkan,
+   begitu juga **Bukti gambar** (maks 2MB) dan **Tautan bukti**.
 10. Klik **Simpan Hasil Pengujian**.
 
 ![Form Pengujian](public/panduan/pengujian-baru.webp "Form Pengujian dengan pilihan fitur, peran, dan siklus.")
@@ -228,14 +233,16 @@ mengajukan permohonan. Setelah Ketua Tim menyetujui, buka kembali form dan pilih
 
 Menu **Riwayat** mendukung:
 
-- pencarian (catatan/fitur/tester) dan filter tanggal, fitur, hasil, siklus,
+- pencarian (**Cari pengujian**: catatan/fitur/tester) dan filter tanggal, fitur, hasil, siklus,
   **proyek**, **sumber** (Manual/AI Test), serta **kategori AI** (fungsional,
   ketahanan, stress, keamanan),
 - menu **Urutkan**: tanggal, fitur, hasil, atau urgensi (naik/turun),
-- tombol preset **7 hari** dan **30 hari**,
-- **Simpan filter** / **Hapus tersimpan** (disimpan di perangkat ini),
+- tombol **Rentang cepat** **7 hari** dan **30 hari** (mengikuti zona waktu WIB),
+- **Simpan filter** / **Hapus tersimpan** (disimpan per akun di perangkat ini dan
+  langsung diterapkan saat halaman dibuka kembali),
 - tampilan kartu di layar kecil, 50 baris per halaman,
-- ekspor **CSV** dan **PDF** sesuai filter yang aktif.
+- ekspor **CSV** dan **PDF** sesuai filter yang aktif dengan label Bahasa Indonesia
+  (Berhasil/Gagal, Urgensi Rendah/Sedang/Tinggi) dan waktu ekspor WIB.
 
 Tester hanya melihat riwayat miliknya; Ketua Tim melihat riwayat seluruh tim.
 Hanya Ketua Tim yang dapat mengoreksi atau menghapus satu riwayat lewat tombol aksi;
@@ -300,7 +307,7 @@ Filter temuan berdasarkan **proyek**, **siklus**, **status**, **urgensi**,
 
 ### 5.7 Notifikasi
 
-Notifikasi muncul lewat ikon lonceng dan menu **Notifikasi**.
+Notifikasi diakses lewat ikon lonceng di header kanan atas. Jumlah notifikasi yang belum dibaca ditampilkan pada badge merah dan langsung diperbarui setelah ditandai dibaca atau dihapus.
 
 Notifikasi yang dikirim:
 
@@ -310,7 +317,8 @@ Notifikasi yang dikirim:
 Perubahan status temuan dan impor **tidak** mengirim notifikasi.
 
 Jika dikonfigurasi administrator, notifikasi juga dikirim lewat email (ke
-penerima). Notifikasi in-app tetap menjadi sumber utama; Anda dapat menandai satu atau semua notifikasi sebagai dibaca.
+penerima). Notifikasi in-app tetap menjadi sumber utama; Anda dapat menandai
+semua notifikasi sebagai dibaca atau menghapus notifikasi satuan maupun sekaligus.
 
 ---
 
@@ -332,8 +340,8 @@ Buka **AI Test**, lalu isi:
 2. **Kategori pengujian** — fungsional (agen end-to-end/e2e), ketahanan, stress,
    atau keamanan dasar. Kategori ketahanan, stress, dan keamanan dasar tidak
    memakai model AI; runner melakukan pemeriksaan HTTP otomatis.
-3. **Tujuan pengujian** — instruksi bahasa natural, misalnya
-   “buka menu Riwayat dan pastikan tabel riwayat tampil”.
+3. **Skenario & tujuan pengujian** — instruksi bahasa natural, misalnya
+   “Buka menu Riwayat dan pastikan tabel riwayat tampil”.
 4. **Kriteria berhasil** — patokan Berhasil/Gagal.
 5. **Fitur di SITester**, **Peran uji**, dan **Siklus** (opsional).
 
@@ -375,15 +383,15 @@ Keamanan kredensial:
 
 Status run:
 
-| Status | Arti |
+| Status di layar | Arti |
 |---|---|
-| `queued` | Menunggu runner |
-| `running` | Sedang dijalankan |
-| `completed` | Runner selesai; lihat hasil Berhasil/Gagal lalu Konfirmasi |
-| `rejected` | Hasil ditolak; tidak menjadi riwayat |
-| `cancelled` | Dibatalkan sebelum diambil runner |
-| `error` | Run gagal karena infrastruktur/provider model/target diblokir — bukan verdict aplikasi; tidak bisa dikonfirmasi, baca Log lalu antrekan ulang |
-| `confirmed` | Hasil sudah dikonfirmasi dan tersimpan sebagai pengujian |
+| **Antre** | Menunggu runner |
+| **Berjalan** | Sedang dijalankan |
+| **Selesai** | Runner selesai; lihat hasil Berhasil/Gagal lalu Konfirmasi |
+| **Ditolak** | Hasil ditolak; tidak menjadi riwayat |
+| **Dibatalkan** | Dibatalkan sebelum diambil runner |
+| **Gagal sistem** | Gagal karena infrastruktur/provider model/target diblokir — bukan hasil aplikasi; tidak bisa dikonfirmasi, baca Log lalu antrekan ulang |
+| **Tersimpan** | Hasil sudah dikonfirmasi dan tersimpan sebagai riwayat pengujian |
 
 Maksimal **3 run aktif** (queued/running) per pengguna. Tester hanya melihat run
 milik sendiri; Ketua Tim melihat semua.
@@ -522,8 +530,8 @@ konsisten agar riwayat tetap bermakna.
 Buka **Impor** dan ikuti langkah:
 
 1. Unduh template **CSV** atau **XLSX** lewat tombol di halaman Impor.
-2. Pilih file `.xlsx` atau `.csv` (maks **2MB**, **5.000 baris**).
-3. Pilih **sheet** dan baris header.
+2. Klik **Pilih berkas** untuk memilih `.xlsx` atau `.csv` (maks **2MB**, **5.000 baris**), lalu klik **Pratinjau**.
+3. Setelah pratinjau tampil, sesuaikan **Sheet aktif** dan **Nomor baris judul kolom** bila perlu.
 4. Periksa mapping kolom otomatis; ubah manual jika perlu.
 5. Lihat pratinjau; baris tidak valid ditandai.
 6. Pilih apakah error dilewati atau seluruh proses impor dibatalkan.
@@ -550,9 +558,10 @@ Catatan:
 
 Halaman **Aktivitas** menampilkan audit perubahan penting: master (fitur,
 proyek, peran uji, siklus, pengguna, skenario uji), pembuatan tautan reset,
-perubahan status temuan, dan impor. Login dan keputusan persetujuan tidak
+koreksi dan hapus riwayat pengujian, perubahan/hapus temuan, impor, serta aksi
+AI Test (batalkan, tolak, hapus). Login dan keputusan persetujuan tidak
 dicatat di sini (keputusan persetujuan terlihat di halaman **Uji Ulang**).
-Gunakan pencarian dan filter aksi untuk menyaring.
+Gunakan **Cari aktivitas** dan filter **Jenis aksi** untuk menyaring.
 
 ---
 
@@ -584,9 +593,9 @@ Gunakan pencarian dan filter aksi untuk menyaring.
 | Form uji ulang tidak bisa disimpan | Persetujuan belum ada/kedaluwarsa | Cek Uji Ulang; ajukan ulang |
 | Unggah bukti gagal | Penyimpanan bukti belum aktif / file bukan gambar / lebih dari 2MB | Hubungi administrator; gunakan PNG/JPEG/WebP/GIF maksimal 2MB |
 | Impor gagal | File lebih dari 2MB, lebih dari 5.000 baris, atau baris tidak valid | Pecah file, perbaiki error CSV |
-| AI Test lama `queued` | Runner tidak aktif / API key belum diisi | Hubungi administrator; runner mungkin belum berjalan |
-| AI Test Gagal `high demand` | Model gratis sedang sibuk | Ulangi atau ganti model |
-| AI Test langsung `error` target diblokir | Target metadata cloud/IP privat | Hubungi administrator; target internal hanya bisa diuji jika runner mengizinkannya |
+| AI Test lama **Antre** | Runner tidak aktif / API key belum diisi | Hubungi administrator; runner mungkin belum berjalan |
+| AI Test gagal `high demand` | Penyedia model sedang sibuk | Ulangi atau ganti model |
+| AI Test langsung **Gagal sistem** target diblokir | Target metadata cloud/IP privat | Hubungi administrator; target internal hanya bisa diuji jika runner mengizinkannya |
 | AI Test timeout | Tujuan terlalu kompleks / model lambat | Sederhanakan tujuan, pakai login deterministik |
 | Tombol Log tidak ada | Run lama sebelum fitur log / log kosong | Gunakan log runner atau hubungi administrator |
 | Screenshot tidak muncul | Penyimpanan bukti belum aktif | Hubungi administrator |
