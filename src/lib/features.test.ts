@@ -42,6 +42,13 @@ describe("pencarian fitur", () => {
     ]);
   });
 
+  it("fitur universal tetap tampil saat proyek difilter", () => {
+    const umum = f({ name: "Unggah Dokumen", project: null, projects: [], universal: true });
+    const lepas = f({ name: "Tanpa proyek", project: null, projects: [] });
+    expect(filterFeatures([login, lensa, umum, lepas], "", "Lensa ASN")).toEqual([lensa, umum]);
+    expect(filterFeatures([umum], "login", "Lensa ASN")).toHaveLength(0);
+  });
+
   it("grup per proyek, Semua proyek paling akhir", () => {
     const groups = groupByProject([lensa, f({ name: "Y", project: null }), login]);
     expect(groups.map((g) => g.project)).toEqual(["Lensa ASN", "Proyek Utama", "Semua proyek"]);

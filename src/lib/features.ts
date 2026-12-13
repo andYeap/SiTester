@@ -3,6 +3,8 @@ export type FeatureOption = {
   name: string;
   project: string | null;
   projects?: string[];
+  /** Cakupan "Semua proyek": tidak punya daftar proyek, tetapi berlaku di semuanya. */
+  universal?: boolean;
   description: string | null;
 };
 
@@ -37,6 +39,7 @@ export function filterFeatures(
   return features.filter(
     (f) =>
       (project === "" ||
+        f.universal ||
         (f.projects && f.projects.length > 0
           ? f.projects.includes(project)
           : (f.project ?? "") === project)) &&

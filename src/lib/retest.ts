@@ -28,7 +28,7 @@ export function canTest(
       allowed: false,
       requiresApproval: true,
       warning:
-        "Pengujian ulang memerlukan persetujuan ketua tim yang masih berlaku, termasuk untuk hasil Fail.",
+        "Pengujian ulang memerlukan persetujuan ketua tim yang masih berlaku, termasuk untuk hasil Gagal.",
     };
   }
 

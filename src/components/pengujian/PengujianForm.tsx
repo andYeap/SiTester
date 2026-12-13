@@ -728,6 +728,7 @@ export default function PengujianForm({
             name: f.name,
             project: f.is_universal ? null : f.projects.join(", "),
             projects: f.projects,
+            universal: f.is_universal,
             description: f.description,
           }))}
           value={featureId}
