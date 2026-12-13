@@ -81,6 +81,14 @@ export default function DashboardCharts({
 
       <div className="card p-5">
         <h2 className="font-semibold text-ink">Hasil Pengujian Bulan Ini</h2>
+        {pieData.every((d) => d.value === 0) ? (
+          // Recharts tidak menggambar apa pun untuk nilai nol; tanpa ini kartunya tampak rusak.
+          <div className="flex h-64 items-center justify-center">
+            <div className="flex h-[180px] w-[180px] items-center justify-center rounded-full border-[35px] border-soft">
+              <p className="text-center text-xs text-muted">Belum ada pengujian bulan ini</p>
+            </div>
+          </div>
+        ) : (
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -100,6 +108,7 @@ export default function DashboardCharts({
             </PieChart>
           </ResponsiveContainer>
         </div>
+        )}
         <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-ink">
           {pieData.map((d) => (
             <span key={d.name}>
