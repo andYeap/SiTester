@@ -360,12 +360,15 @@ async function processRun(run) {
     if (!target) continue;
     const gate = await checkRunnerTarget(target, { allowPrivate });
     if (!gate.ok) {
+      // Jangan telan kegagalan pengiriman: kalau upload ini gagal, biarkan
+      // menjalar ke penangan di loop() supaya tercatat dan dicoba lagi,
+      // bukan diam-diam dianggap terkirim padahal run tetap macet "running".
       await uploadResult(run.id, {
         outcome: "error",
         notes: `AI: ${run.goal}`,
         error: gate.reason,
         log: `[run ${run.id}] target diblokir sebelum eksekusi: ${gate.reason}\ntarget=${run.target_url}`,
-      }, null).catch(() => undefined);
+      }, null);
       console.log(`[run ${run.id}] ERROR dikirim (target diblokir)`);
       await rm(dir, { recursive: true, force: true }).catch(() => undefined);
       return;
