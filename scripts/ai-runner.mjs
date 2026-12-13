@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 
 import { checkRunnerTarget, fallbackLoginAllowed } from "./ai-target-guard.mjs";
 import { runProbe } from "./ai-runner-probe.mjs";
+import { publicLogTail, redactSecrets } from "./ai-runner-redact.mjs";
 import {
   collectStepScreenshots,
   isSafeShotPath,
@@ -77,16 +78,6 @@ async function api(path, options = {}) {
 
 function q(value) {
   return JSON.stringify(String(value));
-}
-
-// Samarkan rahasia dari teks log sebelum disimpan. Split/join dipakai agar
-// nilai dengan karakter regex khusus tetap aman disamarkan.
-function redactSecrets(text, secrets) {
-  let out = String(text ?? "");
-  for (const s of secrets) {
-    if (typeof s === "string" && s.length >= 3) out = out.split(s).join("[redacted]");
-  }
-  return out;
 }
 
 function buildLogin(run) {
@@ -467,6 +458,9 @@ async function processRun(run) {
     TARGET_PASSWORD,
     process.env.AI_RUN_EMAIL ?? "",
     process.env.AI_RUN_PASSWORD ?? "",
+    TOKEN,
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? "",
+    process.env.OPENROUTER_API_KEY ?? "",
   ];
   const redact = (text) => redactSecrets(text, secrets);
 
@@ -475,13 +469,13 @@ async function processRun(run) {
   const summary = report?.run?.summary ?? {};
   const errors = errorText(report);
   if (!passed) {
-    console.error(`[run ${run.id}] e2e gagal. Output terakhir:\n${execution.output.slice(-4000)}`);
+    console.error(`[run ${run.id}] e2e gagal. Output terakhir:\n${publicLogTail(execution.output, secrets)}`);
   }
   const providerFailed = !passed && isProviderError(`${errors}\n${execution.output.slice(-1500)}`);
   // Tanpa report, kegagalan pasti di sisi infra/runner (crash sebelum report
   // tertulis), bukan verdict terhadap aplikasi target.
   const outcome = passed ? "pass" : report === null || providerFailed ? "error" : "fail";
-  const diagnostic = passed ? "" : errors || execution.output.slice(-1500);
+  const diagnostic = passed ? "" : errors || publicLogTail(execution.output, secrets, 1500);
   const notes = passed
     ? `AI: ${run.goal}${run.success_criteria ? ` — kriteria: ${run.success_criteria}` : ""} (${summary.executed ?? 0} test lulus)`
     : `AI: ${run.goal}${run.success_criteria ? ` — kriteria: ${run.success_criteria}` : ""}${diagnostic ? `\nDiagnostik: ${redact(diagnostic)}` : ""}`;
@@ -500,7 +494,7 @@ async function processRun(run) {
     await uploadResult(run.id, {
       outcome,
       notes: redact(notes),
-      error: report ? redact(errors) || null : redact(execution.output.slice(-4000)),
+      error: report ? redact(errors) || null : publicLogTail(execution.output, secrets),
       severity: passed ? null : "medium",
       log: runnerLog,
     }, shots);

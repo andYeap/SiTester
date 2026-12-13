@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { describe, expect, it } from "vitest";
 
 import { runProbe, summarizeProbe } from "../../scripts/ai-runner-probe.mjs";
+import { publicLogTail } from "../../scripts/ai-runner-redact.mjs";
 
 async function withServer(
   headers: Record<string, string>,
@@ -103,5 +104,28 @@ describe("runProbe dan redirect", () => {
       await new Promise<void>((resolve) => outer.close(() => resolve()));
       await new Promise<void>((resolve) => inner.close(() => resolve()));
     }
+  });
+});
+
+describe("log kegagalan runner (terbaca publik di GitHub Actions)", () => {
+  const password = 'Ra"ha\\sia #1';
+
+  it("menyamarkan kredensial, termasuk bentuk JSON dan URL", () => {
+    const output = [
+      `isi kolom dengan ${password}`,
+      `step ${JSON.stringify({ value: password })}`,
+      `GET /login?p=${encodeURIComponent(password)} user qa@contoh.id`,
+    ].join("\n");
+    const log = publicLogTail(output, ["qa@contoh.id", password, ""]);
+    expect(log).not.toMatch(/ha\\*"?sia|ha%22|qa@contoh\.id/);
+    expect(log).toContain("[redacted]");
+  });
+
+  it("menyamarkan sebelum memotong, agar sisa kata sandi tidak lolos", () => {
+    const secret = "sandi-panjang-sekali-123";
+    const output = `${secret}${"x".repeat(3990)}`;
+    const log = publicLogTail(output, [secret], 4000);
+    expect(log).not.toContain("123");
+    expect(log.length).toBeLessThanOrEqual(4000);
   });
 });
