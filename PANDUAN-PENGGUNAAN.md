@@ -559,8 +559,8 @@ Catatan:
 Halaman **Aktivitas** menampilkan audit perubahan penting: master (fitur,
 proyek, peran uji, siklus, pengguna, skenario uji), pembuatan tautan reset,
 koreksi dan hapus riwayat pengujian, perubahan/hapus temuan, impor, serta aksi
-AI Test (batalkan, tolak, hapus). Login dan keputusan persetujuan tidak
-dicatat di sini (keputusan persetujuan terlihat di halaman **Uji Ulang**).
+AI Test (batalkan, tolak, hapus), serta keputusan **setujui/tolak uji ulang**.
+Login tidak dicatat di sini.
 Gunakan **Cari aktivitas** dan filter **Jenis aksi** untuk menyaring.
 
 ---
