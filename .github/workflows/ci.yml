@@ -33,7 +33,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npx tsc --noEmit
+      # typegen membuat tipe global (mis. LayoutProps) yang belum ada di checkout bersih.
+      - run: npx next typegen && npx tsc --noEmit
       - run: npm test
       - run: npm run build
 
